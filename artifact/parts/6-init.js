@@ -84,6 +84,10 @@ const ACTIONS = {
   "go-study": () => { closeSheet(); show("study"); },
   "add-found": () => lastCheck.events.length && openEventsSheet(lastCheck.events, "kiểm tra"),
   "quests": openQuests,
+  // khung giờ học / giờ ngủ
+  "rule-new": (el) => openRule(null, { from: el.dataset.from, to: el.dataset.to }),
+  "rule-edit": (el) => openRule(el.dataset.id),
+  "rule-start": (el) => { const r = ruleList().find((x) => x.id === el.dataset.id); if (r && ruleActive(r)) startRule(r, false); else render(); },
   // từ một hạn nộp: mở Tập trung với mục tiêu phiên điền sẵn
   "focus-task": (el) => { const a = state.agenda.find((x) => x.id === el.dataset.id); if (a) focusPick.goal = a.title.slice(0, 120); openFocus(); },
 };
@@ -132,10 +136,13 @@ window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTi
 // tập trung
 $("#fSubj").addEventListener("click", (e) => { const b = e.target.closest("[data-subj]"); if (!b) return; focusPick.subject = b.dataset.subj; renderFocus(); });
 $("#fDur").addEventListener("click", (e) => { const b = e.target.closest("[data-dur]"); if (!b) return; focusPick.dur = +b.dataset.dur; renderFocus(); });
-$("#fStart").addEventListener("click", startFocus);
+$("#fStart").addEventListener("click", () => startFocus());
+$("#fStrict").addEventListener("change", (e) => { focusPick.strict = e.target.checked; sfx("tick"); });
 $("#hMinus").addEventListener("click", () => stepDur(-5));
 $("#hPlus").addEventListener("click", () => stepDur(5));
-$("#hStart").addEventListener("click", startNow);
+$("#hStart").addEventListener("click", () => startNow(false));
+$("#hStrict").addEventListener("click", () => startNow(true));
+$("#hRules").addEventListener("change", (e) => { const sw = e.target.closest("[data-rule]"); if (sw) toggleRule(sw.dataset.rule, sw.checked); });
 $("#fGoal").addEventListener("input", (e) => { focusPick.goal = e.target.value; });
 $("#fNoteAdd").addEventListener("click", addNote);
 $("#fNoteIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addNote(); } });
@@ -143,6 +150,17 @@ $("#fStop").addEventListener("click", () => {
   const f = state.focus; if (!f?.endAt) return;
   const m = Math.min(f.dur, Math.floor((Date.now() - f.start) / 60000));
   openConfirm({ title: "Dừng sớm?", text: m >= 5 ? `Bạn đã tập trung ${m} phút. Dừng phiên ở đây nhé?` : `Mới ${m} phút thôi. Cố thêm chút nữa nhé?`, yes: "Dừng", danger: m < 5, onYes: () => finishFocus(false) });
+});
+$("#fExit").addEventListener("click", () => {
+  const f = state.focus; if (!f?.endAt) return;
+  const m = Math.min(f.dur, Math.floor((Date.now() - f.start) / 60000));
+  openConfirm({ title: "Thoát khẩn cấp?", text: `Đây là phiên nghiêm. Thoát bây giờ tính là bỏ dở và bị trừ 10 điểm${m ? `; ${m} phút đã học vẫn được ghi lại` : ""}.`, yes: "Thoát", danger: true, onYes: () => finishFocus(false, true) });
+});
+// giờ ngủ
+$("#sgSnooze").addEventListener("click", () => { sleepSnooze = Date.now() + 5 * 60000; closeSleepGate(); toast("Mở thêm 5 phút rồi đi ngủ nhé", 3000); });
+$("#sgOff").addEventListener("click", () => {
+  const r = liveRule("sleep");
+  openConfirm({ title: "Tắt giờ ngủ đêm nay?", text: "App sẽ không nhắc nữa cho tới hết khung giờ ngủ lần này.", yes: "Tắt đêm nay", onYes: () => { if (r) lsSet("sleepOff", String(ruleEnd(r))); closeSleepGate(); toast("Đã tắt giờ ngủ đêm nay"); } });
 });
 // hộp thư
 $$("#iSeg button").forEach((b) => b.addEventListener("click", () => { state.seg = b.dataset.seg; renderInbox(); }));

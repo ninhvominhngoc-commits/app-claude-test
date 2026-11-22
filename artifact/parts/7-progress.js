@@ -99,7 +99,7 @@ function renderProgress() {
 // --- phiên tập trung: mục tiêu phiên, vòng thời gian, sổ ghi việc chợt nhớ ---
 const fmtLeft = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 const DURS = [15, 25, 45, 60];
-let focusPick = { subject: null, dur: 0, goal: "" }, wakeLock = null;
+let focusPick = { subject: null, dur: 0, goal: "", strict: null }, wakeLock = null;
 // đồng hồ kiểu màn hình LCD 7 đoạn, vẽ bằng SVG (chữ thật để ẩn cho trình đọc màn hình)
 const SEG7 = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
 function lcdSvg(str) {
@@ -128,18 +128,23 @@ function renderFocus() {
   const subj = subjOf(f ? f.subject : focusPick.subject);
   $("#fLevel").textContent = subj.name;
   $("#fSetup").hidden = !!f; $("#fRun").hidden = !f;
-  $("#fRoom").innerHTML = catChair(f ? "focus" : "idle");
+  if (!$("#fOrb svg")) $("#fOrb").innerHTML = orbSvg(1);
+  $("#fOrb").style.setProperty("--p", f ? clamp(1 - (f.endAt - Date.now()) / (f.dur * 60000), 0, 1).toFixed(3) : ".15");
+  $("#fBadge").hidden = !f?.strict;
   $("#fElem").textContent = f ? "Chợt nhớ việc khác thì ghi vào sổ bên dưới, đừng bỏ dở để làm ngay." : "Chọn môn, ghi một mục tiêu cụ thể, rồi bắt đầu.";
   if (!f) {
     $("#fSubj").innerHTML = subjects().map((s) => `<button data-subj="${esc(s.id)}" aria-pressed="${s.id === focusPick.subject}">${esc(s.name)}</button>`).join("");
     $("#fDur").innerHTML = DURS.map((d) => `<button data-dur="${d}" aria-pressed="${d === focusPick.dur}">${d} phút</button>`).join("");
     if ($("#fGoal").value !== focusPick.goal) $("#fGoal").value = focusPick.goal;
     $("#fHint").textContent = "Màn hình được giữ sáng. Khoá máy để làm bài trên giấy thì đồng hồ vẫn chạy.";
+    if (focusPick.strict === null) focusPick.strict = !!prefs().strict;
+    $("#fStrict").checked = !!focusPick.strict;
   } else {
     $("#fGoalShow").innerHTML = f.goal ? `${icon("target")} <span>${esc(f.goal)}</span>` : "";
     $("#fGoalShow").hidden = !f.goal;
     paintNotes();
-    $("#fRunHint").textContent = "Dừng sớm vẫn ghi lại phần đã học.";
+    $("#fStop").hidden = !!f.strict; $("#fExit").hidden = !f.strict;
+    $("#fRunHint").textContent = f.strict ? "Phiên nghiêm: không dừng giữa chừng. Khoá màn hình để làm bài trên giấy vẫn được." : "Dừng sớm vẫn ghi lại phần đã học.";
     tickFocus();
   }
 }
@@ -153,10 +158,11 @@ function addNote() {
   (state.focus.notes ||= []).push(v.slice(0, 140)); save("focus", state.focus);
   inp.value = ""; paintNotes(); sfx("tick");
 }
-async function startFocus() {
-  const subj = subjOf(focusPick.subject);
+async function startFocus(o = {}) {
+  const subj = subjOf(focusPick.subject), dur = o.dur || focusPick.dur || prefs().dur;
+  const strict = typeof o.strict === "boolean" ? o.strict : focusPick.strict === null ? !!prefs().strict : !!focusPick.strict;
   focusPick.goal = $("#fGoal").value.trim().slice(0, 120);
-  state.focus = { subject: subj.id, start: Date.now(), endAt: Date.now() + focusPick.dur * 60000, dur: focusPick.dur, goal: focusPick.goal, notes: [] };
+  state.focus = { subject: subj.id, start: Date.now(), endAt: Date.now() + dur * 60000, dur, goal: focusPick.goal, notes: [], strict, ...(o.rule ? { rule: o.rule } : {}) };
   save("focus", state.focus); lsSet("focusSubj", subj.id);
   audioCtx(); sfx("tick");
   if (prefs().wake) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch { wakeLock = null; } }
@@ -168,12 +174,13 @@ function tickFocus() {
   const left = f.endAt - Date.now();
   if (left <= 0) { finishFocus(true); return; }
   const s = fmtLeft(left);
-  if (state.view === "focus") { $("#fTime").innerHTML = lcdHtml(s); $("#fRing").innerHTML = focusRing(1 - left / (f.dur * 60000)); }
+  if (state.view === "focus") { $("#fTime").innerHTML = lcdHtml(s); $("#fRing").innerHTML = focusRing(1 - left / (f.dur * 60000)); $("#fOrb").style.setProperty("--p", clamp(1 - left / (f.dur * 60000), 0, 1).toFixed(3)); }
   $$("[data-left]").forEach((el) => (el.textContent = s));
   if (state.view === "home") { if (!$("#wFocus").classList.contains("on")) renderHero(); else $("#wLcd").innerHTML = lcdSvg(s); }
 }
-function finishFocus(complete) {
+function finishFocus(complete, broken = false) {
   const f = state.focus; if (!f?.endAt) return;
+  const before = dayScore().score;
   const minutes = complete ? f.dur : Math.min(f.dur, Math.floor((Date.now() - f.start) / 60000));
   state.focus = {}; save("focus", {});
   try { wakeLock?.release?.(); } catch {} wakeLock = null;
@@ -186,15 +193,18 @@ function finishFocus(complete) {
     if (state.sessions.length > 3000) state.sessions.splice(0, state.sessions.length - 3000);
     save("sessions", { list: state.sessions });
   }
+  if (broken) bump("x", 1);
   if (complete) sfx("chime");
+  const after = dayScore().score, gain = after - before;
   const subj = subjOf(f.subject), notes = f.notes || [];
   if (state.view === "focus") renderFocus(); else render();
   if (minutes >= 5) {
-    confetti();
-    openSheet({ title: complete ? "Hoàn thành phiên tập trung!" : "Đã dừng phiên tập trung", html: `<div class="reward">
-      <div class="cc-sheet">${catChair("done")}</div>
+    if (!broken) confetti();
+    openSheet({ title: complete ? "Hoàn thành phiên tập trung!" : broken ? "Đã thoát phiên nghiêm" : "Đã dừng phiên tập trung", html: `<div class="reward">
+      <div class="sc-orb">${orbSvg(after / 100)}</div>
       <p class="gain">${minutes} phút</p>
       <p>tập trung cho ${esc(subj.name)}.</p>
+      <p class="sc-gain"><b>${gain >= 0 ? "+" : "−"}${Math.abs(gain)} điểm</b> · điểm hôm nay ${after}/100</p>
       ${f.goal ? `<div class="goal-check"><p class="small"><b>Mục tiêu phiên:</b> ${esc(f.goal)}</p><div class="two"><button class="btn sm" data-goal="half">Còn dở</button><button class="btn sm primary" data-goal="done">Xong rồi!</button></div></div>` : ""}
       ${notes.length ? `<div class="notes-after"><p class="small"><b>Việc bạn chợt nhớ trong phiên:</b></p><ul>${notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><button class="btn sm" id="notesToAgenda">${icon("calendar")} Thêm vào lịch để làm sau</button></div>` : ""}
       <p class="muted small">Nghỉ 5 phút: đứng dậy, uống nước, nhìn ra xa 20 giây cho mắt nghỉ.</p>
@@ -204,7 +214,7 @@ function finishFocus(complete) {
         if (g) { entry.done = g.dataset.goal === "done"; save("sessions", { list: state.sessions }); g.parentElement.innerHTML = `<p class="small">${entry.done ? "Tuyệt vời! Đã ghi là xong." : "Không sao, phiên sau làm tiếp nhé."}</p>`; sfx(entry.done ? "chime" : "pop"); if (!entry.done) focusPick.goal = f.goal; return; }
         if (e.target.closest("#notesToAgenda")) { const n = mergeEvents(notes.map((x) => ({ type: "other", title: x, date: "" })), "tập trung"); e.target.closest("#notesToAgenda").replaceWith(Object.assign(document.createElement("p"), { className: "small", textContent: n ? `Đã thêm ${n} việc vào Lịch (mục Chưa rõ ngày).` : "Các việc này đã có trong Lịch." })); }
       }) });
-  } else toast(minutes ? `Đã ghi ${minutes} phút.` : "Đã dừng phiên tập trung");
+  } else toast(broken ? `Đã thoát khẩn cấp (−10 điểm)${minutes ? `, ghi ${minutes} phút` : ""}` : minutes ? `Đã ghi ${minutes} phút.` : "Đã dừng phiên tập trung");
   checkGold();
 }
 function openFocus() { closeSheet(); show("focus"); }

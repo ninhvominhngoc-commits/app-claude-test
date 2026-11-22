@@ -37,7 +37,7 @@
   <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="5.5" y="11" width="3.2" height="7" rx="1"/><rect x="10.4" y="6" width="3.2" height="12" rx="1"/><rect x="15.3" y="13.5" width="3.2" height="4.5" rx="1"/></symbol>
   <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z" fill="currentColor"/></symbol>
   <symbol id="i-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 7v12l5-2 6 2 5-2V5l-5 2z"/><path d="M9 5v12M15 7v12"/></symbol>
@@ -58,23 +58,23 @@
         <button class="icon-btn gear" data-act="settings" aria-label="Cài đặt"><svg class="i"><use href="#i-gear"></use></svg></button>
       </div>
     </div>
-    <section class="timer-hero" aria-label="Đồng hồ tập trung">
-      <div class="cc-wrap" id="hCat" aria-hidden="true"></div>
-      <div class="t-main">
+    <section class="orb-hero" aria-label="Điểm hôm nay">
+      <button class="orb-btn" id="hOrb" data-act="quests"></button>
+      <button class="stat-row" id="hStats" data-act="quests"></button>
+    </section>
+    <section class="timer-card" aria-label="Đồng hồ tập trung">
       <button class="t-cap" id="wFocusLabel" data-act="focus-open">Tập trung</button>
       <button class="lcd" id="wFocus" data-act="focus-open" aria-label="Mở màn tập trung"><span class="lcd-screen" id="wLcd"></span><span class="vh" id="wFocusState"></span><span class="vh" data-left></span></button>
       <div class="t-ctrl"><div class="stepper" id="hStepper"><button class="step" id="hMinus" aria-label="Bớt 5 phút">−</button><span id="hDur" aria-live="polite"></span><button class="step" id="hPlus" aria-label="Thêm 5 phút">+</button></div>
       <button class="pill-start" id="hStart"><svg class="i"><use href="#i-play"></use></svg><span id="hStartTxt">Bắt đầu</span></button></div>
-      </div>
-    </section>
-    <section class="journal" aria-labelledby="hWeekH">
-      <span class="bind" aria-hidden="true"></span>
-      <h2 class="hand-title" id="hWeekH">Tuần này <small id="hWeekTxt"></small></h2>
-      <div class="checkins" id="hWeek" role="img"></div>
-      <h2 class="hand-title" id="hGoalsH">Mục tiêu hôm nay <small id="hGoalsTxt">0/3</small></h2>
-      <div class="g-tiles" id="hGoals"></div>
+      <button class="pill-strict" id="hStrict"><svg class="i"><use href="#i-lock"></use></svg><span>Tập trung nghiêm</span></button>
     </section>
     <article class="now-card" id="hNow"></article>
+    <section class="rules" aria-labelledby="hRulesH">
+      <div class="sec-h"><h2 class="label" id="hRulesH">Khung giờ</h2><button class="link" data-act="rule-new"><svg class="i"><use href="#i-plus"></use></svg> Thêm</button></div>
+      <div class="rule-list" id="hRules"></div>
+    </section>
+    <button class="insight-card" id="hInsight" data-go="stats"></button>
     <div class="today-h"><span class="label">Hôm nay ở trường</span><span class="small muted" id="hDate"></span></div>
     <article class="tile tinted" id="hStatus"></article>
     <div id="hUpcoming" class="list"></div>
@@ -153,10 +153,11 @@
     <button class="x-btn" data-go="home" aria-label="Đóng thống kê"><svg class="i"><use href="#i-x"></use></svg></button>
     <div class="stats-tabs" id="stTabs" role="tablist"></div>
     <div class="period" id="stPeriod"><button class="icon-btn" id="stPrev" aria-label="Khoảng trước"><svg class="i"><use href="#i-back"></use></svg></button><strong id="stLabel"></strong><button class="icon-btn" id="stNext" aria-label="Khoảng sau"><svg class="i"><use href="#i-chevron"></use></svg></button></div>
+    <article class="card insight" id="stInsight" hidden></article>
     <article class="card" id="stMain"></article>
     <div class="records" id="stRec"></div>
     <article class="card" id="stSubj"></article>
-    <div class="lab-links"><button class="btn soft" data-go="prog"><svg class="i"><use href="#i-target"></use></svg> Tiến độ môn học</button><button class="btn" data-act="quests"><svg class="i"><use href="#i-flame"></use></svg> Mục tiêu &amp; chuỗi ngày</button></div>
+    <div class="lab-links"><button class="btn soft" data-go="prog"><svg class="i"><use href="#i-target"></use></svg> Tiến độ môn học</button><button class="btn" data-act="quests"><svg class="i"><use href="#i-flame"></use></svg> Điểm &amp; chuỗi ngày</button></div>
   </div>
 </section>
 
@@ -228,15 +229,16 @@
 <section id="v-focus" class="immersive space focus-view" hidden>
   <div class="bar-in fbar">
     <button class="icon-btn" data-go="home" aria-label="Đóng"><svg class="i"><use href="#i-x"></use></svg></button>
-    <span class="w-sub" id="fLevel"></span>
+    <span class="w-sub" id="fLevel"></span><span class="strict-badge" id="fBadge" hidden><svg class="i"><use href="#i-lock"></use></svg>Nghiêm</span>
   </div>
   <div class="bar-in focus-in">
-    <div class="f-room" id="fRoom"></div>
+    <div class="f-orb" id="fOrb" aria-hidden="true"></div>
     <p class="f-cap" id="fElem"></p>
     <div id="fSetup" class="stack" style="gap:14px">
       <div><p class="w-sub" style="margin-bottom:8px">Môn học</p><div class="f-pick" id="fSubj"></div></div>
       <label class="field f-goal"><span>Phiên này mình sẽ…</span><input type="text" id="fGoal" maxlength="120" autocomplete="off" placeholder="vd: làm xong bài 2 TD Kirchhoff"></label>
       <div><p class="w-sub" style="margin-bottom:8px">Thời gian</p><div class="f-pick" id="fDur" style="justify-content:center; flex-wrap:wrap; overflow:visible"></div></div>
+      <label class="f-strict"><span class="fs-ic"><svg class="i"><use href="#i-lock"></use></svg></span><span class="fs-txt"><strong>Tập trung nghiêm</strong><small>Không có nút dừng sớm; rời app quá 15 giây phải giải thích</small></span><input type="checkbox" class="switch" role="switch" id="fStrict"></label>
       <button class="btn go lg block" id="fStart"><svg class="i"><use href="#i-play"></use></svg> Bắt đầu tập trung</button>
       <p class="f-hint" id="fHint"></p>
     </div>
@@ -248,6 +250,7 @@
         <ul id="fNoteList"></ul></details>
       <p class="f-hint" id="fRunHint"></p>
       <button class="btn quiet block" id="fStop">Dừng sớm</button>
+      <button class="f-exit" id="fExit" hidden>Thoát khẩn cấp</button>
     </div>
   </div>
 </section>
@@ -271,6 +274,16 @@
 </div></nav>
 <div id="sheetRoot" hidden></div>
 <div id="toast" role="status" hidden></div>
+<div class="sleep-gate" id="sleepGate" role="dialog" aria-modal="true" aria-labelledby="sgTitle" hidden>
+  <div class="sg-in">
+    <div class="sg-orb" id="sgOrb" aria-hidden="true"></div>
+    <h2 id="sgTitle">Đến giờ ngủ rồi</h2>
+    <p id="sgTime"></p>
+    <p>Ngủ đủ giấc giúp não cất bài đã học vào trí nhớ dài hạn. Đặt điện thoại xuống, mai học tiếp nhé.</p>
+    <button class="sg-btn" id="sgSnooze" disabled>Vẫn mở app</button>
+    <button class="sg-link" id="sgOff">Tắt giờ ngủ đêm nay</button>
+  </div>
+</div>
 
 <script>
 window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] }, svg: { fontCache: "global" }, startup: { typeset: false } };

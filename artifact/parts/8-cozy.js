@@ -35,9 +35,9 @@ function openSettings() {
     <div class="set-grid">
       <label class="set-card">${icon("volume")}Âm thanh<input type="checkbox" class="switch" role="switch" id="stSfx" ${p.sfx ? "checked" : ""}></label>
       <label class="set-card peach">${icon("sun")}Giữ màn hình sáng<input type="checkbox" class="switch" role="switch" id="stWake" ${p.wake ? "checked" : ""}></label>
-      <label class="set-card sky">${icon("lock")}Tập trung nghiêm<input type="checkbox" class="switch" role="switch" id="stStrict" ${p.strict ? "checked" : ""}></label>
+      <label class="set-card sky">${icon("lock")}Luôn tập trung nghiêm<input type="checkbox" class="switch" role="switch" id="stStrict" ${p.strict ? "checked" : ""}></label>
     </div>
-    <p class="small muted">Âm thanh chỉ là tiếng “ting” nhỏ khi lật thẻ và xong phiên. Tập trung nghiêm: khoá màn hình thì không sao; nếu rời app quá 15 giây, khi quay lại app sẽ hỏi bạn vừa khoá màn hình hay mở app khác (mở app khác thì phiên dừng).</p>
+    <p class="small muted">Âm thanh chỉ là tiếng “ting” nhỏ khi lật thẻ và xong phiên. Phiên nghiêm không có nút dừng sớm (chỉ có thoát khẩn cấp, trừ 10 điểm). Khoá màn hình thì không sao; rời app quá 15 giây, khi quay lại app sẽ hỏi bạn vừa khoá màn hình hay mở app khác (mở app khác thì phiên dừng). Bật “Luôn tập trung nghiêm” để nút Bắt đầu cũng chạy phiên nghiêm.</p>
     <div class="field"><span>Thời gian tập trung mặc định</span><div class="pills" id="stDur">${DURS.map((d) => `<button type="button" data-d="${d}" aria-pressed="${d === p.dur}">${d} phút</button>`).join("")}</div></div>
     <button class="btn primary block" id="stSave">Lưu</button>`,
     onMount: (el) => {
@@ -46,7 +46,7 @@ function openSettings() {
       $("#stSave", el).addEventListener("click", () => {
         state.prefs = { ...(state.prefs || {}), sfx: $("#stSfx", el).checked, wake: $("#stWake", el).checked, strict: $("#stStrict", el).checked, dur };
         save("prefs", state.prefs);
-        focusPick.dur = dur;
+        focusPick.dur = dur; focusPick.strict = !!state.prefs.strict;
         if (state.prefs.sfx) { audioCtx(); sfx("pop"); }
         closeSheet(); render(); toast("Đã lưu cài đặt");
       });
@@ -56,7 +56,7 @@ function openSettings() {
 // --- tập trung nghiêm: rời app quá 15 giây thì phiên bị huỷ ---
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
-  if (!state.focus?.endAt || !prefs().strict) { hiddenAt = 0; return; }
+  if (!state.focus?.endAt || !(state.focus.strict ?? prefs().strict)) { hiddenAt = 0; return; }
   if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
   const away = hiddenAt ? Date.now() - hiddenAt : 0;
   hiddenAt = 0;
@@ -65,7 +65,7 @@ document.addEventListener("visibilitychange", () => {
 // Trên iPhone, trang web không phân biệt được "khoá màn hình" với "mở app khác", nên hỏi thẳng bạn
 function askAway(sec) {
   sfx("tick");
-  openSheet({ title: "Bạn vừa đi đâu thế?", html: `<div class="reward"><div class="cc-sheet">${catChair("idle")}</div>
+  openSheet({ title: "Bạn vừa đi đâu thế?", html: `<div class="reward">${emptyIc("lock")}
     <p>Bạn rời app <b>${sec} giây</b>. Khoá màn hình để làm bài trên giấy thì vẫn tính là đang tập trung.</p>
     <p class="muted small">Nếu lỡ mở app khác (mạng xã hội, game…), hãy thành thật nhé: phiên này sẽ dừng lại.</p>
     <div class="two" style="width:100%"><button class="btn" id="awOther">Mình mở app khác</button><button class="btn primary" id="awLock">Mình chỉ khoá màn hình</button></div></div>`,
@@ -75,12 +75,12 @@ function askAway(sec) {
     } });
 }
 function failFocus(sec) {
-  state.focus = {}; save("focus", {});
+  state.focus = {}; save("focus", {}); bump("x", 1);
   try { wakeLock?.release?.(); } catch {} wakeLock = null;
   sfx("fail");
   if (state.view === "focus") renderFocus(); else render();
-  openSheet({ title: "Phiên tập trung đã dừng", html: `<div class="reward"><div class="cc-sheet">${catChair("sleep")}</div>
-    <p>Bạn rời app ${sec} giây để mở app khác nên phiên dừng lại (đang bật chế độ Tập trung nghiêm).</p>
+  openSheet({ title: "Phiên tập trung đã dừng", html: `<div class="reward">${emptyIc("x")}
+    <p>Bạn rời app ${sec} giây để mở app khác nên phiên nghiêm dừng lại (−10 điểm hôm nay).</p>
     <p class="muted small">Không sao cả, thử lại một phiên ngắn 15 phút nhé?</p>
     <div class="two" style="width:100%"><button class="btn" data-close>Để sau</button><button class="btn primary" data-act="focus-open">Thử lại</button></div></div>` });
 }
@@ -191,10 +191,10 @@ function renderStats() {
     $("#stRec").innerHTML = `<div class="rec"><b>${esc(fmtMin(bestDay))}</b><span>Ngày tốt nhất</span></div><div class="rec mint"><b>${esc(fmtMin(longest))}</b><span>Phiên dài nhất</span></div>
       <div class="rec sky"><b>${showed}</b><span>Ngày có học</span></div><div class="rec peach"><b>${bestStreak()}</b><span>Chuỗi ngày dài nhất</span></div>
       <div class="rec" style="grid-column:1/-1"><b>${allR}</b><span>Thẻ đã ôn</span></div>`;
-    renderSubj(null);
+    renderSubj(null); renderStatsInsight(true);
     return;
   }
-  $("#stRec").hidden = true;
+  $("#stRec").hidden = true; renderStatsInsight(false);
   const per = periodOf(stv.tab, stv.off);
   $("#stLabel").textContent = per.label;
   $("#stNext").disabled = stv.off === 0;

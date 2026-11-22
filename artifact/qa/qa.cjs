@@ -55,7 +55,7 @@ async function axe(p, label) {
     check("Mới: lời chào hiển thị", /Chào buổi|Khuya rồi/.test(await txt(p, "#hHello")), await txt(p, "#hHello"));
     check("Mới: ô campus ở trạng thái chưa rõ", (await p.getAttribute("#hStatus", "class")).includes("v-unknown"));
     check("Mới: việc nên làm bây giờ là một phiên tập trung", /Tập trung 25 phút/.test(await txt(p, "#hNow")) && (await vis(p, '#hNow [data-act="focus-open"]')), await txt(p, "#hNow"));
-    check("Mới: 3 ô mục tiêu hôm nay ngay trên trang, 0/3", (await p.$$("#hGoals .g-tile")).length === 3 && /0\/3/.test(await txt(p, "#hGoalsTxt")));
+    check("Mới: quả cầu lửa + hàng ĐIỂM / TẬP TRUNG / MỤC TIÊU, điểm 0", (await vis(p, "#hOrb svg.orb")) && /Điểm0/.test(await txt(p, "#hStats")) && /Mục tiêu0\/3/.test(await txt(p, "#hStats")), await txt(p, "#hStats"));
     check("Mới: không còn trò chơi (phiêu lưu, ví ✦, căn phòng)", !(await p.$("#v-adv")) && !(await p.$("#hGems")) && !(await p.$("#hRoom")) && !/✦/.test(await p.innerText("#main")));
     await p.click("#hStreak");
     check("Mới: 3 nhiệm vụ hôm nay", (await p.$$("#sheetRoot .quests li")).length === 3);
@@ -78,7 +78,9 @@ async function axe(p, label) {
     const dates = await p.$$eval("#hUpcoming .ev", (els) => els.map((e) => e.dataset.date));
     check("Hôm nay: 'Sắp tới' xếp đúng thứ tự ngày", dates.length === 2 && dates[0] < dates[1], dates.join(","));
     check("Hôm nay: không hiện mốc đã qua", !(await txt(p, "#hUpcoming")).includes("Toussaint"));
-    check("Hôm nay: mục tiêu ôn thẻ có nút 'Ôn'", await vis(p, '#hGoals [data-act="review-all"]'));
+    await p.click("#hOrb"); await p.waitForTimeout(250);
+    check("Hôm nay: bảng điểm có nút 'Ôn' cho mục tiêu ôn thẻ", await vis(p, '#sheetRoot [data-act="review-all"]'));
+    await p.keyboard.press("Escape"); await p.waitForTimeout(250);
     check("Hôm nay: hạn nộp ngày mai thành việc nên làm ngay", /Hạn nộp ngày mai: Compte rendu TP 2/.test(await txt(p, "#hNow")), await txt(p, "#hNow"));
     await p.click('#hNow [data-act="focus-task"]'); await p.waitForTimeout(150);
     check("Việc nên làm: Tập trung làm mở đồng hồ với mục tiêu điền sẵn", (await vis(p, "#v-focus")) && (await p.inputValue("#fGoal")) === "Compte rendu TP 2");
@@ -393,7 +395,7 @@ async function axe(p, label) {
     check("Thống kê: 25 phút tập trung hôm nay", st["data/users/u1/stats"].days[today()].f === 25);
     await p.keyboard.press("Escape");
     if (await vis(p, "#v-focus")) await p.click('#v-focus [data-go="home"]');
-    check("Vòng 1 (tập trung 25 phút) đã đóng", /1\/3/.test(await txt(p, "#hGoalsTxt")));
+    check("Vòng 1 (tập trung 25 phút) đã đóng: mục tiêu 1/3, điểm 60", /Mục tiêu1\/3/.test(await txt(p, "#hStats")) && /Điểm60/.test(await txt(p, "#hStats")), await txt(p, "#hStats"));
     await p.click('.home [data-go="stats"]'); await p.click('#v-stats [data-go="prog"]');
     check("Tiến độ: mở từ Thống kê, che thanh tab", (await vis(p, "#v-prog")) && !(await vis(p, ".tabbar")));
     check("Tiến độ: mỗi môn một thẻ có chậu cây", (await p.$$("#pgList .pg-card .plant")).length === 3);
@@ -408,7 +410,7 @@ async function axe(p, label) {
     const cards = Array.from({ length: 10 }, (_, i) => ({ id: "x" + i, front: "Q" + i, back: "A" + i, mnemonic: "", ef: 2.5, interval: 0, reps: 0, lapses: 0, due: today() }));
     await setStore(q, { "data/users/u1/deck-francais": { cards }, "data/users/u1/stats": { days: { [today()]: { r: 0, m: 0, f: 25 } } } });
     await q.reload({ waitUntil: "load" }); await q.waitForTimeout(700);
-    await q.click('#hGoals [data-act="review-all"]');
+    await q.click("#hOrb"); await q.click('#sheetRoot [data-act="review-all"]');
     for (let i = 0; i < 10; i++) { await q.keyboard.press("Space"); await q.keyboard.press("3"); }
     await q.waitForTimeout(200);
     let s2 = await store(q);
@@ -419,7 +421,7 @@ async function axe(p, label) {
     s2 = await store(q);
     check("Đủ 3 vòng: được đánh dấu vàng", s2["data/users/u1/stats"].days[today()].gold === 1 && s2["data/users/u1/stats"].days[today()].fe === 1);
     await q.click('#v-course [data-go="study"]'); await tab(q, "home");
-    check("Mục tiêu: 3/3", /3\/3/.test(await txt(q, "#hGoalsTxt")));
+    check("Mục tiêu: 3/3, điểm 100, quả cầu sáng nhất", /Mục tiêu3\/3/.test(await txt(q, "#hStats")) && /Điểm100/.test(await txt(q, "#hStats")) && (await q.getAttribute("#hOrb", "data-lvl")) === "100", await txt(q, "#hStats"));
     check("Đủ 3 mục tiêu: hạn nộp ngày mai vẫn được nhắc trước", /Hạn nộp ngày mai/.test(await txt(q, "#hNow")), await txt(q, "#hNow"));
     await q.evaluate(() => { const k = "data/users/u1/agenda", a = window.__store.get(k); a.items.forEach((x) => (x.done = true)); window.__store.set(k, a); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); });
     await q.reload({ waitUntil: "load" }); await q.waitForTimeout(700);
@@ -443,8 +445,8 @@ async function axe(p, label) {
   // ---------- 11b. Hôm nay: đồng hồ LCD, − / +, một chạm là tập trung ----------
   {
     const o = await open({ seed: true });
-    check("Hôm nay: đồng hồ LCD hiện 25:00 và hàng số liệu", (await vis(o, "#wLcd svg.lcd-svg")) && (await txt(o, "#wFocus [data-left]")) === "25:00" && /1 đến hạn/.test(await txt(o, "#hGoals")) && /phút tập trung/.test(await txt(o, "#hGoals")) && (await vis(o, "#hStreak")));
-    check("Hôm nay: hàng check-in tuần đủ 7 ngày T2→CN, có đánh dấu hôm nay", (await o.$$("#hWeek .ck")).length === 7 && (await o.$$("#hWeek .ck.today")).length === 1 && /ngày có học/.test(await txt(o, "#hWeekTxt")));
+    check("Hôm nay: đồng hồ LCD hiện 25:00 và hàng ĐIỂM / TẬP TRUNG / MỤC TIÊU", (await vis(o, "#wLcd svg.lcd-svg")) && (await txt(o, "#wFocus [data-left]")) === "25:00" && /^Điểm\d+Tập trung\d+phútMục tiêu\d\/3$/.test(await txt(o, "#hStats")), await txt(o, "#hStats"));
+    check("Hôm nay: thẻ Tuần này có 7 chấm T2→CN, đánh dấu hôm nay", (await o.$$("#hInsight .wk")).length === 7 && (await o.$$("#hInsight .wk.today")).length === 1 && /so với tuần trước|Chưa có phiên/.test(await txt(o, "#hInsight")));
     await o.click("#hPlus"); await o.click("#hPlus");
     check("Hôm nay: nút + tăng 5 phút mỗi lần", /35 phút/.test(await txt(o, "#hDur")) && (await txt(o, "#wFocus [data-left]")) === "35:00");
     await o.click("#hMinus");
@@ -453,7 +455,7 @@ async function axe(p, label) {
     const fs = (await store(o))["data/users/u1/focus"];
     check("Hôm nay: chạm Bắt đầu là chạy ngay 30 phút và mở đồng hồ lớn", (await vis(o, "#v-focus")) && fs?.dur === 30 && !!fs.endAt && (await vis(o, "#fTime svg.lcd-svg")), JSON.stringify(fs));
     await o.click('#v-focus [data-go="home"]'); await o.waitForTimeout(1100);
-    check("Hôm nay khi đang chạy: ẩn − / +, nút đổi thành Mở đồng hồ", !(await vis(o, "#hStepper")) && /Mở đồng hồ/.test(await txt(o, "#hStart")) && /Đang tập trung/.test(await txt(o, "#wFocusLabel")));
+    check("Hôm nay khi đang chạy: ẩn − / + và nút nghiêm, nút đổi thành Mở đồng hồ", !(await vis(o, "#hStepper")) && !(await vis(o, "#hStrict")) && /Mở đồng hồ/.test(await txt(o, "#hStart")) && /Đang tập trung/.test(await txt(o, "#wFocusLabel")));
     await o.close();
   }
 
@@ -462,7 +464,7 @@ async function axe(p, label) {
     const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
     const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
     const p = await open({ seed: true });
-    check("Hôm nay: mèo đen ngồi ghế bành cạnh đồng hồ", await vis(p, "#hCat svg.cat-chair"));
+    check("Hôm nay: không còn mèo, có nút Tập trung nghiêm", !(await p.$(".cat-chair")) && (await vis(p, "#hStrict")));
     check("Hôm nay: đồng hồ giờ Paris", /^\d\d:\d\d · /.test(await txt(p, "#hClock")));
     await p.click(".home .gear");
     check("Cài đặt: không còn ô đặt tên bé mèo", !(await p.$("#stName")));
@@ -527,7 +529,7 @@ async function axe(p, label) {
     const s0 = await open({ cfg: { slowDb: 1600 } });
     check("Không có màn chờ: vào thẳng Hôm nay khi dữ liệu đang tải", !(await s0.$("#splash")) && (await vis(s0, "#v-home")) && (await vis(s0, "#wLcd svg")));
     await s0.waitForTimeout(1500);
-    check("Dữ liệu tải xong: Hôm nay tự cập nhật", /Việc nên làm bây giờ/.test(await txt(s0, "#hNow")) && (await vis(s0, "#hGoals .g-tile")));
+    check("Dữ liệu tải xong: Hôm nay tự cập nhật", /Việc nên làm bây giờ/.test(await txt(s0, "#hNow")) && (await vis(s0, "#hStats b")));
     await s0.close();
     // người dùng cũ có dữ liệu trò chơi: app bỏ qua, link cũ về Hôm nay, dữ liệu không bị xoá
     const w = await open({});
@@ -542,12 +544,125 @@ async function axe(p, label) {
     await setStore(p, { "data/users/u1/focus": { subject: "free", start: now - 10 * 60000, endAt: now + 15 * 60000, dur: 25 } });
     await reopen(p, "#focus"); await p.waitForTimeout(1200);
     check("Tập trung: đồng hồ LCD lớn và lời nhắc ghi việc chợt nhớ", (await vis(p, "#fTime svg.lcd-svg")) && /ghi vào sổ/.test(await txt(p, "#fElem")));
-    check("Tập trung: mèo ngồi ghế bành cùng bạn suốt phiên", await vis(p, "#fRoom svg.cat-chair"));
+    check("Tập trung: quả cầu lửa lớn dần theo phiên (khoảng 40%)", (await vis(p, "#fOrb svg.orb")) && (await p.$eval("#fOrb", (e) => { const v = +getComputedStyle(e).getPropertyValue("--p"); return v > 0.35 && v < 0.45; })));
     check("Tập trung: vòng thời gian đã chạy khoảng 40%", await p.$eval("#fRing .fr-on", (c) => { const [on, all] = c.getAttribute("stroke-dasharray").split(" ").map(Number); return on / all > 0.35 && on / all < 0.45; }));
     await p.click('#v-focus [data-go="home"]'); await p.waitForTimeout(300);
     check("Hôm nay khi đang tập trung: ẩn thẻ việc nên làm, nút lớn hiện giờ còn lại", !(await vis(p, "#hNow")) && /Đang tập trung/.test(await txt(p, "#wFocus")));
-    check("Hôm nay khi đang tập trung: ô tập trung báo đang chạy", /đang chạy/.test(await txt(p, '#hGoals [data-act="focus-open"]')));
+    check("Hôm nay khi đang tập trung: nhãn đồng hồ báo đang chạy, ẩn nút nghiêm", /Đang tập trung/.test(await txt(p, "#wFocusLabel")) && !(await vis(p, "#hStrict")));
     await p.close();
+  }
+
+  // ---------- 16. Hướng Opal: điểm, phiên nghiêm, khung giờ, giờ ngủ, phân tích tuần ----------
+  {
+    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+    const hm = (off) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(Date.now() + off * 60000));
+    const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
+    const reopen = async (p, hash = "#home") => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900); };
+    const ALL = [0, 1, 2, 3, 4, 5, 6];
+    // phiên nghiêm: không có nút dừng sớm; thoát khẩn cấp vẫn ghi phút đã học nhưng trừ 10 điểm
+    const p = await open({ seed: true });
+    check("Opal: quả cầu lửa ở Hôm nay, điểm 0 khi chưa học", (await vis(p, "#hOrb svg.orb")) && (await p.getAttribute("#hOrb", "data-lvl")) === "0");
+    await p.click("#hStrict"); await p.waitForTimeout(300);
+    let st = await store(p);
+    check("Phiên nghiêm: chạm Tập trung nghiêm là chạy ngay, lưu strict", (await vis(p, "#v-focus")) && st["data/users/u1/focus"]?.strict === true, JSON.stringify(st["data/users/u1/focus"]));
+    check("Phiên nghiêm: có nhãn NGHIÊM, không có nút Dừng sớm, chỉ có Thoát khẩn cấp", (await vis(p, "#fBadge")) && !(await vis(p, "#fStop")) && (await vis(p, "#fExit")));
+    const now = Date.now();
+    await setStore(p, { "data/users/u1/focus": { subject: "free", start: now - 12 * 60000 - 5000, endAt: now + 13 * 60000, dur: 25, strict: true, notes: [] } });
+    await reopen(p, "#focus");
+    check("Phiên nghiêm: tải lại vẫn là phiên nghiêm", (await vis(p, "#fBadge")) && !(await vis(p, "#fStop")));
+    await p.click("#fExit");
+    check("Thoát khẩn cấp: hỏi lại, báo trừ 10 điểm và vẫn ghi 12 phút", /trừ 10 điểm/.test(await txt(p, "#sheetRoot")) && /12 phút/.test(await txt(p, "#sheetRoot")), await txt(p, "#sheetRoot"));
+    await p.click("#cfYes"); await p.waitForTimeout(300);
+    st = await store(p);
+    const d = st["data/users/u1/stats"]?.days?.[today()];
+    check("Thoát khẩn cấp: ghi 12 phút đã học và 1 phiên bỏ dở", d?.f === 12 && d?.x === 1, JSON.stringify(d));
+    check("Thoát khẩn cấp: bảng kết quả ghi đã thoát, không chúc mừng", /Đã thoát phiên nghiêm/.test(await txt(p, "#sheetRoot")) && /điểm hôm nay 19\/100/.test(await txt(p, "#sheetRoot")), await txt(p, "#sheetRoot"));
+    await p.keyboard.press("Escape"); await p.waitForTimeout(250);
+    if (await vis(p, "#v-focus")) await p.click('#v-focus [data-go="home"]');
+    check("Điểm: 12 phút tập trung (+29) trừ 10 vì bỏ dở = 19", /Điểm19/.test(await txt(p, "#hStats")), await txt(p, "#hStats"));
+    await p.click("#hOrb"); await p.waitForTimeout(250);
+    check("Bảng điểm: số điểm, 3 mục tiêu kèm điểm từng phần, dòng trừ điểm", /19/.test(await txt(p, "#sheetRoot .sc-num")) && (await p.$$("#sheetRoot .quests li")).length === 3 && /\+29\/60 điểm/.test(await txt(p, "#sheetRoot .quests")) && /1 phiên bỏ dở/.test(await txt(p, "#sheetRoot .pen")), await txt(p, "#sheetRoot .qpanel"));
+    await p.keyboard.press("Escape"); await p.waitForTimeout(250);
+    // khung giờ: 2 khung mẫu đang tắt; bật / tắt; thêm, sửa, xoá
+    check("Khung giờ: có 2 khung mẫu đang tắt (Học buổi sáng, Giờ ngủ)", (await p.$$("#hRules .rule")).length === 2 && (await p.$$("#hRules .rule.off")).length === 2 && /Học buổi sáng[\s\S]*Giờ ngủ/.test(await txt(p, "#hRules")));
+    await p.click('#hRules [data-rule="sang"]'); await p.waitForTimeout(200);
+    st = await store(p);
+    check("Khung giờ: bật công tắc thì lưu lại", st["data/users/u1/prefs"]?.rules?.find((r) => r.id === "sang")?.on === true && !(await p.$('#hRules .rule.off [data-rule="sang"]')));
+    await p.click('#hRules [data-rule="sang"]'); await p.waitForTimeout(200);
+    await p.click('.sec-h [data-act="rule-new"]'); await p.waitForTimeout(250);
+    await p.fill("#rkName", "Ôn thi tối"); await p.fill("#rkFrom", "20:00"); await p.fill("#rkTo", "21:30");
+    await p.click('#rkDays [data-d="5"]'); await p.click('#rkSubj [data-subj="francais"]'); await p.click("#rkStrict");
+    await p.click("#rkSave"); await p.waitForTimeout(250);
+    st = await store(p);
+    const nr = st["data/users/u1/prefs"]?.rules?.find((r) => r.name === "Ôn thi tối");
+    check("Khung giờ mới: lưu tên, giờ, ngày, môn, nghiêm, đang bật", !!nr && nr.from === "20:00" && nr.to === "21:30" && nr.days.join() === "0,1,2,3,4,5" && nr.subj === "francais" && nr.strict === true && nr.on === true, JSON.stringify(nr));
+    check("Khung giờ mới: hiện trên Hôm nay", /Ôn thi tối[\s\S]*20:00 – 21:30 · T2, T3, T4, T5, T6, T7 · nghiêm/.test(await txt(p, "#hRules")), await txt(p, "#hRules"));
+    await p.click(`[data-act="rule-edit"][data-id="${nr?.id}"]`); await p.waitForTimeout(250);
+    await p.fill("#rkTo", "20:00"); await p.click("#rkSave");
+    check("Khung giờ: báo lỗi khi giờ bắt đầu trùng giờ kết thúc", /phải khác nhau/.test(await txt(p, "#rkErr")) && (await sheetOpen(p)));
+    await p.click("#rkDel"); await p.click("#cfYes"); await p.waitForTimeout(250);
+    st = await store(p);
+    check("Khung giờ: xoá được", !st["data/users/u1/prefs"].rules.some((r) => r.name === "Ôn thi tối") && (await p.$$("#hRules .rule")).length === 2);
+    await p.close();
+    // khung giờ học đang diễn ra: mở app là phiên tự chạy tới hết khung, mỗi khung chỉ một lần
+    const a = await open({ seed: true });
+    await setStore(a, { "data/users/u1/prefs": { rules: [{ id: "now1", name: "Học ngay", kind: "study", from: hm(-30), to: hm(60), days: ALL, on: true, auto: true, strict: true, subj: "francais" }] } });
+    await reopen(a);
+    const fa = (await store(a))["data/users/u1/focus"];
+    check("Khung giờ học: mở app trong giờ thì phiên tự bắt đầu (đúng môn, nghiêm)", (await vis(a, "#v-focus")) && fa?.rule === "now1" && fa.subject === "francais" && fa.strict === true, JSON.stringify(fa));
+    check("Khung giờ học: phiên chạy tới hết khung (khoảng 60 phút)", !!fa && fa.dur >= 58 && fa.dur <= 60, fa?.dur);
+    await a.click('#v-focus [data-go="home"]'); await a.waitForTimeout(300);
+    check("Khung giờ học: thẻ khung giờ báo đang diễn ra", /Đang diễn ra · còn/.test(await txt(a, "#hRules")) && (await a.$$("#hRules .rule.live")).length === 1);
+    await a.click("#wFocus"); await a.click("#fExit"); await a.click("#cfYes"); await a.waitForTimeout(300);
+    await a.keyboard.press("Escape");
+    await reopen(a);
+    check("Khung giờ học: đã chạy trong khung này thì mở lại app không tự chạy nữa", (await vis(a, "#v-home")) && !(await store(a))["data/users/u1/focus"]?.endAt);
+    await a.close();
+    // khung giờ không tự chạy: việc nên làm nhắc bắt đầu
+    const b = await open({ seed: true });
+    await setStore(b, { "data/users/u1/prefs": { rules: [{ id: "n2", name: "Học chiều", kind: "study", from: hm(-10), to: hm(50), days: ALL, on: true, auto: false, strict: false, subj: "" }] } });
+    await reopen(b);
+    check("Khung giờ không tự chạy: việc nên làm là bắt đầu khung giờ", (await vis(b, "#v-home")) && /Đến giờ: Học chiều/.test(await txt(b, "#hNow")), await txt(b, "#hNow"));
+    await b.click('#hNow [data-act="rule-start"]'); await b.waitForTimeout(300);
+    const fb = (await store(b))["data/users/u1/focus"];
+    check("Khung giờ: bấm Bắt đầu thì phiên chạy tới hết khung", (await vis(b, "#v-focus")) && fb?.rule === "n2" && fb.strict === false && fb.dur >= 48 && fb.dur <= 50, JSON.stringify(fb));
+    await b.close();
+    // giờ ngủ: che app, chờ 5 giây mới mở thêm được 5 phút; tắt cho đêm nay
+    const z = await open({ seed: true });
+    await setStore(z, { "data/users/u1/prefs": { rules: [{ id: "ngu", name: "Giờ ngủ", kind: "sleep", from: hm(-60), to: hm(60), days: ALL, on: true }] } });
+    await reopen(z);
+    check("Giờ ngủ: mở app trong giờ ngủ thì bị che, có giờ còn lại", (await vis(z, "#sleepGate")) && /Giờ ngủ .+ · còn/.test(await txt(z, "#sgTime")), await txt(z, "#sgTime"));
+    check("Giờ ngủ: phần còn lại của app bị khoá (inert)", await z.$eval("#main", (m) => m.inert === true));
+    check("Giờ ngủ: nút mở thêm bị khoá 5 giây đầu", (await z.$eval("#sgSnooze", (x) => x.disabled)) && /chờ \d giây/.test(await txt(z, "#sgSnooze")));
+    await axe(z, "màn giờ ngủ");
+    await z.waitForTimeout(5300);
+    check("Giờ ngủ: sau 5 giây mới bấm được 'Vẫn mở app 5 phút'", !(await z.$eval("#sgSnooze", (x) => x.disabled)) && /5 phút/.test(await txt(z, "#sgSnooze")));
+    await z.click("#sgSnooze"); await z.waitForTimeout(200);
+    check("Giờ ngủ: mở thêm 5 phút thì app dùng lại bình thường", !(await vis(z, "#sleepGate")) && (await z.$eval("#main", (m) => !m.inert)));
+    check("Giờ ngủ: việc nên làm là đi ngủ", /Đến giờ ngủ rồi/.test(await txt(z, "#hNow")));
+    await reopen(z);
+    check("Tải lại trong giờ ngủ: lại bị che", await vis(z, "#sleepGate"));
+    await z.click("#sgOff"); await z.waitForTimeout(250); await z.click("#cfYes"); await z.waitForTimeout(250);
+    check("Tắt giờ ngủ đêm nay: gỡ màn che", !(await vis(z, "#sleepGate")) && (await z.$eval("#main", (m) => !m.inert)));
+    await reopen(z);
+    check("Tắt giờ ngủ đêm nay: tải lại vẫn không che", !(await vis(z, "#sleepGate")));
+    await z.close();
+    // phân tích tuần
+    const w = await open({ seed: true });
+    const t0 = today(), add = (n) => { const x = new Date(t0 + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+    const n2 = Date.now();
+    await setStore(w, { "data/users/u1/stats": { days: { [t0]: { f: 50, r: 10, m: 0 }, [add(-7)]: { f: 25, r: 0, m: 0 } } },
+      "data/users/u1/sessions": { list: [{ s: n2 - 7 * 864e5, m: 25, subj: "free" }, { s: n2 - 5 * 60000, m: 25, subj: "francais", goal: "x", done: true }, { s: n2 - 4 * 60000, m: 25, subj: "francais" }] } });
+    await reopen(w);
+    check("Hôm nay: thẻ Tuần này báo tăng so với tuần trước", /50 phút · ↑ 100% so với tuần trước/.test(await txt(w, "#hInsight")), await txt(w, "#hInsight"));
+    check("Hôm nay: chấm hôm nay sáng theo điểm (85)", await w.$eval("#hInsight .wk.today i", (i) => i.style.getPropertyValue("--wg") === "0.85"));
+    await w.click("#hInsight"); await w.waitForTimeout(300);
+    check("Phân tích tuần: mở Thống kê, thẻ phân tích ở đầu tab Tổng", (await vis(w, "#v-stats")) && (await vis(w, "#stInsight")) && /Phân tích tuần này/.test(await txt(w, "#stInsight")));
+    check("Phân tích tuần: điểm TB, giờ học tốt, môn nhiều nhất, số phiên", (await w.$$("#stInsight .ins-grid > div")).length === 4 && /Tiếng Pháp/.test(await txt(w, "#stInsight .ins-grid")) && /Đạt mục tiêu phiên 1\/1/.test(await txt(w, "#stInsight")), await txt(w, "#stInsight"));
+    check("Phân tích tuần: có gợi ý kèm việc làm được ngay", await vis(w, "#stInsight .ins-tip"));
+    await w.click('#stTabs [data-st="day"]');
+    check("Phân tích tuần: chỉ hiện ở tab Tổng", !(await vis(w, "#stInsight")));
+    await w.close();
   }
 
   // ---------- 15. Luyện đề, nhập Moodle, hướng dẫn từng việc ----------

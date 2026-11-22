@@ -135,7 +135,7 @@ function bump(kind, n = 1) {
   for (const d of Object.keys(days)) if (d < keep) delete days[d];
   saveStats();
 }
-const activeOn = (d) => { const x = state.stats.days[d]; return !!x && (x.r > 0 || x.m > 0); };
+const activeOn = (d) => { const x = state.stats.days[d]; return !!x && ((x.r || 0) > 0 || (x.m || 0) > 0 || (x.f || 0) > 0 || (x.fe || 0) > 0 || (x.p || 0) > 0); };
 function streak() {
   let day = todayISO(), n = 0;
   if (!activeOn(day)) day = addDays(day, -1);
@@ -185,6 +185,7 @@ async function loadData() {
     if (cur && state.courses.some((c) => c.id === cur)) state.cur = cur;
     if (state.focus?.endAt && state.focus.endAt <= Date.now()) finishFocus(true);
     if (START === "course" && state.cur && state.view !== "course") show("course"); else render();
+    checkRules("load");
   }
 }
 async function loadCourseText(c) {
