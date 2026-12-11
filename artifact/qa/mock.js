@@ -2,6 +2,7 @@
 (() => {
   window.__QA = true; // trang đánh dấu đáp án đúng để bài thử chọn được
   const cfg = JSON.parse(sessionStorage.getItem("__cfg") || "{}");
+  window.__cfg = cfg; // bài thử đổi cấu hình giữa chừng được (vd hộp thư bắt đầu có mail trường)
   if (cfg.noClaude) return;
   const load = () => new Map(JSON.parse(sessionStorage.getItem("__store") || "[]"));
   const store = load();
@@ -9,12 +10,24 @@
   window.__store = store;
   window.__calls = [];
   const clone = (x) => JSON.parse(JSON.stringify(x));
+  // Như kho lưu thật: dữ liệu đọc ra (get, onSnapshot) bị khoá sâu (frozen), trang phải tự chép ra mới sửa được; tài liệu không có thì data() là undefined.
+  // cfg.softDb = true: trả bản không khoá như bộ giả lập cũ (chỉ để so sánh).
+  const freeze = (o) => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(freeze); } return o; };
+  const out = (x) => (cfg.softDb ? clone(x) : freeze(clone(x)));
+  const META = Object.freeze({ fromCache: false, hasPendingWrites: false });
+  const snapOf = (path) => ({ id: path.split("/").pop(), exists: store.has(path), data: () => (store.has(path) ? out(store.get(path)) : undefined), metadata: META });
+  const subs = new Map(); // path → các hàm đang nghe onSnapshot
+  const notify = (path) => { for (const fn of subs.get(path) || []) setTimeout(() => fn(snapOf(path)), 0); };
+  window.__subs = () => [...subs].map(([k, v]) => [k, v.size]);
+  // một máy khác ghi vào kho: bài thử gọi hàm này để xem trang đang mở có cập nhật theo không
+  window.__remote = (path, data) => { if (data === null) store.delete(path); else store.set(path, clone(data)); persist(); notify(path); };
   const docRef = (path) => ({ id: path.split("/").pop(), path,
-    get: async () => ({ exists: store.has(path), data: () => clone(store.get(path) || {}) }),
-    set: async (d) => { const s = JSON.stringify(d); if (s.length > 262144) throw { code: "invalid_argument", message: "too big " + path }; store.set(path, JSON.parse(s)); persist(); },
-    delete: async () => { store.delete(path); persist(); } });
+    get: async () => { if (cfg.readFail && path.endsWith("/" + cfg.readFail)) throw { code: "unavailable" }; return snapOf(path); },
+    set: async (d) => { window.__writes = (window.__writes || 0) + 1; if (cfg.setFail && path.endsWith("/" + cfg.setFail)) throw { code: "unavailable" }; const s = JSON.stringify(d); if (s.length > 262144) throw { code: "invalid_argument", message: "too big " + path }; if (cfg.writeDelay) await new Promise((r) => setTimeout(r, cfg.writeDelay)); store.set(path, JSON.parse(s)); persist(); notify(path); },
+    delete: async () => { store.delete(path); persist(); notify(path); },
+    onSnapshot: (next) => { if (!subs.has(path)) subs.set(path, new Set()); subs.get(path).add(next); setTimeout(() => subs.get(path)?.has(next) && next(snapOf(path)), 0); return () => subs.get(path)?.delete(next); } });
   const db = { collection: (p) => ({ doc: (id) => docRef(p + "/" + id),
-    get: async () => { if (cfg.slowDb) await new Promise((r) => setTimeout(r, cfg.slowDb)); if (cfg.dbFail) throw { code: "unavailable" }; return { docs: [...store.keys()].filter((k) => k.startsWith(p + "/") && !k.slice(p.length + 1).includes("/")).map((k) => ({ id: k.slice(p.length + 1), data: () => clone(store.get(k)) })) }; } }) };
+    get: async () => { if (cfg.slowDb) await new Promise((r) => setTimeout(r, cfg.slowDb)); if (cfg.dbFail) throw { code: "unavailable" }; return { docs: [...store.keys()].filter((k) => k.startsWith(p + "/") && !k.slice(p.length + 1).includes("/")).map((k) => ({ id: k.slice(p.length + 1), exists: true, data: () => out(store.get(k)), metadata: META })) }; } }) };
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
   const plus = (n) => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const answer = cfg.answer || "## SCANDALE : la diode ne laisse passer que dans UN sens\n**Le thé** : Madame Diode joue la **videuse** du circuit [p. 2]. Le courant n'entre que si $V_D > 0{,}6\\,V$.\n\n**Les preuves** :\n\n$$I = I_s\\left(e^{V/V_T}-1\\right)$$\n\n- Sens passant : ça conduit\n- Sens bloqué : presque rien\n\n> **À retenir** : un seul sens, seuil $0{,}6\\,V$.\n\nÀ toi : re-raconte-moi ce potin ?";
@@ -59,7 +72,17 @@
     window.__calls.push({ kind: "mcp", tool, input: clone(input) });
     await wait(40);
     if (cfg.mcpFail) throw { code: cfg.mcpFail };
-    if (tool === "search_threads") return { payload: cfg.noMail ? {} : { threads: [{ id: "t1", messageCount: 1 }, { id: "t2", messageCount: 2 }] } };
+    if (tool === "search_threads") {
+      // như Gmail thật: không có kết quả thì payload rỗng {}; kiểu IDS_ONLY chỉ trả mã luồng
+      const q = String(input.query || ""), days = +(q.match(/newer_than:(\d+)d/) || [])[1] || 0;
+      if (/^in:sent\b/.test(q)) return { payload: cfg.noSent ? {} : { resultCountEstimate: "1", threads: [{ id: "s1" }] } };
+      if (cfg.noMail || (cfg.oldMailOnly && days < 120)) return { payload: {} };
+      if (input.view === "THREAD_VIEW_IDS_ONLY") return { payload: { resultCountEstimate: "2", threads: [{ id: "t1" }] } };
+      return { payload: { threads: [{ id: "t1", messageCount: 1 }, { id: "t2", messageCount: 2 }] } };
+    }
+    // một thư trong mục Đã gửi: địa chỉ hộp đang kết nối nằm trong viewUrl (authuser=…) và ở người gửi của thư mang nhãn SENT
+    if (input.threadId === "s1") return { payload: { id: "s1", messageCount: 1, viewUrl: cfg.noAuthUser ? "https://mail.google.com/mail/#all/thread-a:r1" : `https://mail.google.com/mail/?authuser=${cfg.authEnc ? "hoc.tro%40gmail.com" : "hoc.tro@gmail.com"}#all/thread-a:r1`,
+      messages: [{ id: "m1", threadId: "s1", labelIds: ["SENT"], sender: cfg.badSender ? "Học Trò <b>" : "hoc.tro@gmail.com", toRecipients: ["ban@example.org"], date: new Date().toISOString() }] } };
     return { payload: { viewUrl: input.threadId === "t1" ? "https://mail.google.com/mail/u/0/#t1" : "javascript:alert(1)", messages: [{ subject: input.threadId === "t1" ? "[etudiants] Manifestation <b>10</b> améliorable !" : "Salle TP", sender: "x@sorbonne-universite.fr", date: new Date().toISOString(), plaintextBody: "Bonjour, manif demain 13h", attachments: [{ filename: "plan.pdf" }] }] } };
   } };
   const caps = { db: cfg.noDb ? null : db, user: { id: async () => "u1" }, sample, mcp };

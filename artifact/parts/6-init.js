@@ -49,11 +49,11 @@ const ACTIONS = {
   "add-event": openAddEvent,
   "plan": openPlan,
   "ev-menu": (el) => openEvMenu(el.dataset.id),
-  "ev-done": (el) => { const a = state.agenda.find((x) => x.id === el.dataset.id); if (a) { a.done = !a.done; saveAgenda(); } closeSheet(); render(); },
+  "ev-done": (el) => { const a = state.agenda.find((x) => x.id === el.dataset.id); if (a) { a.done = !a.done; touch(a); saveAgenda(); } closeSheet(); render(); },
   "ev-del": (el) => {
     const a = state.agenda.find((x) => x.id === el.dataset.id); if (!a) return;
     openConfirm({ title: "Xoá mốc này?", text: `“${a.title}” sẽ bị xoá khỏi lịch.`, yes: "Xoá", danger: true,
-      onYes: () => { state.agenda = state.agenda.filter((x) => x.id !== a.id); saveAgenda(); render(); toast("Đã xoá khỏi lịch"); } });
+      onYes: () => { dropEvent(a.id); saveAgenda(); render(); toast("Đã xoá khỏi lịch"); } });
   },
   "jump-day": (el) => jumpDay(el.dataset.date),
   "starter": (el) => send(STARTERS[+el.dataset.i].q, { canned: true }),
@@ -80,6 +80,7 @@ const ACTIONS = {
   "ex-go": (el) => startDrill(el.dataset.id, +el.dataset.n),
   "ex-del": (el) => deleteExam(el.dataset.id),
   "moodle": openMoodle,
+  "mail-help": openMailHelp,
   "ev-guide": (el) => openGuide(el.dataset.id),
   "go-study": () => { closeSheet(); show("study"); },
   "add-found": () => lastCheck.events.length && openEventsSheet(lastCheck.events, "kiểm tra"),

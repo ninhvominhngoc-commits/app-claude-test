@@ -7,7 +7,7 @@ const saveDrill = () => { state.drill.list = state.drill.list.slice(-80); return
 const examOf = (id) => state.exams.find((e) => e.id === id);
 async function loadExam(id) {
   if (examData[id]) return examData[id];
-  if (base) { const s = await base.doc("exam-" + id).get(); if (s.exists) examData[id] = s.data(); }
+  if (base) { const s = await base.doc("exam-" + id).get(); if (s.exists) examData[id] = thaw(s.data()); }
   return examData[id] || { exercises: [], style: [] };
 }
 
@@ -218,48 +218,7 @@ $("#drNew").addEventListener("click", () => genProblem());
 $("#drBack").addEventListener("click", () => { studySeg = "exams"; show("study"); });
 $("#sdSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-sseg]"); if (!b) return; studySeg = b.dataset.sseg; renderStudy(); sfx("tick"); });
 
-// --- Moodle: đọc file lịch .ics xuất từ Moodle ---
-const icsText = (s) => String(s || "").replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1").replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " ").trim();
-function icsWhen(v) {
-  const m = String(v || "").match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
-  if (!m) return { date: "", time: "" };
-  if (!m[4]) return { date: `${m[1]}-${m[2]}-${m[3]}`, time: "" };
-  if (m[7]) { const p = parisParts(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))); return { date: p.date, time: `${String(p.h).padStart(2, "0")}:${String(p.mi).padStart(2, "0")}` }; }
-  return { date: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}` };
-}
-function parseICS(text) {
-  const lines = String(text || "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "").split("\n");
-  const out = []; let cur = null;
-  for (const raw of lines) {
-    if (raw === "BEGIN:VEVENT") { cur = {}; continue; }
-    if (raw === "END:VEVENT") { if (cur) out.push(cur); cur = null; continue; }
-    if (!cur) continue;
-    const i = raw.indexOf(":"); if (i < 0) continue;
-    cur[raw.slice(0, i).split(";")[0].toUpperCase()] = raw.slice(i + 1);
-  }
-  return out.map((e) => {
-    const title = icsText(e.SUMMARY); if (!title) return null;
-    const { date, time } = icsWhen(e.DUE || e.DTSTART || e.DTEND);
-    const low = norm(title);
-    const type = /examen|partiel|exam|controle|qcm|quiz|test|epreuve/.test(low) ? "exam" : /a remettre|a rendre|est du|depot|devoir|echeance|ferme|fermeture|due|close/.test(low) ? "deadline" : "event";
-    const desc = icsText(e.DESCRIPTION).slice(0, 600);
-    return { type, title, date, time, course: icsText(e.CATEGORIES).slice(0, 60), location: icsText(e.LOCATION).slice(0, 80), to_submit: type === "deadline" ? "Xem hướng dẫn trên Moodle" : "", details: desc };
-  }).filter(Boolean);
-}
-function openMoodle() {
-  openSheet({ title: "Nhập việc từ Moodle", html: `
-    <p class="small muted">App không tự đăng nhập Moodle được (Moodle chỉ cho chính bạn vào). Cách nhanh nhất: xuất lịch Moodle một lần mỗi tuần, app đọc hết hạn nộp, quiz, thi rồi xếp vào Lịch.</p>
-    <ol class="loop"><li><span>Mở Moodle → <b>Calendrier</b> → nút <b>Exporter le calendrier</b>.</span></li><li><span>Chọn <b>Tous les cours</b> và <b>Événements récents et à venir</b>, bấm <b>Exporter</b> để tải file .ics.</span></li><li><span>Chọn file đó ở đây. Thông báo Moodle gửi qua mail cũng tự vào app khi bạn bấm Đọc mail.</span></li></ol>
-    <label class="drop">${icon("upload")}<span id="mdDrop">Chọn file .ics từ Moodle</span><input type="file" id="mdFile" class="vh" accept=".ics,text/calendar"></label>
-    <div class="small" id="mdMsg"></div>`,
-    onMount: (el) => $("#mdFile", el).addEventListener("change", async (ev) => {
-      const f = ev.target.files[0]; if (!f) return;
-      const t = todayISO();
-      const evs = parseICS(await f.text()).filter((x) => !x.date || x.date >= addDays(t, -1)).sort(byDate).slice(0, 80);
-      if (!evs.length) { $("#mdMsg", el).innerHTML = `<span class="err">Không thấy việc nào sắp tới trong file này. Kiểm tra lại bạn đã chọn “Événements récents et à venir” chưa nhé.</span>`; return; }
-      openEventsSheet(evs, "moodle", `Moodle có ${evs.length} việc sắp tới`);
-    }) });
-}
+// (đồng bộ lịch .ics: xem 15-cal.js)
 async function openGuide(id) {
   const a = state.agenda.find((x) => x.id === id); if (!a) return;
   const el = openSheet({ title: "Hướng dẫn làm việc này", html: `<p class="small muted">${esc(a.title)}${a.date ? ` · ${esc(longDate(a.date))}${a.time ? " " + esc(a.time) : ""} (${esc(countdown(a.date))})` : ""}</p><div class="md" id="gdOut">${a.guide ? md(a.guide) : thinking("Claude đang chia nhỏ công việc…")}</div>
@@ -274,7 +233,8 @@ Détails : ${a.details || a.to_submit || a.exam_content || "(aucun)"}
 Ses cours importés : ${state.courses.map((c) => c.title).join(", ") || "(aucun)"}
 Donne en Markdown court : 1) ce qu'il faut rendre ou faire concrètement, 2) les étapes avec un temps estimé (sessions de 25 à 45 min), 3) quand commencer pour finir sans stress, 4) les pièges de présentation à éviter si c'est un devoir ou un examen. N'invente pas de consignes : si une information manque, dis ce qu'il faut vérifier sur Moodle.`,
       { onText: ({ text }) => { if (out.isConnected) out.innerHTML = md(text); }, cache: false });
-    a.guide = r.text; saveAgenda();
+    const cur = state.agenda.find((x) => x.id === id); // lịch có thể vừa được trộn lại từ máy khác trong lúc Claude viết
+    if (cur) { cur.guide = r.text; touch(cur); saveAgenda(); }
     if (out.isConnected) setMd(out, r.text);
   } catch (err) { if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
 }

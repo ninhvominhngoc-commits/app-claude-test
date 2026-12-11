@@ -45,7 +45,7 @@ function nextCard() {
   $("#sCount").textContent = `${Math.min(sess.done + 1, sess.total)}/${sess.total}`;
   if (!sess.cur) {
     $("#sCardWrap").hidden = true; $("#sDone").hidden = false;
-    $("#sDoneMascot").innerHTML = catSvg("happy");
+    $("#sDoneMascot").innerHTML = catSvg("five"); // ôn xong: đập tay với Mèo Tám
     confetti();
     $("#sDoneText").textContent = `Bạn đã ôn ${sess.total} thẻ. Những thẻ khó sẽ quay lại sớm hơn. Hẹn gặp lại ngày mai nhé.`;
     $("#sCount").textContent = `${sess.total}/${sess.total}`;
@@ -140,19 +140,27 @@ function renderHome() {
   $("#hMail").innerHTML = `
     <div class="tile-head"><span class="badge-ic" style="${"--tint: var(--t-mint); --tk: var(--k-mint)"}">${icon("mail")}</span><div><span class="label">Hộp thư trường</span><span class="small" data-mailmsg></span></div></div>
     ${shown.length ? `<ul class="mini-mails">${shown.map((x) => `<li><span class="imp imp-${esc(x.importance)}"></span><div><strong>${esc(x.subject || "(không tiêu đề)")}</strong><p>${esc(x.action || x.resume)}</p></div></li>`).join("")}</ul>`
-      : `<p class="muted small">Mail Moodle, giảng viên và danh sách [etudiants] sẽ được tóm tắt ở đây.</p>`}
+      : mailHint() ? "" : `<p class="muted small">Mail Moodle, giảng viên và danh sách [etudiants] sẽ được tóm tắt ở đây.</p>`}
+    ${mailHint()}
     <div class="row"><button class="btn primary sm" data-act="read-mail">${icon("mail")} Đọc mail mới</button><button class="btn ghost sm" data-go="inbox">Xem tất cả</button></div>`;
   paintMailMsg();
-  // sắp tới
-  const up = upcoming(14).slice(0, 3);
+  // sắp tới: mọi mốc trong 14 ngày, cộng các kỳ thi xa hơn (tới 60 ngày) để không bao giờ sót lịch thi
+  const near = upcoming(14), far = upcoming(60).filter((a) => a.type === "exam" && !near.includes(a));
+  const up = [...near, ...far].slice(0, 4);
   $("#hUpcoming").innerHTML = up.length ? up.map((a) => evRow(a, true)).join("")
-    : `<div class="empty flat"><p>Không có kỳ thi hay hạn nộp nào trong 14 ngày tới. Đọc mail để cập nhật nhé.</p></div>`;
+    : `<div class="empty flat"><p>Lịch chưa có kỳ thi hay hạn nộp nào sắp tới. Vào tab Lịch để đồng bộ từ Moodle hoặc bấm + để thêm.</p></div>`;
+  renderExamBar();
+}
+// hộp Gmail đang kết nối không có mail trường: nói rõ ở cả Hôm nay lẫn Hộp thư, kèm cách sửa
+function mailHint() {
+  const d = state.mail.diag; if (!d?.none) return "";
+  return `<div class="mail-hint"><p><b>Hộp Gmail này chưa nhận mail trường.</b> ${d.account ? `App đang đọc <span class="brk">${esc(d.account)}</span>. ` : ""}Mail trường có thể đang về một hộp khác hoặc nằm trong Thư rác.</p><button class="btn sm" data-act="mail-help">Xem cách sửa</button></div>`;
 }
 
 // ================= màn Lịch =================
 function evRow(a, compact = false) {
   const t = typeOf(a.type), d = a.date ? diffDays(a.date) : null, urgent = d !== null && d >= 0 && d <= 2;
-  const meta = [a.course, a.time, a.location].filter(Boolean).map(esc).join(" · ");
+  const meta = [a.course, a.time && a.end ? `${a.time}–${a.end}` : a.time, a.location].filter(Boolean).map(esc).join(" · ");
   return `<article class="ev ${t.cls} ${a.done ? "done" : ""}" data-id="${esc(a.id)}" data-date="${esc(a.date)}"${compact ? ' data-go="agenda"' : ""}>
     <div class="ev-date">${a.date ? `<span class="dn">${+a.date.slice(8)}</span><span class="wd">${wdOf(a.date)} · th${+a.date.slice(5, 7)}</span>` : `<span class="dn">?</span><span class="wd">chưa rõ</span>`}</div>
     <div class="ev-body">
@@ -183,7 +191,7 @@ function renderAgenda() {
   }
   const names = { today: "Hôm nay", tomorrow: "Ngày mai", week: "7 ngày tới", later: "Sau đó", nodate: "Chưa rõ ngày" };
   let html = Object.keys(names).filter((k) => groups[k].length).map((k) => `<p class="label group-h">${names[k]}</p>${groups[k].map((a) => evRow(a)).join("")}`).join("");
-  if (!state.agenda.some((a) => !a.date || a.date >= t)) html = `<div class="empty">${emptyIc("calendar")}<h3>Lịch còn trống</h3><p>Đọc mail trường hoặc dán một thông báo vào Hộp thư: app tự lấy ngày thi, hạn nộp. Bạn cũng có thể bấm + để thêm tay.</p></div>`;
+  if (!state.agenda.some((a) => !a.date || a.date >= t)) html = `<div class="empty">${emptyIc("calendar")}<h3>Lịch còn trống</h3><p>Bấm “Đồng bộ Moodle” để lấy hạn nộp, quiz và ngày thi từ Moodle. Mail trường và ảnh chụp thông báo (tab Hộp thư) cũng được app rút ngày. Bấm + để thêm tay.</p></div>`;
   if (groups.past.length) html += `<details class="card"><summary class="label">Đã qua (${groups.past.length})</summary><div class="list" style="margin-top:10px">${groups.past.reverse().map((a) => evRow(a)).join("")}</div></details>`;
   $("#aList").innerHTML = html;
 }
@@ -268,8 +276,8 @@ function renderInbox() {
   $("#iMail").hidden = state.seg !== "mail"; $("#iCheck").hidden = state.seg !== "check";
   const days = lsGet("mailDays", "7");
   $$("#mDays button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.d === days)));
-  $("#mList").innerHTML = state.mail.recent.length ? state.mail.recent.map(mailHtml).join("")
-    : `<div class="empty">${emptyIc("mail")}<h3>Chưa có mail nào</h3><p>Bấm “Đọc mail mới”: app đọc mail trường đã chuyển sang Gmail, tóm tắt và tìm ngày thi, hạn nộp.</p></div>`;
+  $("#mList").innerHTML = mailHint() + (state.mail.recent.length ? state.mail.recent.map(mailHtml).join("")
+    : `<div class="empty">${emptyIc("mail")}<h3>Chưa có mail nào</h3><p>Bấm “Đọc mail mới”: app đọc mail trường đã chuyển sang Gmail, tóm tắt và tìm ngày thi, hạn nộp.</p></div>`);
   paintMailMsg();
 }
 let ckFiles = [], ckUrls = [], lastCheck = { prompt: "", events: [] };

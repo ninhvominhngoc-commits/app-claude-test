@@ -111,7 +111,7 @@ async function copyText(text, label) {
 }
 
 // ================= dữ liệu (riêng tư theo người dùng) =================
-const state = { agenda: [], courses: [], decks: {}, chats: {}, mail: { seen: [], recent: [], lastRun: "" }, status: null, stats: { days: {} }, atoms: {}, focus: {}, facts: {}, prefs: {}, sessions: [], drill: { list: [] }, exams: [], cur: null, view: "home", seg: "mail", mailMsg: null };
+const state = { agenda: [], gone: {}, courses: [], decks: {}, chats: {}, mail: { seen: [], recent: [], lastRun: "" }, status: null, stats: { days: {} }, atoms: {}, focus: {}, facts: {}, prefs: {}, sessions: [], drill: { list: [] }, exams: [], cur: null, view: "home", seg: "mail", mailMsg: null };
 let base = null, dataReady = false, loadFailed = false;
 const writeQueue = new Map();
 function queue(docId, op) {
@@ -125,7 +125,76 @@ function queue(docId, op) {
 }
 const save = (docId, data) => (base ? queue(docId, () => base.doc(docId).set(data)) : Promise.resolve());
 const removeDoc = (docId) => (base ? queue(docId, () => base.doc(docId).delete()) : Promise.resolve());
-const saveAgenda = () => save("agenda", { items: state.agenda });
+// Kho lưu trả dữ liệu đã bị khoá (frozen): phải chép ra bản riêng thì app mới sửa tiếp được (thêm mốc, đánh dấu xong, cộng phút học…).
+const thaw = (x) => (x && typeof x === "object" ? JSON.parse(JSON.stringify(x)) : x);
+
+// ----- Lịch dùng chung giữa các máy -----
+// Mỗi mốc mang giờ sửa gần nhất (upd); mốc bị xoá để lại dấu trong state.gone. Trước khi ghi, app đọc bản trên kho rồi trộn vào,
+// nên máy đang mở bản cũ không ghi đè mất mốc vừa thêm ở máy khác; kho đổi thì trang đang mở cũng cập nhật theo.
+const touch = (a) => { a.upd = Date.now(); return a; };
+function dropEvent(id) { state.agenda = state.agenda.filter((x) => x.id !== id); state.gone[id] = Date.now(); }
+const evKey = (a) => `${a.date || ""}|${norm(a.title)}`;
+const sameEvent = (a, e) => a.date === e.date && norm(a.title) === norm(e.title) && !(a.uid && e.uid && a.uid !== e.uid);
+function absorbAgenda(remote) {
+  const before = JSON.stringify([state.agenda, state.gone]);
+  const r = thaw(remote) || {}, rItems = Array.isArray(r.items) ? r.items : [], gone = r.gone && typeof r.gone === "object" && !Array.isArray(r.gone) ? r.gone : {};
+  for (const [id, ts] of Object.entries(state.gone)) if (!(gone[id] >= ts)) gone[id] = ts;
+  const map = new Map();
+  for (const a of rItems) if (a && typeof a === "object" && a.id) map.set(a.id, a);
+  for (const a of state.agenda) { const o = map.get(a.id); if (!o || (a.upd || 0) >= (o.upd || 0)) map.set(a.id, a); }
+  // xoá sau lần sửa cuối thì mốc biến mất; sửa sau khi xoá thì mốc sống lại
+  let items = [...map.values()].filter((a) => !(gone[a.id] >= (a.upd || 0)));
+  for (const a of items) delete gone[a.id];
+  // cùng một mốc được nhập riêng ở hai máy (khác mã, cùng ngày, cùng tên, giờ không lệch nhau): giữ một, gộp thông tin
+  const kept = new Map();
+  for (const a of [...items].sort((x, y) => String(x.id).localeCompare(String(y.id)))) {
+    const k = `${evKey(a)}|${a.uid || ""}`, group = kept.get(k) || [], keep = group.find((x) => !x.time || !a.time || x.time === a.time);
+    if (!keep) { group.push(a); kept.set(k, group); continue; }
+    for (const f of ["time", "end", "course", "location", "to_submit", "exam_content", "details", "presence", "guide", "uid"]) if (!keep[f] && a[f]) keep[f] = a[f];
+    if (a.done) keep.done = true;
+    keep.upd = Math.max(keep.upd || 0, a.upd || 0); gone[a.id] = keep.upd || Date.now();
+  }
+  items = [...kept.values()].flat();
+  const now = Date.now(), old = addDays(todayISO(), -180);
+  for (const [id, ts] of Object.entries(gone)) if (!(now - ts < 90 * 86400000)) delete gone[id];
+  state.agenda = items.filter((a) => !a.date || a.date >= old).sort(byDate);
+  state.gone = gone;
+  return JSON.stringify([state.agenda, state.gone]) !== before;
+}
+let agendaDirty = false, agendaSeen = 0;
+function agendaChanged() { if (!dataReady) return; renderBadges(); if (["home", "agenda", "prog"].includes(state.view)) render(); }
+function saveAgenda() {
+  if (!base) return Promise.resolve();
+  return queue("agenda", async () => {
+    const ref = base.doc("agenda");
+    try {
+      const snap = await ref.get();
+      const changed = snap.exists && absorbAgenda(snap.data());
+      await ref.set({ items: state.agenda, gone: state.gone });
+      agendaDirty = false;
+      if (changed) agendaChanged();
+    } catch (e) { agendaDirty = true; throw e; } // chưa ghi được: lần tới trang nối lại kho sẽ ghi bù
+  });
+}
+// trang mở lại sau khi bị ẩn: hỏi kho xem lịch có đổi ở máy khác không (kênh cập nhật trực tiếp có thể đã ngắt lúc trang ngủ)
+async function refreshAgenda() {
+  if (!base || Date.now() - agendaSeen < 15000) return;
+  agendaSeen = Date.now();
+  if (agendaDirty) return saveAgenda();
+  try { const snap = await base.doc("agenda").get(); if (snap.exists && absorbAgenda(snap.data())) agendaChanged(); } catch (e) { console.warn("agenda", e); }
+}
+function watchAgenda() {
+  if (!base) return;
+  try {
+    base.doc("agenda").onSnapshot((snap) => {
+      agendaSeen = Date.now();
+      if (snap?.metadata?.hasPendingWrites || !snap?.exists) return;
+      if (absorbAgenda(snap.data())) agendaChanged();
+      if (agendaDirty) saveAgenda();
+    }, (e) => console.warn("agenda live", e?.code || e));
+  } catch (e) { console.warn("agenda live", e); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshAgenda(); });
 const saveCourses = () => save("courses", { list: state.courses.map(({ _pages, ...c }) => c) });
 const saveDeck = (id) => save("deck-" + id, { cards: state.decks[id] || [] });
 const saveMail = () => save("mail", state.mail);
@@ -161,12 +230,13 @@ async function loadData() {
     base = db.collection("data/users/" + id);
     const snap = await base.get();
     for (const d of snap.docs) {
-      const v = d.data() || {};
-      if (d.id === "agenda") state.agenda = v.items || [];
+      if (d.id.startsWith("text-") || d.id.startsWith("exam-")) continue; // trang tài liệu và đề thi: nạp riêng khi cần
+      const v = thaw(d.data()) || {};
+      if (d.id === "agenda") { state.agenda = Array.isArray(v.items) ? v.items.filter((a) => a && a.id && typeof a.title === "string") : []; state.gone = v.gone && typeof v.gone === "object" && !Array.isArray(v.gone) ? v.gone : {}; }
       else if (d.id === "courses") state.courses = (v.list || []).map(({ _pages, ...c }) => c);
       else if (d.id.startsWith("deck-")) state.decks[d.id.slice(5)] = v.cards || [];
       else if (d.id.startsWith("chat-")) state.chats[d.id.slice(5)] = { turns: v.turns || [] };
-      else if (d.id === "mail") state.mail = { seen: v.seen || [], recent: v.recent || [], lastRun: v.lastRun || "" };
+      else if (d.id === "mail") state.mail = { seen: v.seen || [], recent: v.recent || [], lastRun: v.lastRun || "", diag: v.diag && typeof v.diag === "object" ? v.diag : null };
       else if (d.id === "status") state.status = v.date ? v : null;
       else if (d.id === "stats") state.stats = { days: v.days || {} };
       else if (d.id === "atoms") state.atoms = v.list || {};
@@ -178,6 +248,7 @@ async function loadData() {
       else if (d.id === "exams") state.exams = Array.isArray(v.list) ? v.list : [];
     }
     showNotice("");
+    watchAgenda();
   } catch (e) {
     console.warn(e);
     base = null; loadFailed = true; // đọc lỗi thì tạm không ghi gì, để không đè lên dữ liệu thật
@@ -262,17 +333,18 @@ function mergeEvents(events, source) {
   for (const e of events || []) {
     if (!e?.title) continue;
     const date = validDate(e.date);
-    const dup = state.agenda.find((a) => a.date === date && norm(a.title) === norm(e.title));
-    if (dup) { for (const k of ["time", "course", "location", "to_submit", "exam_content", "details"]) if (!dup[k] && e[k]) dup[k] = e[k]; continue; }
-    state.agenda.push({ id: uid8(), type: TYPE[e.type] ? e.type : "other", title: String(e.title).trim(), date, time: e.time || "", course: e.course || "", location: e.location || "",
-      to_submit: e.to_submit || "", exam_content: e.exam_content || "", details: e.details || "", presence: e.presence || "", source, done: false });
+    // trùng = cùng mã sự kiện, hoặc cùng ngày và tên (hai buổi cùng tên trong một ngày của thời khoá biểu có mã khác nhau thì không gộp)
+    const dup = (e.uid && state.agenda.find((a) => a.uid === e.uid)) || state.agenda.find((a) => sameEvent(a, { ...e, date }));
+    if (dup) { let filled = false; for (const k of ["time", "end", "course", "location", "to_submit", "exam_content", "details", "uid"]) if (!dup[k] && e[k]) { dup[k] = e[k]; filled = true; } if (filled) touch(dup); continue; }
+    state.agenda.push(touch({ id: uid8(), type: TYPE[e.type] ? e.type : "other", title: String(e.title).trim(), date, time: e.time || "", end: e.end || "", course: e.course || "", location: e.location || "",
+      to_submit: e.to_submit || "", exam_content: e.exam_content || "", details: e.details || "", presence: e.presence || "", source, uid: e.uid || "", done: false }));
     added++;
   }
-  state.agenda.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || (a.time || "").localeCompare(b.time || ""));
+  state.agenda.sort(byDate);
   saveAgenda();
   return added;
 }
-const byDate = (a, b) => (a.date || "9999").localeCompare(b.date || "9999") || (a.time || "").localeCompare(b.time || "");
+function byDate(a, b) { return (a.date || "9999").localeCompare(b.date || "9999") || (a.time || "").localeCompare(b.time || ""); }
 function upcoming(days) { const t = todayISO(), end = addDays(t, days); return state.agenda.filter((a) => !a.done && a.date && a.date >= t && a.date <= end).sort(byDate); }
 function agendaText(items) {
   return items.length ? items.map((a) => `- [${a.type}] ${a.date || "?"} ${a.time || ""} — ${a.title}${a.course ? " — " + a.course : ""}${a.to_submit ? " — à rendre : " + a.to_submit : ""}${a.exam_content ? " — programme : " + a.exam_content : ""}`).join("\n") : "(agenda vide)";
@@ -349,8 +421,34 @@ Briefing :
 }
 
 // ================= mail trường (qua kết nối Gmail) =================
-// bắt cả mail gửi thẳng cho bạn lẫn danh sách chung (listes.sorbonne-universite.fr, Moodle…)
-const MAIL_Q = (days) => `(to:sorbonne-universite.fr OR cc:sorbonne-universite.fr OR from:sorbonne-universite.fr OR list:sorbonne-universite.fr) newer_than:${days}d`;
+// bắt cả mail gửi thẳng cho bạn lẫn danh sách chung (listes.sorbonne-universite.fr, Moodle…); mail do chính bạn gửi đi (mục Đã gửi) không tính là mail trường
+const MAIL_Q = (days) => `(to:sorbonne-universite.fr OR cc:sorbonne-universite.fr OR from:sorbonne-universite.fr OR list:sorbonne-universite.fr) -in:sent newer_than:${days}d`;
+const MAIL_WIDE = 120; // số ngày nhìn lại để biết hộp Gmail này có từng nhận mail trường không
+// địa chỉ của hộp Gmail đang kết nối, lấy từ một thư trong mục Đã gửi (để chỉ cho bạn biết app đang đọc hộp nào)
+async function gmailAccount(mcp) {
+  try {
+    const r = await mcp.callTool("Gmail", "search_threads", { query: "in:sent", pageSize: 1, view: "THREAD_VIEW_IDS_ONLY" });
+    const id = r?.payload?.threads?.[0]?.id; if (!id) return "";
+    const th = await mcp.callTool("Gmail", "get_thread", { threadId: id, messageFormat: "METADATA_ONLY" });
+    const msgs = Array.isArray(th?.payload?.messages) ? th.payload.messages : [];
+    const m = String(th?.payload?.viewUrl || msgs[0]?.viewUrl || "").match(/[?&]authuser=([^&#]+)/);
+    let addr = ""; try { addr = m ? decodeURIComponent(m[1]) : ""; } catch {}
+    addr ||= String(msgs.find((x) => Array.isArray(x?.labelIds) && x.labelIds.includes("SENT"))?.sender || "");
+    return /^[^@\s<>"]{1,64}@[^@\s<>"]{1,190}\.[a-z]{2,}$/i.test(addr) ? addr : "";
+  } catch { return ""; }
+}
+function openMailHelp() {
+  const acc = state.mail.diag?.account || "";
+  openSheet({ title: "Vì sao không thấy mail trường?", html: `
+    <p class="small">App chỉ đọc được hộp Gmail đang kết nối với Claude${acc ? `: <b class="brk">${esc(acc)}</b>` : ""}. Hộp này chưa nhận mail trường nào trong ${MAIL_WIDE} ngày qua.</p>
+    <ol class="loop">
+      <li><span><b>Đúng hộp Gmail chưa?</b> Nếu mail trường đang chuyển tiếp về một Gmail khác: claude.ai → Cài đặt → Connectors → Gmail → ngắt, rồi kết nối lại bằng tài khoản đó.</span></li>
+      <li><span><b>Đã bật chuyển tiếp chưa?</b> Webmail trường (zcs.sorbonne-universite.fr) → Préférences → Mail → mục chuyển tiếp “Faire suivre une copie à” → nhập địa chỉ Gmail (tên mục có thể hơi khác).</span></li>
+      <li><span><b>Có nằm trong Thư rác không?</b> App không đọc được Spam. Trong Gmail, bấm “Không phải thư rác”, rồi tạo bộ lọc cho sorbonne-universite.fr với lựa chọn “Không bao giờ gửi vào Thư rác”.</span></li>
+    </ol>
+    <p class="small muted">Trong lúc chờ, lấy ngày thi và hạn nộp bằng cách đồng bộ lịch từ Moodle.</p>
+    <button class="btn primary block" data-act="moodle">${icon("upload")} Đồng bộ lịch từ Moodle</button>` });
+}
 let mailBusy = false;
 function paintMailMsg() {
   const m = state.mailMsg;
@@ -374,6 +472,15 @@ async function runMail(days) {
     const keyOf = (t) => `${t.id}:${t.messageCount || 1}`;
     const fresh = threads.filter((t) => t?.id && !seen.has(keyOf(t))).slice(0, 10);
     state.mail.lastRun = new Date().toISOString();
+    if (!threads.length) {
+      // không có gì trong khoảng đã chọn: nhìn rộng ra để phân biệt "dạo này trường không gửi gì" với "hộp Gmail này không hề nhận mail trường"
+      const wide = days >= MAIL_WIDE ? r : await mcp.callTool("Gmail", "search_threads", { query: MAIL_Q(MAIL_WIDE), pageSize: 1, view: "THREAD_VIEW_IDS_ONLY" });
+      if (Array.isArray(wide?.payload?.threads) && wide.payload.threads.length) { state.mail.diag = null; saveMail(); setMailMsg(`Không có mail trường nào trong ${days} ngày qua${days < 30 ? ". Thử chọn 30 ngày" : ""}.`, "ok"); return; }
+      state.mail.diag = { none: true, account: await gmailAccount(mcp), at: state.mail.lastRun };
+      saveMail(); setMailMsg(`Không thấy mail trường nào trong ${MAIL_WIDE} ngày qua.`, "err");
+      return;
+    }
+    if (state.mail.diag) state.mail.diag = null;
     if (!fresh.length) { saveMail(); setMailMsg(`Không có mail mới trong ${days} ngày qua.`, "ok"); return; }
     const mails = [];
     for (let i = 0; i < fresh.length; i++) {

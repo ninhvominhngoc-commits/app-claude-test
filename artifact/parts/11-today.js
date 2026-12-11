@@ -1,13 +1,13 @@
 // ================= Hôm nay: một việc nên làm ngay, 3 mục tiêu ngày, nút Tập trung =================
 // Không có trò chơi: app chỉ chọn giúp bạn việc quan trọng nhất lúc này và cho thấy hôm nay đã làm được gì.
 
-// việc quan trọng nhất lúc này: phiên đang chạy → thi/hạn nộp trong 3 ngày → thẻ đến hạn → tập trung → luyện
+// việc quan trọng nhất lúc này: phiên đang chạy → thi trong 7 ngày / hạn nộp trong 3 ngày → thẻ đến hạn → tập trung → luyện
 function nowAction() {
   if (state.focus?.endAt) return null; // đang tập trung: nút lớn đã hiện giờ còn lại
   if (liveRule("sleep")) return { k: "rest", ic: "moon", t: "Đến giờ ngủ rồi", s: "Ngủ đủ giấc giúp nhớ bài lâu hơn. Mai học tiếp nhé.", acts: [] };
   const live = liveRule("study");
   if (live && lsGet("ruleRun") !== blockKey(live)) return { k: "rule", ic: "sun", t: `Đến giờ: ${live.name}`, s: `Tập trung tới ${hmTxt(live.to)}, còn ${leftTxt(ruleEnd(live) - Date.now())}.${live.strict ? " Phiên nghiêm." : ""}`, acts: [["rule-start", "Bắt đầu", "primary", live.id]] };
-  const soon = upcoming(3).find((a) => a.type === "exam" || a.type === "deadline");
+  const soon = upcoming(7).find((a) => a.type === "exam" || (a.type === "deadline" && diffDays(a.date) <= 3));
   if (soon) return { k: "soon", ic: soon.type === "exam" ? "pencil" : "calendar", t: `${soon.type === "exam" ? "Thi" : "Hạn nộp"} ${countdown(soon.date)}: ${soon.title}`,
     s: soon.guide ? "Đã có hướng dẫn từng bước, làm tiếp thôi" : "Chia nhỏ việc này rồi bắt đầu phần đầu tiên", acts: [["ev-guide", "Hướng dẫn", "", soon.id], ["focus-task", "Tập trung làm", "primary", soon.id]] };
   const due = totalDue();
@@ -16,6 +16,21 @@ function nowAction() {
   if (q[0].p < 1) { const s = lsGet("focusSubj") ? lastSubject() : null; return { k: "focus", ic: "play", t: `Tập trung ${p.dur} phút`, s: s ? `Môn gần nhất: ${s.name}. Ghi trước mục tiêu phiên để làm nhanh hơn.` : "Ghi trước mục tiêu phiên để làm nhanh hơn.", acts: [["focus-open", "Bắt đầu", "primary"]] }; }
   if (q[2].p < 1) return { k: "practice", ic: "pencil", t: "Luyện 1 bài", s: "Làm một bài đề tương tự, hoặc kể lại một drama bài học cho Mèo Tám chấm.", acts: [["go-drill", "Luyện đề", "primary"]] };
   return { k: "rest", ic: "check", t: "Xong 3 mục tiêu hôm nay", s: "Nghỉ ngơi cho tốt, mai học tiếp nhé.", acts: [] };
+}
+// dải báo kỳ thi ngay đầu trang (không cần cuộn): kỳ thi gần nhất trong 60 ngày tới; không có thì hạn nộp trong 3 ngày tới
+function renderExamBar() {
+  const el = $("#hExam"); if (!el) return;
+  const exams = upcoming(60).filter((a) => a.type === "exam"), dues = upcoming(3).filter((a) => a.type === "deadline");
+  const a = exams[0] || dues[0];
+  el.hidden = !a; if (!a) return;
+  const isExam = a.type === "exam", list = isExam ? exams : dues, kind = isExam ? "Thi" : "Hạn nộp", d = diffDays(a.date);
+  const when = [`${wdOf(a.date)} ${+a.date.slice(8)}/${+a.date.slice(5, 7)}`, a.time && a.end ? `${a.time}–${a.end}` : a.time, a.location].filter(Boolean).join(" · ");
+  const left = d <= 0 ? "hôm nay" : d === 1 ? "ngày mai" : `còn ${d} ngày`;
+  el.className = `exam-bar ${isExam ? "is-exam" : "is-due"}${d <= 3 ? " urgent" : ""}`;
+  el.innerHTML = `<span class="xb-n">${d <= 0 ? `<b class="w">Hôm<br>nay</b>` : d === 1 ? `<b class="w">Ngày<br>mai</b>` : `<small>còn</small><b>${d}</b><small>ngày</small>`}</span>`
+    + `<span class="xb-t"><span class="xb-1"><span class="tag ${isExam ? "c-exam" : "c-deadline"}">${kind}</span><strong>${esc(a.title)}</strong></span><small>${esc(when)}</small></span>`
+    + (list.length > 1 ? `<span class="xb-more">+${list.length - 1}</span>` : icon("chevron", "faint"));
+  el.setAttribute("aria-label", `${kind} ${left}: ${a.title}, ${when}${list.length > 1 ? `. Còn ${list.length - 1} ${isExam ? "kỳ thi" : "hạn nộp"} nữa` : ""}. Mở Lịch`);
 }
 function updateClock() {
   const el = $("#hClock"); if (!el) return;

@@ -128,7 +128,7 @@ function renderFocus() {
   const subj = subjOf(f ? f.subject : focusPick.subject);
   $("#fLevel").textContent = subj.name;
   $("#fSetup").hidden = !!f; $("#fRun").hidden = !f;
-  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: mèo đeo kính nằm đọc vở học cùng
+  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: Mèo Tám ngủ gục trên vở bên cạnh (bản vẽ nét dự phòng: mèo đeo kính nằm đọc vở)
   if (fc.dataset.mood !== fm) { fc.innerHTML = catSvg(fm); fc.dataset.mood = fm; }
   $("#fBadge").hidden = !f?.strict;
   $("#fElem").textContent = f ? "Chợt nhớ việc khác thì ghi vào sổ bên dưới, đừng bỏ dở để làm ngay." : "Chọn môn, ghi một mục tiêu cụ thể, rồi bắt đầu.";
@@ -209,7 +209,7 @@ function finishFocus(complete, broken = false) {
   if (minutes >= 5) {
     if (!broken) confetti();
     openSheet({ title: complete ? "Hoàn thành phiên tập trung!" : broken ? "Đã thoát phiên nghiêm" : "Đã dừng phiên tập trung", html: `<div class="reward">
-      <div class="sc-cat">${catSvg(broken ? "sad" : "happy")}</div>
+      <div class="sc-cat">${catSvg(broken ? "sad" : complete ? "five" : "happy")}</div>
       <p class="gain">${minutes} phút</p>
       <p>tập trung cho ${esc(subj.name)}.</p>
       <p class="sc-gain"><b>${gain >= 0 ? "+" : "−"}${Math.abs(gain)} điểm</b> · điểm hôm nay ${after}/100</p>

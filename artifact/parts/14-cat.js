@@ -1,5 +1,6 @@
-// ================= Mèo Tám và góc hiên gỗ: tranh minh hoạ của app, nét nâu mảnh, màu ấm kiểu truyện tranh =================
-// Tranh tự vẽ cho app này (mèo vàng cam ngực trắng ngồi ở hiên nhà), không dựa trên nhân vật có sẵn nào.
+// ================= Mèo Tám và góc hiên gỗ =================
+// Mèo Tám là con mèo trắng cam cắt nguyên từ bức tranh mẫu của người dùng (mỗi dáng một ảnh trong thư mục cat/, xuất bản kèm trang, không nằm trong kho mã).
+// Góc hiên gỗ phía sau do app tự vẽ bằng nét. Bộ mèo vẽ nét bên dưới chỉ còn là phương án dự phòng khi ảnh không tải được.
 const CAT = { line: "#7d5139", fur: "#fffaf0", shade: "#c98a50", gin: "#f6c283", gin2: "#e6a462", ear: "#f7b5aa", ear2: "#ea968e", ink: "#4b3024", nose: "#ee8f8a", blush: "#f5a297",
   gold: "#f9cd5e", gold2: "#fde39a", wood: "#e6bb89", wood2: "#d19f6b", wood3: "#bd8956", leaf: "#a9c98b", leaf2: "#88b06e", leaf3: "#c9dfa6", pot: "#de9569", pot2: "#e9ab82", cream: "#fff8e3", butter: "#fbe2a0", paper: "#fffdf4" };
 let catN = 0;
@@ -156,10 +157,16 @@ const catArt = (mood, n, o = {}) => hand(mood === "sleep" || mood === "study" ? 
 // khung nhìn của từng dáng, dời sao cho hình nằm giữa ô vuông (dáng nằm thấp hơn dáng ngồi, dáng giơ chân lệch trái hơn)
 const CAT_BOX = { idle: "20 14", happy: "12 14", gossip: "4 14", sad: "20 14", study: "0 46", sleep: "10 28" };
 function catSvg(mood = "idle", o = {}) {
+  if (catRaster) return `<svg class="cat cat-${mood} cat-pic ${o.cls || ""}"${catAttr("cat", mood, o)} viewBox="0 0 200 200" aria-hidden="true">${catPic(mood, ++catN, o)}</svg>`;
+  if (mood === "five") mood = "happy"; // bản vẽ nét không có dáng đập tay
   return `<svg class="cat cat-${mood} ${o.cls || ""}" viewBox="${CAT_BOX[mood] || "20 14"} 200 200" aria-hidden="true">${catArt(mood, ++catN, o)}</svg>`;
 }
 // khuôn mặt nhỏ (ảnh đại diện trong khung chat): chỉ đầu và tai, nét dày hơn để nhìn rõ ở cỡ 24–32px
 function catFace(mood = "idle") {
+  if (catRaster) { // ảnh đại diện tròn: khuôn mặt mèo trong tranh
+    const k = ++catN;
+    return `<svg class="cat-face cat-pic"${catAttr("face", mood)} viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cfc${k}"><circle cx="32" cy="32" r="29.4"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="${CAT.butter}"/><g clip-path="url(#cfc${k})">${catImg("face", -1, 0, 66)}</g><circle cx="32" cy="32" r="30" fill="none" stroke="${CAT.line}" stroke-width="2.6"/></svg>`;
+  }
   const C = CAT, n = ++catN, S = `stroke="${C.line}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`, E = `fill="none" stroke="${C.ink}" stroke-width="3.2" stroke-linecap="round"`;
   const M = `fill="none" stroke="${C.line}" stroke-width="2.3" stroke-linecap="round"`;
   const eyes = mood === "happy" ? `<path ${E} d="M-19 5q5-7.4 10 0M9 5q5-7.4 10 0"/>`
@@ -229,9 +236,60 @@ ${sparkAt(300, 64, .5, "#fff3c9")}${sparkAt(348, 98, .42, "#fff3c9")}${sparkAt(3
   let sc = "", hs = "";
   for (let x = 10; x < 360; x += 20) { sc += `<circle cx="${x}" cy="10" r="10.6"/>`; if (x > 10 && x < 350) hs += `<path transform="translate(${x} 9.6) scale(.4) translate(-12 -13.6)" d="${HEART}" fill="${C.gold}"/>`; } // hai múi ngoài cùng bị góc bo của thẻ che, nên không đặt tim ở đó
   const lace = `<g fill="${C.butter}"><rect width="360" height="12.5"/>${sc.replace(/cy="10" r="10.6"/g, 'cy="11.6" r="12.2"')}</g><g fill="${C.cream}"><rect width="360" height="10"/>${sc}</g>${hs}`;
+  if (catRaster) return `<svg class="scene scene-${night ? "night" : "day"} cat-${mood} cat-pic"${catAttr("scene", mood, o)} viewBox="0 0 360 200" aria-hidden="true">${defs}${catShade(n)}${hand(wall + garden + post + deck + rail + potA + potB + boxC + potR + (mood === "happy" ? "" : bush) + (mood === "idle" ? prop : ""), 1)}${hand(dark, 1)}${scenePic(mood, n, o)}${mood === "happy" ? "" : fx}${lace}</svg>`;
   const cat = `<g transform="translate(${night ? 116 : mood === "study" ? 118 : 108} ${night ? 13 : 10}) scale(.85)">${catArt(mood, n, o)}</g>`;
   return `<svg class="scene scene-${night ? "night" : "day"} cat-${mood}" viewBox="0 0 360 200" aria-hidden="true">${defs}${hand(wall + garden + post + deck + rail + potA + potB + boxC + potR + bush + prop, 1)}${hand(dark, 1)}${cat}${fx}${lace}</svg>`;
 }
+// ---------- Mèo Tám bản ảnh: các dáng có sẵn trong tranh (vươn vai, ngủ, ngủ gục trên vở, được cho ăn bánh, đập tay) ----------
+// [rộng, cao] của từng ảnh, để đặt vào hình mà không méo. Ba ảnh f1–f3 là ba khung phim của tranh, giữ nguyên cả viền khung vẽ tay.
+const CAT_IMG = { stretch: [385, 552], nap: [592, 394], notebook: [754, 468], treat: [705, 473], f1: [736, 583], f2: [747, 578], f3: [660, 579], face: [200, 200] };
+let catRaster = true; // tắt khi có ảnh không tải được: mọi chỗ quay về mèo vẽ nét
+const catImg = (name, x, y, w, cls) => { const [iw, ih] = CAT_IMG[name]; return `<image class="cat-img${cls ? " " + cls : ""}" href="cat/${name}.webp" x="${x}" y="${y}" width="${w}" height="${Math.round(w * ih / iw * 10) / 10}"/>`; };
+const catAttr = (kind, mood, o) => ` data-catk="${kind}" data-mood="${mood}"${o && Object.keys(o).length ? ` data-o="${esc(JSON.stringify(o))}"` : ""}`;
+const catShade = (n) => `<defs><radialGradient id="cgr${n}"><stop offset="0" stop-color="${CAT.ink}" stop-opacity=".28"/><stop offset="1" stop-color="${CAT.ink}" stop-opacity="0"/></radialGradient></defs>`;
+const ground = (n, cx, cy, rx, ry = 6, deg = 0) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#cgr${n})"${deg ? ` transform="rotate(${deg} ${cx} ${cy})"` : ""}/>`;
+// bong bóng lời thoại nhỏ: ba chấm nhún nhảy (đang tám chuyện) hoặc ba chấm lặng (chờ lâu quá)
+const catBubble = (x, y, live) => `<g class="cat-bub" transform="translate(${x} ${y})"><path d="M9 0h32a9 9 0 0 1 9 9v11a9 9 0 0 1-9 9h-3l1.5 8.5-9.5-8.5H9a9 9 0 0 1-9-9V9a9 9 0 0 1 9-9z" fill="${CAT.paper}" stroke="${CAT.line}" stroke-width="1.6" stroke-linejoin="round"/>${[13, 25, 37].map((cx, i) => `<circle${live ? ` class="cat-dot" style="animation-delay:${(i * .18).toFixed(2)}s"` : ""} cx="${cx}" cy="14.5" r="2.7" fill="${live ? CAT.pot : CAT.wood3}"/>`).join("")}</g>`;
+const catZz = (pts, o = {}) => `<g class="cat-zz" fill="${o.zz || CAT.line}" stroke="${o.zzOut || CAT.cream}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="'Nunito', system-ui, sans-serif" font-weight="900" font-style="italic">${pts.map(([x, y, fs]) => `<text x="${x}" y="${y}" font-size="${fs}">z</text>`).join("")}</g>`;
+// một khung phim của tranh, đặt hơi nghiêng như tấm ảnh dán vào sổ, có bóng đổ nhẹ
+const catPhoto = (name, w, deg) => { const [iw, ih] = CAT_IMG[name], h = Math.round(w * ih / iw * 10) / 10, x = (200 - w) / 2, y = Math.round((200 - h) / 2 * 10) / 10; return `<g transform="rotate(${deg} 100 100)"><rect x="${x + 2.5}" y="${y + 4}" width="${w}" height="${h}" rx="11" fill="${CAT.line}" opacity=".17"/>${catImg(name, x, y, w)}</g>`; };
+// hình mèo đứng riêng trong ô vuông 200×200 (bảng điểm, màn trống, bảng kết quả, màn giờ ngủ…)
+function catPic(mood, n, o = {}) {
+  if (mood === "happy") return `${catPhoto("f1", 184, -3)}<g class="cat-hearts">${heartAt(172, 30, 1.05)}${heartAt(24, 40, .72)}${sparkAt(184, 170, .8)}${sparkAt(18, 164, .55)}</g>`;
+  if (mood === "five") return `${catPhoto("f3", 174, 3)}<g class="cat-hearts">${sparkAt(22, 30, .95)}${sparkAt(184, 172, .7)}${heartAt(178, 30, .8)}</g>`;
+  if (mood === "study") return catPhoto("f2", 182, 2);
+  if (mood === "sleep" || mood === "sad") return `${catShade(n)}${ground(n, 104, 174, 80, 7)}${catImg("nap", 12, 64, 178, "breathe")}${mood === "sleep" ? catZz([[84, 54, 20], [104, 35, 15], [120, 20, 11]], o) : catBubble(14, 14, false)}`;
+  return `${catShade(n)}${ground(n, 100, 181, 58)}${catImg("stretch", 39, 12, 122)}${mood === "gossip" ? catBubble(22, 62, true) : ""}`;
+}
+// mèo trong bức tranh hiên nhà (360×200): ngày thì vươn vai trên sàn, đang tập trung thì ngủ gục trên vở, đêm thì ngủ trên đệm, điểm cao thì được cho ăn bánh
+function scenePic(mood, n, o = {}) {
+  if (mood === "sleep") return `${ground(n, 206, 174, 62, 5)}${catImg("nap", 143, 95, 124, "breathe")}${catZz([[196, 89, 15], [210, 75, 11.5], [221, 64, 9]], o)}`;
+  if (mood === "study") return `${ground(n, 196, 170, 82, 6)}${catImg("notebook", 116, 77, 156, "breathe")}`;
+  if (mood === "happy") return `${catImg("treat", 0, 54, 217.6)}<g class="cat-hearts">${heartAt(238, 62, 1)}${heartAt(262, 96, .66)}${sparkAt(226, 104, .7)}${sparkAt(256, 40, .5)}</g>`;
+  return `${ground(n, 203, 160, 50, 6, -13)}${catImg("stretch", 150, 32, 98)}${mood === "gossip" ? catBubble(104, 89, true) : ""}`;
+}
+// đổi mọi hình mèo đang hiện sang bản vẽ nét (gọi một lần, khi phát hiện ảnh không tải được)
+function catFallback() {
+  if (!catRaster) return;
+  catRaster = false;
+  document.documentElement.dataset.cat = "svg";
+  document.querySelectorAll("svg[data-catk]").forEach((el) => {
+    const mood = el.dataset.mood; let o = {};
+    try { o = JSON.parse(el.dataset.o || "{}"); } catch (e) { o = {}; }
+    el.outerHTML = el.dataset.catk === "scene" ? sceneSvg(mood, o) : el.dataset.catk === "face" ? catFace(mood) : catSvg(mood, o);
+  });
+}
+// thử tải cả bộ ảnh ngay lúc mở app (cũng là để lúc đổi dáng ảnh hiện ra tức thì); thiếu một ảnh là chuyển hẳn sang mèo vẽ nét, không để ô trống
+(function probeCat() {
+  let left = Object.keys(CAT_IMG).length;
+  for (const k of Object.keys(CAT_IMG)) {
+    const im = new Image();
+    im.onload = () => { if (im.naturalWidth < 2) return catFallback(); if (!--left && catRaster) document.documentElement.dataset.cat = "img"; };
+    im.onerror = catFallback;
+    im.src = `cat/${k}.webp`;
+  }
+  document.addEventListener("error", (e) => { if (e.target instanceof SVGElement && e.target.classList.contains("cat-img")) catFallback(); }, true);
+})();
 // nét mặt của mèo ở màn Hôm nay theo tình hình: đang tập trung → học, giờ ngủ → ngủ, điểm cao → vui
 function catMood(score) {
   if (state.focus?.endAt) return "study";

@@ -1,5 +1,5 @@
 <title>Sorbonne Copilot</title>
-<meta name="claude:search" content="Sorbonne Copilot là sổ tay học tập cho sinh viên L1 EEA ở Sorbonne (Jussieu): đồng hồ tập trung, điểm mỗi ngày bằng 5 trái tim, khung giờ học và giờ ngủ, thẻ ôn tập, luyện đề thi, lịch Moodle và tóm tắt mail trường. Mèo Tám kể lại bài học thành drama hóng hớt cho dễ nhớ. Giao diện tranh vẽ tay ấm áp: mèo vàng cam ngồi ở hiên gỗ có chậu cây, viền ren tim vàng, màu kem, bơ và cam đất. Study planner, focus timer, flashcards, gossip tutor.">
+<meta name="claude:search" content="Sorbonne Copilot là sổ tay học tập cho sinh viên L1 EEA ở Sorbonne (Jussieu): đồng hồ tập trung, điểm mỗi ngày bằng 5 trái tim, khung giờ học và giờ ngủ, thẻ ôn tập, luyện đề thi, lịch Moodle và tóm tắt mail trường. Mèo Tám kể lại bài học thành drama hóng hớt cho dễ nhớ. Giao diện tranh vẽ tay ấm áp: mèo trắng cam vươn vai ở hiên gỗ có chậu cây, viền ren tim vàng, màu kem, bơ và cam đất. Study planner, focus timer, flashcards, gossip tutor.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1043,6 +1043,10 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .cat-hearts { transform-box: fill-box; transform-origin: center; animation: cat-pop 2.6s ease-in-out infinite; }
 .cat-steam { animation: cat-steam 2.4s ease-in-out infinite; }
 .scene-fx { animation: cat-zz 4.2s ease-in-out infinite; }
+.cat-img.breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: cat-breathe 4.4s ease-in-out infinite; }
+.cat-dot { transform-box: fill-box; transform-origin: center; animation: cat-dot 1.3s ease-in-out infinite; }
+@keyframes cat-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.01, 1.026); } }
+@keyframes cat-dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-3.2px); } }
 @keyframes cat-tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
 @keyframes cat-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 @keyframes cat-zz { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(-4px); opacity: .55; } }
@@ -1199,7 +1203,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .set-card::after { display: none; }
 .set-card .i { color: var(--k-mint); } .set-card.peach .i { color: var(--k-peach); } .set-card.sky .i { color: var(--k-lav); }
 
-/* --- màn tập trung: mèo đeo kính nằm đọc vở, đồng hồ tai mèo lớn --- */
+/* --- màn tập trung: Mèo Tám bên cuốn vở, đồng hồ tai mèo lớn --- */
 .focus-view { background: none; }
 .focus-in { gap: 14px; }
 .f-cat { width: min(46vw, 180px); aspect-ratio: 1; margin: -6px auto -8px; }
@@ -1242,6 +1246,7 @@ body.sleeping { overflow: hidden; }
 /* --- Mèo Tám kể drama: bong bóng chat kiểu giấy dán --- */
 .msg.a .who { gap: 7px; font: 800 13px/1 var(--font); color: var(--ink-2); }
 .msg.a .who .cat-face { width: 34px; height: 26px; flex: none; }
+.msg.a .who .cat-face.cat-pic { width: 30px; height: 30px; }
 .msg.a .who .i { color: var(--accent); }
 .msg.a .md { border-radius: 8px 22px 22px 22px; background: var(--surface); font-weight: 600; }
 .msg.u .bubble { position: static; justify-self: end; max-width: 100%; margin-top: 0; text-align: left; border: var(--bw) solid var(--outline); border-radius: 22px 22px 8px 22px; background: var(--accent-btn); color: var(--accent-ink); box-shadow: 0 3px 0 var(--accent-chunk); }
@@ -1292,7 +1297,47 @@ details.card > summary.label { margin: 0; cursor: pointer; }
 #drThumbs img, .thumbs img { border: var(--bw) solid var(--outline); }
 .stage { border: var(--bw) solid var(--outline); }
 
-@media (prefers-reduced-motion: reduce) { .cat-tail.wag, .cat-eye, .cat-zz, .cat-hearts, .cat-steam, .scene-fx { animation: none; } }
+/* --- dải báo kỳ thi ở đầu trang Hôm nay: ô đếm ngược + tên + ngày giờ phòng; chữ dài thì cắt bằng dấu … chứ không tràn --- */
+.exam-bar { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 11px; width: 100%; min-width: 0; text-align: left; padding: 8px 12px 8px 8px; font: inherit; color: var(--ink); cursor: pointer;
+  border: var(--bw) solid var(--outline); border-radius: 22px 20px 24px 20px / 20px 24px 20px 22px; background: var(--surface); box-shadow: 0 4px 0 var(--chunk); }
+.exam-bar.urgent { background: var(--t-rose); }
+.exam-bar.is-due.urgent { background: var(--t-butter); }
+.xb-n { display: grid; justify-items: center; align-content: center; width: 50px; min-height: 50px; padding: 4px 0; border: var(--bw) solid var(--outline); border-radius: 15px; background: var(--t-rose); color: var(--k-rose); }
+.exam-bar.is-due .xb-n { background: var(--t-butter); color: var(--k-butter); }
+.exam-bar.urgent .xb-n { background: var(--surface); }
+.xb-n b { font: 800 21px/1 var(--display); font-variant-numeric: tabular-nums; }
+.xb-n b.w { font: 800 12.5px/1.15 var(--font); text-align: center; }
+.xb-n small { font: 800 9.5px/1.15 var(--font); }
+.xb-t { display: grid; gap: 3px; min-width: 0; }
+.xb-1 { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.xb-1 .tag { flex: none; }
+.xb-1 strong { min-width: 0; font: 800 14.5px/1.25 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xb-t > small { font: 700 12.5px/1.3 var(--font); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xb-more { font: 800 12px/1 var(--font); padding: 6px 8px; border: 1.5px solid var(--outline); border-radius: 999px; background: var(--surface); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.exam-bar > .i { width: 16px; height: 16px; }
+/* --- hộp Gmail không có mail trường: lời nhắc kèm nút xem cách sửa --- */
+.mail-hint { display: grid; gap: 8px; justify-items: start; padding: 10px 12px; border: var(--bw) dashed var(--outline); border-radius: 16px; background: var(--t-butter); }
+.mail-hint p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
+.list > .mail-hint { margin-bottom: 2px; }
+.brk { overflow-wrap: anywhere; word-break: break-word; }
+/* --- danh sách các bước trong bảng hướng dẫn --- */
+.loop { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: lp; }
+.loop li { counter-increment: lp; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 9px; align-items: start; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.loop li::before { content: counter(lp); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: var(--bw) solid var(--outline); background: var(--accent-btn); color: var(--accent-ink); font: 800 12px/1 var(--font); }
+.loop li > span { min-width: 0; overflow-wrap: anywhere; }
+.loop b { color: var(--ink); font-weight: 800; }
+/* --- đồng bộ lịch: lối dán nội dung khi không chọn được file, nhóm dòng trong bảng xem trước --- */
+.paste-alt { border: var(--bw) dashed var(--outline); border-radius: 16px; padding: 0 12px; background: var(--surface); }
+.paste-alt > summary { cursor: pointer; padding: 11px 0; font-weight: 800; font-size: 13.5px; color: var(--ink-2); list-style-position: inside; }
+.paste-alt[open] { padding-bottom: 12px; display: grid; gap: 8px; }
+.paste-alt textarea { font: 600 12.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+#mdMsg:empty { display: none; }
+.pick .group-h { margin: 8px 2px 0; }
+.pick .group-h:first-child { margin-top: 0; }
+.pick-t s { text-decoration-thickness: 1.5px; }
+.pick-row[data-k="del"] strong { color: var(--ink-2); }
+
+@media (prefers-reduced-motion: reduce) { .cat-tail.wag, .cat-eye, .cat-zz, .cat-hearts, .cat-steam, .scene-fx, .cat-img.breathe, .cat-dot { animation: none; } }
 @media (max-width: 380px) {
   .tab { font-size: 10.5px; }
   #hHello { font-size: 20px; }
@@ -1317,6 +1362,10 @@ details.card > summary.label { margin: 0; cursor: pointer; }
   .ins-grid b { font-size: 15px; }
   .f-strict { grid-template-columns: minmax(0, 1fr) auto; }
   .fs-ic { display: none; }
+  .exam-bar { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 9px; padding-right: 10px; }
+  .xb-n { width: 46px; min-height: 46px; }
+  .xb-1 strong { font-size: 14px; }
+  .xb-t > small { font-size: 12px; }
 }
 </style>
 
@@ -1383,6 +1432,7 @@ details.card > summary.label { margin: 0; cursor: pointer; }
         <button class="icon-btn gear" data-act="settings" aria-label="Cài đặt"><svg class="i"><use href="#i-gear"></use></svg></button>
       </div>
     </div>
+    <button class="exam-bar" id="hExam" data-go="agenda" hidden></button>
     <section class="cat-hero" aria-label="Điểm hôm nay">
       <button class="cat-btn" id="hCat" data-act="quests"></button>
       <button class="stat-row" id="hStats" data-act="quests"></button>
@@ -1433,7 +1483,7 @@ details.card > summary.label { margin: 0; cursor: pointer; }
       <button class="icon-btn solid" data-act="add-event" aria-label="Thêm mốc thời gian"><svg class="i"><use href="#i-plus"></use></svg></button>
     </header>
     <div class="strip" id="aStrip"></div>
-    <div class="two"><button class="btn soft" data-act="moodle"><svg class="i"><use href="#i-upload"></use></svg> Nhập từ Moodle</button><button class="btn soft" data-act="plan"><svg class="i"><use href="#i-sparkle"></use></svg> Lập kế hoạch</button></div>
+    <div class="two"><button class="btn soft" data-act="moodle"><svg class="i"><use href="#i-upload"></use></svg> Đồng bộ Moodle</button><button class="btn soft" data-act="plan"><svg class="i"><use href="#i-sparkle"></use></svg> Lập kế hoạch</button></div>
     <div id="aList" class="list"></div>
   </section>
 
@@ -1730,7 +1780,7 @@ async function copyText(text, label) {
 }
 
 // ================= dữ liệu (riêng tư theo người dùng) =================
-const state = { agenda: [], courses: [], decks: {}, chats: {}, mail: { seen: [], recent: [], lastRun: "" }, status: null, stats: { days: {} }, atoms: {}, focus: {}, facts: {}, prefs: {}, sessions: [], drill: { list: [] }, exams: [], cur: null, view: "home", seg: "mail", mailMsg: null };
+const state = { agenda: [], gone: {}, courses: [], decks: {}, chats: {}, mail: { seen: [], recent: [], lastRun: "" }, status: null, stats: { days: {} }, atoms: {}, focus: {}, facts: {}, prefs: {}, sessions: [], drill: { list: [] }, exams: [], cur: null, view: "home", seg: "mail", mailMsg: null };
 let base = null, dataReady = false, loadFailed = false;
 const writeQueue = new Map();
 function queue(docId, op) {
@@ -1744,7 +1794,76 @@ function queue(docId, op) {
 }
 const save = (docId, data) => (base ? queue(docId, () => base.doc(docId).set(data)) : Promise.resolve());
 const removeDoc = (docId) => (base ? queue(docId, () => base.doc(docId).delete()) : Promise.resolve());
-const saveAgenda = () => save("agenda", { items: state.agenda });
+// Kho lưu trả dữ liệu đã bị khoá (frozen): phải chép ra bản riêng thì app mới sửa tiếp được (thêm mốc, đánh dấu xong, cộng phút học…).
+const thaw = (x) => (x && typeof x === "object" ? JSON.parse(JSON.stringify(x)) : x);
+
+// ----- Lịch dùng chung giữa các máy -----
+// Mỗi mốc mang giờ sửa gần nhất (upd); mốc bị xoá để lại dấu trong state.gone. Trước khi ghi, app đọc bản trên kho rồi trộn vào,
+// nên máy đang mở bản cũ không ghi đè mất mốc vừa thêm ở máy khác; kho đổi thì trang đang mở cũng cập nhật theo.
+const touch = (a) => { a.upd = Date.now(); return a; };
+function dropEvent(id) { state.agenda = state.agenda.filter((x) => x.id !== id); state.gone[id] = Date.now(); }
+const evKey = (a) => `${a.date || ""}|${norm(a.title)}`;
+const sameEvent = (a, e) => a.date === e.date && norm(a.title) === norm(e.title) && !(a.uid && e.uid && a.uid !== e.uid);
+function absorbAgenda(remote) {
+  const before = JSON.stringify([state.agenda, state.gone]);
+  const r = thaw(remote) || {}, rItems = Array.isArray(r.items) ? r.items : [], gone = r.gone && typeof r.gone === "object" && !Array.isArray(r.gone) ? r.gone : {};
+  for (const [id, ts] of Object.entries(state.gone)) if (!(gone[id] >= ts)) gone[id] = ts;
+  const map = new Map();
+  for (const a of rItems) if (a && typeof a === "object" && a.id) map.set(a.id, a);
+  for (const a of state.agenda) { const o = map.get(a.id); if (!o || (a.upd || 0) >= (o.upd || 0)) map.set(a.id, a); }
+  // xoá sau lần sửa cuối thì mốc biến mất; sửa sau khi xoá thì mốc sống lại
+  let items = [...map.values()].filter((a) => !(gone[a.id] >= (a.upd || 0)));
+  for (const a of items) delete gone[a.id];
+  // cùng một mốc được nhập riêng ở hai máy (khác mã, cùng ngày, cùng tên, giờ không lệch nhau): giữ một, gộp thông tin
+  const kept = new Map();
+  for (const a of [...items].sort((x, y) => String(x.id).localeCompare(String(y.id)))) {
+    const k = `${evKey(a)}|${a.uid || ""}`, group = kept.get(k) || [], keep = group.find((x) => !x.time || !a.time || x.time === a.time);
+    if (!keep) { group.push(a); kept.set(k, group); continue; }
+    for (const f of ["time", "end", "course", "location", "to_submit", "exam_content", "details", "presence", "guide", "uid"]) if (!keep[f] && a[f]) keep[f] = a[f];
+    if (a.done) keep.done = true;
+    keep.upd = Math.max(keep.upd || 0, a.upd || 0); gone[a.id] = keep.upd || Date.now();
+  }
+  items = [...kept.values()].flat();
+  const now = Date.now(), old = addDays(todayISO(), -180);
+  for (const [id, ts] of Object.entries(gone)) if (!(now - ts < 90 * 86400000)) delete gone[id];
+  state.agenda = items.filter((a) => !a.date || a.date >= old).sort(byDate);
+  state.gone = gone;
+  return JSON.stringify([state.agenda, state.gone]) !== before;
+}
+let agendaDirty = false, agendaSeen = 0;
+function agendaChanged() { if (!dataReady) return; renderBadges(); if (["home", "agenda", "prog"].includes(state.view)) render(); }
+function saveAgenda() {
+  if (!base) return Promise.resolve();
+  return queue("agenda", async () => {
+    const ref = base.doc("agenda");
+    try {
+      const snap = await ref.get();
+      const changed = snap.exists && absorbAgenda(snap.data());
+      await ref.set({ items: state.agenda, gone: state.gone });
+      agendaDirty = false;
+      if (changed) agendaChanged();
+    } catch (e) { agendaDirty = true; throw e; } // chưa ghi được: lần tới trang nối lại kho sẽ ghi bù
+  });
+}
+// trang mở lại sau khi bị ẩn: hỏi kho xem lịch có đổi ở máy khác không (kênh cập nhật trực tiếp có thể đã ngắt lúc trang ngủ)
+async function refreshAgenda() {
+  if (!base || Date.now() - agendaSeen < 15000) return;
+  agendaSeen = Date.now();
+  if (agendaDirty) return saveAgenda();
+  try { const snap = await base.doc("agenda").get(); if (snap.exists && absorbAgenda(snap.data())) agendaChanged(); } catch (e) { console.warn("agenda", e); }
+}
+function watchAgenda() {
+  if (!base) return;
+  try {
+    base.doc("agenda").onSnapshot((snap) => {
+      agendaSeen = Date.now();
+      if (snap?.metadata?.hasPendingWrites || !snap?.exists) return;
+      if (absorbAgenda(snap.data())) agendaChanged();
+      if (agendaDirty) saveAgenda();
+    }, (e) => console.warn("agenda live", e?.code || e));
+  } catch (e) { console.warn("agenda live", e); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshAgenda(); });
 const saveCourses = () => save("courses", { list: state.courses.map(({ _pages, ...c }) => c) });
 const saveDeck = (id) => save("deck-" + id, { cards: state.decks[id] || [] });
 const saveMail = () => save("mail", state.mail);
@@ -1780,12 +1899,13 @@ async function loadData() {
     base = db.collection("data/users/" + id);
     const snap = await base.get();
     for (const d of snap.docs) {
-      const v = d.data() || {};
-      if (d.id === "agenda") state.agenda = v.items || [];
+      if (d.id.startsWith("text-") || d.id.startsWith("exam-")) continue; // trang tài liệu và đề thi: nạp riêng khi cần
+      const v = thaw(d.data()) || {};
+      if (d.id === "agenda") { state.agenda = Array.isArray(v.items) ? v.items.filter((a) => a && a.id && typeof a.title === "string") : []; state.gone = v.gone && typeof v.gone === "object" && !Array.isArray(v.gone) ? v.gone : {}; }
       else if (d.id === "courses") state.courses = (v.list || []).map(({ _pages, ...c }) => c);
       else if (d.id.startsWith("deck-")) state.decks[d.id.slice(5)] = v.cards || [];
       else if (d.id.startsWith("chat-")) state.chats[d.id.slice(5)] = { turns: v.turns || [] };
-      else if (d.id === "mail") state.mail = { seen: v.seen || [], recent: v.recent || [], lastRun: v.lastRun || "" };
+      else if (d.id === "mail") state.mail = { seen: v.seen || [], recent: v.recent || [], lastRun: v.lastRun || "", diag: v.diag && typeof v.diag === "object" ? v.diag : null };
       else if (d.id === "status") state.status = v.date ? v : null;
       else if (d.id === "stats") state.stats = { days: v.days || {} };
       else if (d.id === "atoms") state.atoms = v.list || {};
@@ -1797,6 +1917,7 @@ async function loadData() {
       else if (d.id === "exams") state.exams = Array.isArray(v.list) ? v.list : [];
     }
     showNotice("");
+    watchAgenda();
   } catch (e) {
     console.warn(e);
     base = null; loadFailed = true; // đọc lỗi thì tạm không ghi gì, để không đè lên dữ liệu thật
@@ -1881,17 +2002,18 @@ function mergeEvents(events, source) {
   for (const e of events || []) {
     if (!e?.title) continue;
     const date = validDate(e.date);
-    const dup = state.agenda.find((a) => a.date === date && norm(a.title) === norm(e.title));
-    if (dup) { for (const k of ["time", "course", "location", "to_submit", "exam_content", "details"]) if (!dup[k] && e[k]) dup[k] = e[k]; continue; }
-    state.agenda.push({ id: uid8(), type: TYPE[e.type] ? e.type : "other", title: String(e.title).trim(), date, time: e.time || "", course: e.course || "", location: e.location || "",
-      to_submit: e.to_submit || "", exam_content: e.exam_content || "", details: e.details || "", presence: e.presence || "", source, done: false });
+    // trùng = cùng mã sự kiện, hoặc cùng ngày và tên (hai buổi cùng tên trong một ngày của thời khoá biểu có mã khác nhau thì không gộp)
+    const dup = (e.uid && state.agenda.find((a) => a.uid === e.uid)) || state.agenda.find((a) => sameEvent(a, { ...e, date }));
+    if (dup) { let filled = false; for (const k of ["time", "end", "course", "location", "to_submit", "exam_content", "details", "uid"]) if (!dup[k] && e[k]) { dup[k] = e[k]; filled = true; } if (filled) touch(dup); continue; }
+    state.agenda.push(touch({ id: uid8(), type: TYPE[e.type] ? e.type : "other", title: String(e.title).trim(), date, time: e.time || "", end: e.end || "", course: e.course || "", location: e.location || "",
+      to_submit: e.to_submit || "", exam_content: e.exam_content || "", details: e.details || "", presence: e.presence || "", source, uid: e.uid || "", done: false }));
     added++;
   }
-  state.agenda.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || (a.time || "").localeCompare(b.time || ""));
+  state.agenda.sort(byDate);
   saveAgenda();
   return added;
 }
-const byDate = (a, b) => (a.date || "9999").localeCompare(b.date || "9999") || (a.time || "").localeCompare(b.time || "");
+function byDate(a, b) { return (a.date || "9999").localeCompare(b.date || "9999") || (a.time || "").localeCompare(b.time || ""); }
 function upcoming(days) { const t = todayISO(), end = addDays(t, days); return state.agenda.filter((a) => !a.done && a.date && a.date >= t && a.date <= end).sort(byDate); }
 function agendaText(items) {
   return items.length ? items.map((a) => `- [${a.type}] ${a.date || "?"} ${a.time || ""} — ${a.title}${a.course ? " — " + a.course : ""}${a.to_submit ? " — à rendre : " + a.to_submit : ""}${a.exam_content ? " — programme : " + a.exam_content : ""}`).join("\n") : "(agenda vide)";
@@ -1968,8 +2090,34 @@ Briefing :
 }
 
 // ================= mail trường (qua kết nối Gmail) =================
-// bắt cả mail gửi thẳng cho bạn lẫn danh sách chung (listes.sorbonne-universite.fr, Moodle…)
-const MAIL_Q = (days) => `(to:sorbonne-universite.fr OR cc:sorbonne-universite.fr OR from:sorbonne-universite.fr OR list:sorbonne-universite.fr) newer_than:${days}d`;
+// bắt cả mail gửi thẳng cho bạn lẫn danh sách chung (listes.sorbonne-universite.fr, Moodle…); mail do chính bạn gửi đi (mục Đã gửi) không tính là mail trường
+const MAIL_Q = (days) => `(to:sorbonne-universite.fr OR cc:sorbonne-universite.fr OR from:sorbonne-universite.fr OR list:sorbonne-universite.fr) -in:sent newer_than:${days}d`;
+const MAIL_WIDE = 120; // số ngày nhìn lại để biết hộp Gmail này có từng nhận mail trường không
+// địa chỉ của hộp Gmail đang kết nối, lấy từ một thư trong mục Đã gửi (để chỉ cho bạn biết app đang đọc hộp nào)
+async function gmailAccount(mcp) {
+  try {
+    const r = await mcp.callTool("Gmail", "search_threads", { query: "in:sent", pageSize: 1, view: "THREAD_VIEW_IDS_ONLY" });
+    const id = r?.payload?.threads?.[0]?.id; if (!id) return "";
+    const th = await mcp.callTool("Gmail", "get_thread", { threadId: id, messageFormat: "METADATA_ONLY" });
+    const msgs = Array.isArray(th?.payload?.messages) ? th.payload.messages : [];
+    const m = String(th?.payload?.viewUrl || msgs[0]?.viewUrl || "").match(/[?&]authuser=([^&#]+)/);
+    let addr = ""; try { addr = m ? decodeURIComponent(m[1]) : ""; } catch {}
+    addr ||= String(msgs.find((x) => Array.isArray(x?.labelIds) && x.labelIds.includes("SENT"))?.sender || "");
+    return /^[^@\s<>"]{1,64}@[^@\s<>"]{1,190}\.[a-z]{2,}$/i.test(addr) ? addr : "";
+  } catch { return ""; }
+}
+function openMailHelp() {
+  const acc = state.mail.diag?.account || "";
+  openSheet({ title: "Vì sao không thấy mail trường?", html: `
+    <p class="small">App chỉ đọc được hộp Gmail đang kết nối với Claude${acc ? `: <b class="brk">${esc(acc)}</b>` : ""}. Hộp này chưa nhận mail trường nào trong ${MAIL_WIDE} ngày qua.</p>
+    <ol class="loop">
+      <li><span><b>Đúng hộp Gmail chưa?</b> Nếu mail trường đang chuyển tiếp về một Gmail khác: claude.ai → Cài đặt → Connectors → Gmail → ngắt, rồi kết nối lại bằng tài khoản đó.</span></li>
+      <li><span><b>Đã bật chuyển tiếp chưa?</b> Webmail trường (zcs.sorbonne-universite.fr) → Préférences → Mail → mục chuyển tiếp “Faire suivre une copie à” → nhập địa chỉ Gmail (tên mục có thể hơi khác).</span></li>
+      <li><span><b>Có nằm trong Thư rác không?</b> App không đọc được Spam. Trong Gmail, bấm “Không phải thư rác”, rồi tạo bộ lọc cho sorbonne-universite.fr với lựa chọn “Không bao giờ gửi vào Thư rác”.</span></li>
+    </ol>
+    <p class="small muted">Trong lúc chờ, lấy ngày thi và hạn nộp bằng cách đồng bộ lịch từ Moodle.</p>
+    <button class="btn primary block" data-act="moodle">${icon("upload")} Đồng bộ lịch từ Moodle</button>` });
+}
 let mailBusy = false;
 function paintMailMsg() {
   const m = state.mailMsg;
@@ -1993,6 +2141,15 @@ async function runMail(days) {
     const keyOf = (t) => `${t.id}:${t.messageCount || 1}`;
     const fresh = threads.filter((t) => t?.id && !seen.has(keyOf(t))).slice(0, 10);
     state.mail.lastRun = new Date().toISOString();
+    if (!threads.length) {
+      // không có gì trong khoảng đã chọn: nhìn rộng ra để phân biệt "dạo này trường không gửi gì" với "hộp Gmail này không hề nhận mail trường"
+      const wide = days >= MAIL_WIDE ? r : await mcp.callTool("Gmail", "search_threads", { query: MAIL_Q(MAIL_WIDE), pageSize: 1, view: "THREAD_VIEW_IDS_ONLY" });
+      if (Array.isArray(wide?.payload?.threads) && wide.payload.threads.length) { state.mail.diag = null; saveMail(); setMailMsg(`Không có mail trường nào trong ${days} ngày qua${days < 30 ? ". Thử chọn 30 ngày" : ""}.`, "ok"); return; }
+      state.mail.diag = { none: true, account: await gmailAccount(mcp), at: state.mail.lastRun };
+      saveMail(); setMailMsg(`Không thấy mail trường nào trong ${MAIL_WIDE} ngày qua.`, "err");
+      return;
+    }
+    if (state.mail.diag) state.mail.diag = null;
     if (!fresh.length) { saveMail(); setMailMsg(`Không có mail mới trong ${days} ngày qua.`, "ok"); return; }
     const mails = [];
     for (let i = 0; i < fresh.length; i++) {
@@ -2461,7 +2618,7 @@ function nextCard() {
   $("#sCount").textContent = `${Math.min(sess.done + 1, sess.total)}/${sess.total}`;
   if (!sess.cur) {
     $("#sCardWrap").hidden = true; $("#sDone").hidden = false;
-    $("#sDoneMascot").innerHTML = catSvg("happy");
+    $("#sDoneMascot").innerHTML = catSvg("five"); // ôn xong: đập tay với Mèo Tám
     confetti();
     $("#sDoneText").textContent = `Bạn đã ôn ${sess.total} thẻ. Những thẻ khó sẽ quay lại sớm hơn. Hẹn gặp lại ngày mai nhé.`;
     $("#sCount").textContent = `${sess.total}/${sess.total}`;
@@ -2556,19 +2713,27 @@ function renderHome() {
   $("#hMail").innerHTML = `
     <div class="tile-head"><span class="badge-ic" style="${"--tint: var(--t-mint); --tk: var(--k-mint)"}">${icon("mail")}</span><div><span class="label">Hộp thư trường</span><span class="small" data-mailmsg></span></div></div>
     ${shown.length ? `<ul class="mini-mails">${shown.map((x) => `<li><span class="imp imp-${esc(x.importance)}"></span><div><strong>${esc(x.subject || "(không tiêu đề)")}</strong><p>${esc(x.action || x.resume)}</p></div></li>`).join("")}</ul>`
-      : `<p class="muted small">Mail Moodle, giảng viên và danh sách [etudiants] sẽ được tóm tắt ở đây.</p>`}
+      : mailHint() ? "" : `<p class="muted small">Mail Moodle, giảng viên và danh sách [etudiants] sẽ được tóm tắt ở đây.</p>`}
+    ${mailHint()}
     <div class="row"><button class="btn primary sm" data-act="read-mail">${icon("mail")} Đọc mail mới</button><button class="btn ghost sm" data-go="inbox">Xem tất cả</button></div>`;
   paintMailMsg();
-  // sắp tới
-  const up = upcoming(14).slice(0, 3);
+  // sắp tới: mọi mốc trong 14 ngày, cộng các kỳ thi xa hơn (tới 60 ngày) để không bao giờ sót lịch thi
+  const near = upcoming(14), far = upcoming(60).filter((a) => a.type === "exam" && !near.includes(a));
+  const up = [...near, ...far].slice(0, 4);
   $("#hUpcoming").innerHTML = up.length ? up.map((a) => evRow(a, true)).join("")
-    : `<div class="empty flat"><p>Không có kỳ thi hay hạn nộp nào trong 14 ngày tới. Đọc mail để cập nhật nhé.</p></div>`;
+    : `<div class="empty flat"><p>Lịch chưa có kỳ thi hay hạn nộp nào sắp tới. Vào tab Lịch để đồng bộ từ Moodle hoặc bấm + để thêm.</p></div>`;
+  renderExamBar();
+}
+// hộp Gmail đang kết nối không có mail trường: nói rõ ở cả Hôm nay lẫn Hộp thư, kèm cách sửa
+function mailHint() {
+  const d = state.mail.diag; if (!d?.none) return "";
+  return `<div class="mail-hint"><p><b>Hộp Gmail này chưa nhận mail trường.</b> ${d.account ? `App đang đọc <span class="brk">${esc(d.account)}</span>. ` : ""}Mail trường có thể đang về một hộp khác hoặc nằm trong Thư rác.</p><button class="btn sm" data-act="mail-help">Xem cách sửa</button></div>`;
 }
 
 // ================= màn Lịch =================
 function evRow(a, compact = false) {
   const t = typeOf(a.type), d = a.date ? diffDays(a.date) : null, urgent = d !== null && d >= 0 && d <= 2;
-  const meta = [a.course, a.time, a.location].filter(Boolean).map(esc).join(" · ");
+  const meta = [a.course, a.time && a.end ? `${a.time}–${a.end}` : a.time, a.location].filter(Boolean).map(esc).join(" · ");
   return `<article class="ev ${t.cls} ${a.done ? "done" : ""}" data-id="${esc(a.id)}" data-date="${esc(a.date)}"${compact ? ' data-go="agenda"' : ""}>
     <div class="ev-date">${a.date ? `<span class="dn">${+a.date.slice(8)}</span><span class="wd">${wdOf(a.date)} · th${+a.date.slice(5, 7)}</span>` : `<span class="dn">?</span><span class="wd">chưa rõ</span>`}</div>
     <div class="ev-body">
@@ -2599,7 +2764,7 @@ function renderAgenda() {
   }
   const names = { today: "Hôm nay", tomorrow: "Ngày mai", week: "7 ngày tới", later: "Sau đó", nodate: "Chưa rõ ngày" };
   let html = Object.keys(names).filter((k) => groups[k].length).map((k) => `<p class="label group-h">${names[k]}</p>${groups[k].map((a) => evRow(a)).join("")}`).join("");
-  if (!state.agenda.some((a) => !a.date || a.date >= t)) html = `<div class="empty">${emptyIc("calendar")}<h3>Lịch còn trống</h3><p>Đọc mail trường hoặc dán một thông báo vào Hộp thư: app tự lấy ngày thi, hạn nộp. Bạn cũng có thể bấm + để thêm tay.</p></div>`;
+  if (!state.agenda.some((a) => !a.date || a.date >= t)) html = `<div class="empty">${emptyIc("calendar")}<h3>Lịch còn trống</h3><p>Bấm “Đồng bộ Moodle” để lấy hạn nộp, quiz và ngày thi từ Moodle. Mail trường và ảnh chụp thông báo (tab Hộp thư) cũng được app rút ngày. Bấm + để thêm tay.</p></div>`;
   if (groups.past.length) html += `<details class="card"><summary class="label">Đã qua (${groups.past.length})</summary><div class="list" style="margin-top:10px">${groups.past.reverse().map((a) => evRow(a)).join("")}</div></details>`;
   $("#aList").innerHTML = html;
 }
@@ -2684,8 +2849,8 @@ function renderInbox() {
   $("#iMail").hidden = state.seg !== "mail"; $("#iCheck").hidden = state.seg !== "check";
   const days = lsGet("mailDays", "7");
   $$("#mDays button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.d === days)));
-  $("#mList").innerHTML = state.mail.recent.length ? state.mail.recent.map(mailHtml).join("")
-    : `<div class="empty">${emptyIc("mail")}<h3>Chưa có mail nào</h3><p>Bấm “Đọc mail mới”: app đọc mail trường đã chuyển sang Gmail, tóm tắt và tìm ngày thi, hạn nộp.</p></div>`;
+  $("#mList").innerHTML = mailHint() + (state.mail.recent.length ? state.mail.recent.map(mailHtml).join("")
+    : `<div class="empty">${emptyIc("mail")}<h3>Chưa có mail nào</h3><p>Bấm “Đọc mail mới”: app đọc mail trường đã chuyển sang Gmail, tóm tắt và tìm ngày thi, hạn nộp.</p></div>`);
   paintMailMsg();
 }
 let ckFiles = [], ckUrls = [], lastCheck = { prompt: "", events: [] };
@@ -2864,7 +3029,7 @@ function renderFocus() {
   const subj = subjOf(f ? f.subject : focusPick.subject);
   $("#fLevel").textContent = subj.name;
   $("#fSetup").hidden = !!f; $("#fRun").hidden = !f;
-  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: mèo đeo kính nằm đọc vở học cùng
+  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: Mèo Tám ngủ gục trên vở bên cạnh (bản vẽ nét dự phòng: mèo đeo kính nằm đọc vở)
   if (fc.dataset.mood !== fm) { fc.innerHTML = catSvg(fm); fc.dataset.mood = fm; }
   $("#fBadge").hidden = !f?.strict;
   $("#fElem").textContent = f ? "Chợt nhớ việc khác thì ghi vào sổ bên dưới, đừng bỏ dở để làm ngay." : "Chọn môn, ghi một mục tiêu cụ thể, rồi bắt đầu.";
@@ -2945,7 +3110,7 @@ function finishFocus(complete, broken = false) {
   if (minutes >= 5) {
     if (!broken) confetti();
     openSheet({ title: complete ? "Hoàn thành phiên tập trung!" : broken ? "Đã thoát phiên nghiêm" : "Đã dừng phiên tập trung", html: `<div class="reward">
-      <div class="sc-cat">${catSvg(broken ? "sad" : "happy")}</div>
+      <div class="sc-cat">${catSvg(broken ? "sad" : complete ? "five" : "happy")}</div>
       <p class="gain">${minutes} phút</p>
       <p>tập trung cho ${esc(subj.name)}.</p>
       <p class="sc-gain"><b>${gain >= 0 ? "+" : "−"}${Math.abs(gain)} điểm</b> · điểm hôm nay ${after}/100</p>
@@ -3236,13 +3401,13 @@ function showTip(target) {
 // ================= Hôm nay: một việc nên làm ngay, 3 mục tiêu ngày, nút Tập trung =================
 // Không có trò chơi: app chỉ chọn giúp bạn việc quan trọng nhất lúc này và cho thấy hôm nay đã làm được gì.
 
-// việc quan trọng nhất lúc này: phiên đang chạy → thi/hạn nộp trong 3 ngày → thẻ đến hạn → tập trung → luyện
+// việc quan trọng nhất lúc này: phiên đang chạy → thi trong 7 ngày / hạn nộp trong 3 ngày → thẻ đến hạn → tập trung → luyện
 function nowAction() {
   if (state.focus?.endAt) return null; // đang tập trung: nút lớn đã hiện giờ còn lại
   if (liveRule("sleep")) return { k: "rest", ic: "moon", t: "Đến giờ ngủ rồi", s: "Ngủ đủ giấc giúp nhớ bài lâu hơn. Mai học tiếp nhé.", acts: [] };
   const live = liveRule("study");
   if (live && lsGet("ruleRun") !== blockKey(live)) return { k: "rule", ic: "sun", t: `Đến giờ: ${live.name}`, s: `Tập trung tới ${hmTxt(live.to)}, còn ${leftTxt(ruleEnd(live) - Date.now())}.${live.strict ? " Phiên nghiêm." : ""}`, acts: [["rule-start", "Bắt đầu", "primary", live.id]] };
-  const soon = upcoming(3).find((a) => a.type === "exam" || a.type === "deadline");
+  const soon = upcoming(7).find((a) => a.type === "exam" || (a.type === "deadline" && diffDays(a.date) <= 3));
   if (soon) return { k: "soon", ic: soon.type === "exam" ? "pencil" : "calendar", t: `${soon.type === "exam" ? "Thi" : "Hạn nộp"} ${countdown(soon.date)}: ${soon.title}`,
     s: soon.guide ? "Đã có hướng dẫn từng bước, làm tiếp thôi" : "Chia nhỏ việc này rồi bắt đầu phần đầu tiên", acts: [["ev-guide", "Hướng dẫn", "", soon.id], ["focus-task", "Tập trung làm", "primary", soon.id]] };
   const due = totalDue();
@@ -3251,6 +3416,21 @@ function nowAction() {
   if (q[0].p < 1) { const s = lsGet("focusSubj") ? lastSubject() : null; return { k: "focus", ic: "play", t: `Tập trung ${p.dur} phút`, s: s ? `Môn gần nhất: ${s.name}. Ghi trước mục tiêu phiên để làm nhanh hơn.` : "Ghi trước mục tiêu phiên để làm nhanh hơn.", acts: [["focus-open", "Bắt đầu", "primary"]] }; }
   if (q[2].p < 1) return { k: "practice", ic: "pencil", t: "Luyện 1 bài", s: "Làm một bài đề tương tự, hoặc kể lại một drama bài học cho Mèo Tám chấm.", acts: [["go-drill", "Luyện đề", "primary"]] };
   return { k: "rest", ic: "check", t: "Xong 3 mục tiêu hôm nay", s: "Nghỉ ngơi cho tốt, mai học tiếp nhé.", acts: [] };
+}
+// dải báo kỳ thi ngay đầu trang (không cần cuộn): kỳ thi gần nhất trong 60 ngày tới; không có thì hạn nộp trong 3 ngày tới
+function renderExamBar() {
+  const el = $("#hExam"); if (!el) return;
+  const exams = upcoming(60).filter((a) => a.type === "exam"), dues = upcoming(3).filter((a) => a.type === "deadline");
+  const a = exams[0] || dues[0];
+  el.hidden = !a; if (!a) return;
+  const isExam = a.type === "exam", list = isExam ? exams : dues, kind = isExam ? "Thi" : "Hạn nộp", d = diffDays(a.date);
+  const when = [`${wdOf(a.date)} ${+a.date.slice(8)}/${+a.date.slice(5, 7)}`, a.time && a.end ? `${a.time}–${a.end}` : a.time, a.location].filter(Boolean).join(" · ");
+  const left = d <= 0 ? "hôm nay" : d === 1 ? "ngày mai" : `còn ${d} ngày`;
+  el.className = `exam-bar ${isExam ? "is-exam" : "is-due"}${d <= 3 ? " urgent" : ""}`;
+  el.innerHTML = `<span class="xb-n">${d <= 0 ? `<b class="w">Hôm<br>nay</b>` : d === 1 ? `<b class="w">Ngày<br>mai</b>` : `<small>còn</small><b>${d}</b><small>ngày</small>`}</span>`
+    + `<span class="xb-t"><span class="xb-1"><span class="tag ${isExam ? "c-exam" : "c-deadline"}">${kind}</span><strong>${esc(a.title)}</strong></span><small>${esc(when)}</small></span>`
+    + (list.length > 1 ? `<span class="xb-more">+${list.length - 1}</span>` : icon("chevron", "faint"));
+  el.setAttribute("aria-label", `${kind} ${left}: ${a.title}, ${when}${list.length > 1 ? `. Còn ${list.length - 1} ${isExam ? "kỳ thi" : "hạn nộp"} nữa` : ""}. Mở Lịch`);
 }
 function updateClock() {
   const el = $("#hClock"); if (!el) return;
@@ -3350,7 +3530,7 @@ const saveDrill = () => { state.drill.list = state.drill.list.slice(-80); return
 const examOf = (id) => state.exams.find((e) => e.id === id);
 async function loadExam(id) {
   if (examData[id]) return examData[id];
-  if (base) { const s = await base.doc("exam-" + id).get(); if (s.exists) examData[id] = s.data(); }
+  if (base) { const s = await base.doc("exam-" + id).get(); if (s.exists) examData[id] = thaw(s.data()); }
   return examData[id] || { exercises: [], style: [] };
 }
 
@@ -3561,48 +3741,7 @@ $("#drNew").addEventListener("click", () => genProblem());
 $("#drBack").addEventListener("click", () => { studySeg = "exams"; show("study"); });
 $("#sdSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-sseg]"); if (!b) return; studySeg = b.dataset.sseg; renderStudy(); sfx("tick"); });
 
-// --- Moodle: đọc file lịch .ics xuất từ Moodle ---
-const icsText = (s) => String(s || "").replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1").replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " ").trim();
-function icsWhen(v) {
-  const m = String(v || "").match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
-  if (!m) return { date: "", time: "" };
-  if (!m[4]) return { date: `${m[1]}-${m[2]}-${m[3]}`, time: "" };
-  if (m[7]) { const p = parisParts(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))); return { date: p.date, time: `${String(p.h).padStart(2, "0")}:${String(p.mi).padStart(2, "0")}` }; }
-  return { date: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}` };
-}
-function parseICS(text) {
-  const lines = String(text || "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "").split("\n");
-  const out = []; let cur = null;
-  for (const raw of lines) {
-    if (raw === "BEGIN:VEVENT") { cur = {}; continue; }
-    if (raw === "END:VEVENT") { if (cur) out.push(cur); cur = null; continue; }
-    if (!cur) continue;
-    const i = raw.indexOf(":"); if (i < 0) continue;
-    cur[raw.slice(0, i).split(";")[0].toUpperCase()] = raw.slice(i + 1);
-  }
-  return out.map((e) => {
-    const title = icsText(e.SUMMARY); if (!title) return null;
-    const { date, time } = icsWhen(e.DUE || e.DTSTART || e.DTEND);
-    const low = norm(title);
-    const type = /examen|partiel|exam|controle|qcm|quiz|test|epreuve/.test(low) ? "exam" : /a remettre|a rendre|est du|depot|devoir|echeance|ferme|fermeture|due|close/.test(low) ? "deadline" : "event";
-    const desc = icsText(e.DESCRIPTION).slice(0, 600);
-    return { type, title, date, time, course: icsText(e.CATEGORIES).slice(0, 60), location: icsText(e.LOCATION).slice(0, 80), to_submit: type === "deadline" ? "Xem hướng dẫn trên Moodle" : "", details: desc };
-  }).filter(Boolean);
-}
-function openMoodle() {
-  openSheet({ title: "Nhập việc từ Moodle", html: `
-    <p class="small muted">App không tự đăng nhập Moodle được (Moodle chỉ cho chính bạn vào). Cách nhanh nhất: xuất lịch Moodle một lần mỗi tuần, app đọc hết hạn nộp, quiz, thi rồi xếp vào Lịch.</p>
-    <ol class="loop"><li><span>Mở Moodle → <b>Calendrier</b> → nút <b>Exporter le calendrier</b>.</span></li><li><span>Chọn <b>Tous les cours</b> và <b>Événements récents et à venir</b>, bấm <b>Exporter</b> để tải file .ics.</span></li><li><span>Chọn file đó ở đây. Thông báo Moodle gửi qua mail cũng tự vào app khi bạn bấm Đọc mail.</span></li></ol>
-    <label class="drop">${icon("upload")}<span id="mdDrop">Chọn file .ics từ Moodle</span><input type="file" id="mdFile" class="vh" accept=".ics,text/calendar"></label>
-    <div class="small" id="mdMsg"></div>`,
-    onMount: (el) => $("#mdFile", el).addEventListener("change", async (ev) => {
-      const f = ev.target.files[0]; if (!f) return;
-      const t = todayISO();
-      const evs = parseICS(await f.text()).filter((x) => !x.date || x.date >= addDays(t, -1)).sort(byDate).slice(0, 80);
-      if (!evs.length) { $("#mdMsg", el).innerHTML = `<span class="err">Không thấy việc nào sắp tới trong file này. Kiểm tra lại bạn đã chọn “Événements récents et à venir” chưa nhé.</span>`; return; }
-      openEventsSheet(evs, "moodle", `Moodle có ${evs.length} việc sắp tới`);
-    }) });
-}
+// (đồng bộ lịch .ics: xem 15-cal.js)
 async function openGuide(id) {
   const a = state.agenda.find((x) => x.id === id); if (!a) return;
   const el = openSheet({ title: "Hướng dẫn làm việc này", html: `<p class="small muted">${esc(a.title)}${a.date ? ` · ${esc(longDate(a.date))}${a.time ? " " + esc(a.time) : ""} (${esc(countdown(a.date))})` : ""}</p><div class="md" id="gdOut">${a.guide ? md(a.guide) : thinking("Claude đang chia nhỏ công việc…")}</div>
@@ -3617,7 +3756,8 @@ Détails : ${a.details || a.to_submit || a.exam_content || "(aucun)"}
 Ses cours importés : ${state.courses.map((c) => c.title).join(", ") || "(aucun)"}
 Donne en Markdown court : 1) ce qu'il faut rendre ou faire concrètement, 2) les étapes avec un temps estimé (sessions de 25 à 45 min), 3) quand commencer pour finir sans stress, 4) les pièges de présentation à éviter si c'est un devoir ou un examen. N'invente pas de consignes : si une information manque, dis ce qu'il faut vérifier sur Moodle.`,
       { onText: ({ text }) => { if (out.isConnected) out.innerHTML = md(text); }, cache: false });
-    a.guide = r.text; saveAgenda();
+    const cur = state.agenda.find((x) => x.id === id); // lịch có thể vừa được trộn lại từ máy khác trong lúc Claude viết
+    if (cur) { cur.guide = r.text; touch(cur); saveAgenda(); }
     if (out.isConnected) setMd(out, r.text);
   } catch (err) { if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
 }
@@ -3853,8 +3993,9 @@ function renderStatsInsight(on) {
     ${w.goals ? `<p class="small muted">Đạt mục tiêu phiên ${w.goalsDone}/${w.goals} lần · phiên trung bình ${esc(fmtMin(w.avgLen))}.</p>` : ""}
     <div class="ins-tip">${icon("bulb")}<p>${esc(s.t)}</p>${s.b}</div>`;
 }
-// ================= Mèo Tám và góc hiên gỗ: tranh minh hoạ của app, nét nâu mảnh, màu ấm kiểu truyện tranh =================
-// Tranh tự vẽ cho app này (mèo vàng cam ngực trắng ngồi ở hiên nhà), không dựa trên nhân vật có sẵn nào.
+// ================= Mèo Tám và góc hiên gỗ =================
+// Mèo Tám là con mèo trắng cam cắt nguyên từ bức tranh mẫu của người dùng (mỗi dáng một ảnh trong thư mục cat/, xuất bản kèm trang, không nằm trong kho mã).
+// Góc hiên gỗ phía sau do app tự vẽ bằng nét. Bộ mèo vẽ nét bên dưới chỉ còn là phương án dự phòng khi ảnh không tải được.
 const CAT = { line: "#7d5139", fur: "#fffaf0", shade: "#c98a50", gin: "#f6c283", gin2: "#e6a462", ear: "#f7b5aa", ear2: "#ea968e", ink: "#4b3024", nose: "#ee8f8a", blush: "#f5a297",
   gold: "#f9cd5e", gold2: "#fde39a", wood: "#e6bb89", wood2: "#d19f6b", wood3: "#bd8956", leaf: "#a9c98b", leaf2: "#88b06e", leaf3: "#c9dfa6", pot: "#de9569", pot2: "#e9ab82", cream: "#fff8e3", butter: "#fbe2a0", paper: "#fffdf4" };
 let catN = 0;
@@ -4011,10 +4152,16 @@ const catArt = (mood, n, o = {}) => hand(mood === "sleep" || mood === "study" ? 
 // khung nhìn của từng dáng, dời sao cho hình nằm giữa ô vuông (dáng nằm thấp hơn dáng ngồi, dáng giơ chân lệch trái hơn)
 const CAT_BOX = { idle: "20 14", happy: "12 14", gossip: "4 14", sad: "20 14", study: "0 46", sleep: "10 28" };
 function catSvg(mood = "idle", o = {}) {
+  if (catRaster) return `<svg class="cat cat-${mood} cat-pic ${o.cls || ""}"${catAttr("cat", mood, o)} viewBox="0 0 200 200" aria-hidden="true">${catPic(mood, ++catN, o)}</svg>`;
+  if (mood === "five") mood = "happy"; // bản vẽ nét không có dáng đập tay
   return `<svg class="cat cat-${mood} ${o.cls || ""}" viewBox="${CAT_BOX[mood] || "20 14"} 200 200" aria-hidden="true">${catArt(mood, ++catN, o)}</svg>`;
 }
 // khuôn mặt nhỏ (ảnh đại diện trong khung chat): chỉ đầu và tai, nét dày hơn để nhìn rõ ở cỡ 24–32px
 function catFace(mood = "idle") {
+  if (catRaster) { // ảnh đại diện tròn: khuôn mặt mèo trong tranh
+    const k = ++catN;
+    return `<svg class="cat-face cat-pic"${catAttr("face", mood)} viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cfc${k}"><circle cx="32" cy="32" r="29.4"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="${CAT.butter}"/><g clip-path="url(#cfc${k})">${catImg("face", -1, 0, 66)}</g><circle cx="32" cy="32" r="30" fill="none" stroke="${CAT.line}" stroke-width="2.6"/></svg>`;
+  }
   const C = CAT, n = ++catN, S = `stroke="${C.line}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`, E = `fill="none" stroke="${C.ink}" stroke-width="3.2" stroke-linecap="round"`;
   const M = `fill="none" stroke="${C.line}" stroke-width="2.3" stroke-linecap="round"`;
   const eyes = mood === "happy" ? `<path ${E} d="M-19 5q5-7.4 10 0M9 5q5-7.4 10 0"/>`
@@ -4084,9 +4231,60 @@ ${sparkAt(300, 64, .5, "#fff3c9")}${sparkAt(348, 98, .42, "#fff3c9")}${sparkAt(3
   let sc = "", hs = "";
   for (let x = 10; x < 360; x += 20) { sc += `<circle cx="${x}" cy="10" r="10.6"/>`; if (x > 10 && x < 350) hs += `<path transform="translate(${x} 9.6) scale(.4) translate(-12 -13.6)" d="${HEART}" fill="${C.gold}"/>`; } // hai múi ngoài cùng bị góc bo của thẻ che, nên không đặt tim ở đó
   const lace = `<g fill="${C.butter}"><rect width="360" height="12.5"/>${sc.replace(/cy="10" r="10.6"/g, 'cy="11.6" r="12.2"')}</g><g fill="${C.cream}"><rect width="360" height="10"/>${sc}</g>${hs}`;
+  if (catRaster) return `<svg class="scene scene-${night ? "night" : "day"} cat-${mood} cat-pic"${catAttr("scene", mood, o)} viewBox="0 0 360 200" aria-hidden="true">${defs}${catShade(n)}${hand(wall + garden + post + deck + rail + potA + potB + boxC + potR + (mood === "happy" ? "" : bush) + (mood === "idle" ? prop : ""), 1)}${hand(dark, 1)}${scenePic(mood, n, o)}${mood === "happy" ? "" : fx}${lace}</svg>`;
   const cat = `<g transform="translate(${night ? 116 : mood === "study" ? 118 : 108} ${night ? 13 : 10}) scale(.85)">${catArt(mood, n, o)}</g>`;
   return `<svg class="scene scene-${night ? "night" : "day"} cat-${mood}" viewBox="0 0 360 200" aria-hidden="true">${defs}${hand(wall + garden + post + deck + rail + potA + potB + boxC + potR + bush + prop, 1)}${hand(dark, 1)}${cat}${fx}${lace}</svg>`;
 }
+// ---------- Mèo Tám bản ảnh: các dáng có sẵn trong tranh (vươn vai, ngủ, ngủ gục trên vở, được cho ăn bánh, đập tay) ----------
+// [rộng, cao] của từng ảnh, để đặt vào hình mà không méo. Ba ảnh f1–f3 là ba khung phim của tranh, giữ nguyên cả viền khung vẽ tay.
+const CAT_IMG = { stretch: [385, 552], nap: [592, 394], notebook: [754, 468], treat: [705, 473], f1: [736, 583], f2: [747, 578], f3: [660, 579], face: [200, 200] };
+let catRaster = true; // tắt khi có ảnh không tải được: mọi chỗ quay về mèo vẽ nét
+const catImg = (name, x, y, w, cls) => { const [iw, ih] = CAT_IMG[name]; return `<image class="cat-img${cls ? " " + cls : ""}" href="cat/${name}.webp" x="${x}" y="${y}" width="${w}" height="${Math.round(w * ih / iw * 10) / 10}"/>`; };
+const catAttr = (kind, mood, o) => ` data-catk="${kind}" data-mood="${mood}"${o && Object.keys(o).length ? ` data-o="${esc(JSON.stringify(o))}"` : ""}`;
+const catShade = (n) => `<defs><radialGradient id="cgr${n}"><stop offset="0" stop-color="${CAT.ink}" stop-opacity=".28"/><stop offset="1" stop-color="${CAT.ink}" stop-opacity="0"/></radialGradient></defs>`;
+const ground = (n, cx, cy, rx, ry = 6, deg = 0) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#cgr${n})"${deg ? ` transform="rotate(${deg} ${cx} ${cy})"` : ""}/>`;
+// bong bóng lời thoại nhỏ: ba chấm nhún nhảy (đang tám chuyện) hoặc ba chấm lặng (chờ lâu quá)
+const catBubble = (x, y, live) => `<g class="cat-bub" transform="translate(${x} ${y})"><path d="M9 0h32a9 9 0 0 1 9 9v11a9 9 0 0 1-9 9h-3l1.5 8.5-9.5-8.5H9a9 9 0 0 1-9-9V9a9 9 0 0 1 9-9z" fill="${CAT.paper}" stroke="${CAT.line}" stroke-width="1.6" stroke-linejoin="round"/>${[13, 25, 37].map((cx, i) => `<circle${live ? ` class="cat-dot" style="animation-delay:${(i * .18).toFixed(2)}s"` : ""} cx="${cx}" cy="14.5" r="2.7" fill="${live ? CAT.pot : CAT.wood3}"/>`).join("")}</g>`;
+const catZz = (pts, o = {}) => `<g class="cat-zz" fill="${o.zz || CAT.line}" stroke="${o.zzOut || CAT.cream}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="'Nunito', system-ui, sans-serif" font-weight="900" font-style="italic">${pts.map(([x, y, fs]) => `<text x="${x}" y="${y}" font-size="${fs}">z</text>`).join("")}</g>`;
+// một khung phim của tranh, đặt hơi nghiêng như tấm ảnh dán vào sổ, có bóng đổ nhẹ
+const catPhoto = (name, w, deg) => { const [iw, ih] = CAT_IMG[name], h = Math.round(w * ih / iw * 10) / 10, x = (200 - w) / 2, y = Math.round((200 - h) / 2 * 10) / 10; return `<g transform="rotate(${deg} 100 100)"><rect x="${x + 2.5}" y="${y + 4}" width="${w}" height="${h}" rx="11" fill="${CAT.line}" opacity=".17"/>${catImg(name, x, y, w)}</g>`; };
+// hình mèo đứng riêng trong ô vuông 200×200 (bảng điểm, màn trống, bảng kết quả, màn giờ ngủ…)
+function catPic(mood, n, o = {}) {
+  if (mood === "happy") return `${catPhoto("f1", 184, -3)}<g class="cat-hearts">${heartAt(172, 30, 1.05)}${heartAt(24, 40, .72)}${sparkAt(184, 170, .8)}${sparkAt(18, 164, .55)}</g>`;
+  if (mood === "five") return `${catPhoto("f3", 174, 3)}<g class="cat-hearts">${sparkAt(22, 30, .95)}${sparkAt(184, 172, .7)}${heartAt(178, 30, .8)}</g>`;
+  if (mood === "study") return catPhoto("f2", 182, 2);
+  if (mood === "sleep" || mood === "sad") return `${catShade(n)}${ground(n, 104, 174, 80, 7)}${catImg("nap", 12, 64, 178, "breathe")}${mood === "sleep" ? catZz([[84, 54, 20], [104, 35, 15], [120, 20, 11]], o) : catBubble(14, 14, false)}`;
+  return `${catShade(n)}${ground(n, 100, 181, 58)}${catImg("stretch", 39, 12, 122)}${mood === "gossip" ? catBubble(22, 62, true) : ""}`;
+}
+// mèo trong bức tranh hiên nhà (360×200): ngày thì vươn vai trên sàn, đang tập trung thì ngủ gục trên vở, đêm thì ngủ trên đệm, điểm cao thì được cho ăn bánh
+function scenePic(mood, n, o = {}) {
+  if (mood === "sleep") return `${ground(n, 206, 174, 62, 5)}${catImg("nap", 143, 95, 124, "breathe")}${catZz([[196, 89, 15], [210, 75, 11.5], [221, 64, 9]], o)}`;
+  if (mood === "study") return `${ground(n, 196, 170, 82, 6)}${catImg("notebook", 116, 77, 156, "breathe")}`;
+  if (mood === "happy") return `${catImg("treat", 0, 54, 217.6)}<g class="cat-hearts">${heartAt(238, 62, 1)}${heartAt(262, 96, .66)}${sparkAt(226, 104, .7)}${sparkAt(256, 40, .5)}</g>`;
+  return `${ground(n, 203, 160, 50, 6, -13)}${catImg("stretch", 150, 32, 98)}${mood === "gossip" ? catBubble(104, 89, true) : ""}`;
+}
+// đổi mọi hình mèo đang hiện sang bản vẽ nét (gọi một lần, khi phát hiện ảnh không tải được)
+function catFallback() {
+  if (!catRaster) return;
+  catRaster = false;
+  document.documentElement.dataset.cat = "svg";
+  document.querySelectorAll("svg[data-catk]").forEach((el) => {
+    const mood = el.dataset.mood; let o = {};
+    try { o = JSON.parse(el.dataset.o || "{}"); } catch (e) { o = {}; }
+    el.outerHTML = el.dataset.catk === "scene" ? sceneSvg(mood, o) : el.dataset.catk === "face" ? catFace(mood) : catSvg(mood, o);
+  });
+}
+// thử tải cả bộ ảnh ngay lúc mở app (cũng là để lúc đổi dáng ảnh hiện ra tức thì); thiếu một ảnh là chuyển hẳn sang mèo vẽ nét, không để ô trống
+(function probeCat() {
+  let left = Object.keys(CAT_IMG).length;
+  for (const k of Object.keys(CAT_IMG)) {
+    const im = new Image();
+    im.onload = () => { if (im.naturalWidth < 2) return catFallback(); if (!--left && catRaster) document.documentElement.dataset.cat = "img"; };
+    im.onerror = catFallback;
+    im.src = `cat/${k}.webp`;
+  }
+  document.addEventListener("error", (e) => { if (e.target instanceof SVGElement && e.target.classList.contains("cat-img")) catFallback(); }, true);
+})();
 // nét mặt của mèo ở màn Hôm nay theo tình hình: đang tập trung → học, giờ ngủ → ngủ, điểm cao → vui
 function catMood(score) {
   if (state.focus?.endAt) return "study";
@@ -4107,6 +4305,219 @@ const heartsHtml = (score) => `<span class="hearts" aria-hidden="true">${[0, 1, 
 function heartOne(p) {
   const w = Math.round(clamp(p, 0, 1) * 100), g = `<svg viewBox="0 0 24 24"><path d="${HEART}"/></svg>`;
   return `<span class="heart">${g}${w > 0 ? `<span class="heart-on" style="width:${w}%">${g}</span>` : ""}</span>`;
+}
+// ================= Đồng bộ lịch từ file .ics (Moodle, thời khoá biểu, lịch Google / Apple / Outlook) =================
+// App không tự đăng nhập Moodle được, nên lịch đi qua file .ics. Mỗi lần nhập lại, app so với Lịch đang có theo mã sự kiện (UID):
+// việc mới thì thêm, việc đổi ngày giờ thì cập nhật, việc không còn trong file thì đề nghị gỡ.
+
+const ENT = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const icsText = (s) => String(s || "").replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1").replace(/<[^>]+>/g, " ")
+  .replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,6});/gi, (m, e) => {
+    if (e[0] !== "#") return ENT[e.toLowerCase()] ?? m;
+    const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1);
+    return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : m;
+  }).replace(/[ \t ]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+const pad2 = (n) => String(n).padStart(2, "0");
+
+// giờ ghi kèm múi (TZID) → giờ Paris. Không ghi múi, múi Paris hoặc tên múi lạ (kiểu Outlook) thì coi như giờ Paris.
+function zoneOffset(ts, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    .formatToParts(new Date(ts)).map((x) => [x.type, x.value]));
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - ts;
+}
+function wallToUtc(y, mo, d, h, mi, tz) { const g = Date.UTC(y, mo - 1, d, h, mi); return g - zoneOffset(g - zoneOffset(g, tz), tz); }
+function icsWhen(v, tzid = "") {
+  const m = String(v || "").trim().match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/i);
+  if (!m) return { date: "", time: "" };
+  const iso = validDate(`${m[1]}-${m[2]}-${m[3]}`);
+  if (!iso || !m[4]) return { date: iso, time: "" };
+  const tz = String(tzid).replace(/^"|"$/g, "").replace(/^\/[^/]+\/(?=[^/]+\/[^/]+$)/, "");
+  let ts = null;
+  if (m[7]) ts = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  else if (tz && !/^europe\/paris$/i.test(tz)) { try { ts = wallToUtc(+m[1], +m[2], +m[3], +m[4], +m[5], tz); } catch { ts = null; } }
+  if (ts === null || !isFinite(ts)) return { date: iso, time: `${m[4]}:${m[5]}` };
+  const p = parisParts(ts);
+  return { date: p.date, time: `${pad2(p.h)}:${pad2(p.mi)}` };
+}
+
+// tách file thành các sự kiện thô: gỡ dòng gập, bỏ khối lồng bên trong (VALARM cũng có DESCRIPTION riêng), giữ múi giờ của từng mốc
+function icsEvents(text) {
+  const lines = String(text || "").replace(/^﻿/, "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "").split("\n");
+  const out = []; let cur = null, depth = 0;
+  for (const line of lines) {
+    const raw = line.trim(); if (!raw) continue;
+    const up = raw.toUpperCase();
+    if (up === "BEGIN:VEVENT") { cur = { EXDATE: [] }; depth = 0; continue; }
+    if (!cur) continue;
+    if (up.startsWith("BEGIN:")) { depth++; continue; }
+    if (up.startsWith("END:")) { if (depth) depth--; else { out.push(cur); cur = null; } continue; }
+    if (depth) continue;
+    let i = -1, q = false;
+    for (let j = 0; j < raw.length; j++) { const c = raw[j]; if (c === '"') q = !q; else if (c === ":" && !q) { i = j; break; } }
+    if (i < 1) continue;
+    const head = raw.slice(0, i), k = head.split(";")[0].toUpperCase(), val = raw.slice(i + 1);
+    const tz = (head.match(/;TZID=("[^"]*"|[^;]*)/i) || [])[1] || "";
+    if (k === "EXDATE") cur.EXDATE.push(...val.split(",").map((x) => icsWhen(x, tz).date).filter(Boolean));
+    else if (!(k in cur)) { cur[k] = val; if (tz) cur[k + "@"] = tz; }
+  }
+  return out;
+}
+
+// lặp lại (RRULE): các kiểu thường gặp ở thời khoá biểu — hằng ngày, hằng tuần (có BYDAY), hằng tháng theo ngày, hằng năm
+const ICS_WD = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 };
+function icsRepeat(start, rule, from, to, skip = []) {
+  const r = Object.fromEntries(String(rule || "").split(";").map((x) => x.split("=")).filter((x) => x.length === 2).map(([k, v]) => [k.toUpperCase(), v.toUpperCase()]));
+  const step = Math.max(1, parseInt(r.INTERVAL, 10) || 1), count = parseInt(r.COUNT, 10) || 0;
+  const until = r.UNTIL ? icsWhen(r.UNTIL).date : "", last = until && until < to ? until : to;
+  const out = [], off = new Set(skip);
+  let n = 0, guard = 0;
+  const take = (d) => { if (d < start) return true; n++; if (count && n > count) return false; if (d > last) return false; if (d >= from && !off.has(d)) out.push(d); return out.length < 60; };
+  const wd = (iso) => (new Date(iso + "T12:00:00Z").getUTCDay() + 6) % 7;
+  if (r.FREQ === "DAILY") {
+    let d = start;
+    if (!count && d < from) d = addDays(d, Math.floor(Math.max(0, diffDays(from) - diffDays(d)) / step) * step);
+    while (guard++ < 2000 && take(d)) d = addDays(d, step);
+  } else if (r.FREQ === "WEEKLY") {
+    const days = (r.BYDAY ? r.BYDAY.split(",").map((x) => ICS_WD[x.replace(/^[+-]?\d+/, "")]).filter((x) => x !== undefined) : [wd(start)]).sort((a, b) => a - b);
+    let week = addDays(start, -wd(start));
+    if (!count && week < from) week = addDays(week, Math.floor(Math.max(0, diffDays(from) - diffDays(week) - 7) / (7 * step)) * 7 * step);
+    let go = true;
+    while (go && guard++ < 600) { for (const k of days.length ? days : [wd(start)]) if (!(go = take(addDays(week, k)))) break; week = addDays(week, 7 * step); }
+  } else if ((r.FREQ === "MONTHLY" && !r.BYDAY && !r.BYSETPOS) || r.FREQ === "YEARLY") {
+    const [y, mo, d] = start.split("-").map(Number), per = r.FREQ === "YEARLY" ? 12 * step : step;
+    for (let i = 0; guard++ < 400; i++) { const t = (mo - 1) + i * per, iso = validDate(`${y + Math.floor(t / 12)}-${pad2((t % 12) + 1)}-${pad2(d)}`); if (iso && !take(iso)) break; if (y + Math.floor(t / 12) > +to.slice(0, 4) + 1) break; }
+  } else return [start];
+  return out;
+}
+
+// Loại việc theo tên (tên đã bỏ dấu, viết thường): nghỉ, đóng cửa; thi; hạn nộp (kể cả quiz Moodle sắp đóng); còn lại là sự kiện.
+const ICS_HOLI = /(?:^| )(vacances|conges?|feries?|pont|interruption pedagogique|pause pedagogique)(?: |$)/;
+const ICS_SHUT = /(?:^| )(fermeture (administrative|annuelle|exceptionnelle|du campus|de l universite|des batiments)|campus ferme|universite fermee|blocage|blocus)(?: |$)/;
+const ICS_EXAM = /(?:^| )(examens?|exams?|partiels?|epreuves?|controles?|cc ?\d*|ds ?\d*|devoirs? surveilles?|devoirs? sur table|(?:tp|td|tme) notes?|soutenances?|rattrapages?|interros?|interrogations?|oral|oraux)(?: |$)/;
+const ICS_QUIZ = /(?:^| )(tests?|quiz|quizz|qcm|questionnaires?)(?: |$)/;
+const ICS_OPEN = /(?:^| )(ouvre|ouverture|opens?|debut|debute|commence)(?: |$)/;
+const ICS_DUE = /(?:^| )(ferme|fermeture|closes?|se termine|cloture|date limite|echeance|a rendre|a remettre|a deposer|est du|est due|is due|due|doit etre (rendu|remis|termine|depose)e?|depot|remise|rendu|devoirs?|dm ?\d*|compte rendu|rapport)(?: |$)/;
+function icsType(title) {
+  const low = norm(title), open = ICS_OPEN.test(low), due = ICS_DUE.test(low);
+  if (ICS_SHUT.test(low)) return "closure";
+  if (ICS_HOLI.test(low)) return "holiday";
+  if (ICS_EXAM.test(low)) return due && !open && /(?:^| )(ferme|fermeture|closes?|se termine|cloture)(?: |$)/.test(low) ? "deadline" : "exam";
+  if (ICS_QUIZ.test(low)) return open ? "event" : due ? "deadline" : "exam";
+  return due ? "deadline" : "event";
+}
+
+// đọc cả file: trả về mọi sự kiện (đã mở các lần lặp trong khoảng from…to), mỗi sự kiện có mã uid ổn định qua các lần nhập
+function parseICS(text, from = addDays(todayISO(), -1), to = addDays(todayISO(), 150)) {
+  const raw = icsEvents(text), moved = new Map();
+  for (const e of raw) if (e["RECURRENCE-ID"] && e.UID) { const d = icsWhen(e["RECURRENCE-ID"], e["RECURRENCE-ID@"]).date; if (d) moved.set(e.UID, [...(moved.get(e.UID) || []), d]); }
+  const out = [];
+  for (const e of raw) {
+    const title = icsText(e.SUMMARY).replace(/\n/g, " ").slice(0, 160); if (!title) continue;
+    if (/^CANCELL?ED$/i.test((e.STATUS || "").trim())) continue;
+    const k = e.DTSTART ? "DTSTART" : e.DUE ? "DUE" : "DTEND", s = icsWhen(e[k], e[k + "@"]), en = icsWhen(e.DTEND, e["DTEND@"]);
+    const type = icsType(title);
+    const base = { type, title, time: s.time, end: s.time && en.date === s.date && en.time > s.time ? en.time : "", course: icsText(e.CATEGORIES).replace(/\n/g, " ").slice(0, 60), location: icsText(e.LOCATION).replace(/\n/g, " ").slice(0, 80),
+      to_submit: type === "deadline" ? "Xem hướng dẫn trên Moodle" : "", details: icsText(e.DESCRIPTION).slice(0, 600) };
+    const uid = String(e.UID || "").trim().slice(0, 200);
+    if (e.RRULE && s.date && !e["RECURRENCE-ID"]) {
+      for (const d of icsRepeat(s.date, e.RRULE, from, to, [...e.EXDATE, ...(moved.get(e.UID) || [])])) out.push({ ...base, date: d, uid: uid ? `${d}~${uid}` : "" });
+    } else {
+      const rid = e["RECURRENCE-ID"] ? icsWhen(e["RECURRENCE-ID"], e["RECURRENCE-ID@"]).date : "";
+      out.push({ ...base, date: s.date, uid: uid ? (rid ? `${rid}~${uid}` : uid) : "" });
+    }
+  }
+  return out.sort(byDate);
+}
+
+// So file với Lịch đang có. Mốc "không còn trong file" chỉ tính trong khoảng ngày mà file phủ tới và cùng nguồn lịch (đuôi sau @ của UID).
+const uidHost = (u) => { const s = String(u || ""), i = s.lastIndexOf("@"); return i < 0 ? "" : s.slice(i + 1).toLowerCase(); };
+function planImport(all) {
+  const t = todayISO(), upc = all.filter((e) => !e.date || e.date >= addDays(t, -1));
+  const byUid = new Map(state.agenda.filter((a) => a.uid).map((a) => [a.uid, a]));
+  const add = [], change = [], same = [], seenKey = new Set();
+  for (const e of upc) {
+    const k = evKey(e); if (seenKey.has(k) && !e.uid) continue; seenKey.add(k);
+    const old = (e.uid && byUid.get(e.uid)) || null;
+    if (old) { (old.date !== e.date || (old.time || "") !== e.time || (old.end || "") !== e.end || old.title !== e.title || (old.location || "") !== e.location) ? change.push({ old, e }) : same.push({ old, e }); continue; }
+    const dup = state.agenda.find((a) => sameEvent(a, e));
+    if (dup) same.push({ old: dup, e }); else add.push(e);
+  }
+  const hosts = new Set(all.map((e) => uidHost(e.uid)).filter(Boolean)), seen = new Set(all.map((e) => e.uid).filter(Boolean));
+  const dates = upc.map((e) => e.date).filter(Boolean).sort(), hi = dates[dates.length - 1] || "";
+  const gone = hi ? state.agenda.filter((a) => a.uid && !a.done && !seen.has(a.uid) && hosts.has(uidHost(a.uid)) && a.date && a.date >= t && a.date <= hi) : [];
+  return { add: add.slice(0, 80), more: Math.max(0, add.length - 80), change, same, gone, total: all.length, past: all.length - upc.length };
+}
+function applyImport(plan, pick, source) {
+  let nAdd = 0, nChg = 0, nDel = 0;
+  for (const { old, e } of plan.same) { let f = false; for (const k of ["uid", "end", "course", "location", "details"]) if (!old[k] && e[k]) { old[k] = e[k]; f = true; } if (f) touch(old); }
+  for (const { old, e } of plan.change.filter((_, i) => pick.chg.has(i))) { Object.assign(old, { title: e.title, date: e.date, time: e.time, end: e.end, location: e.location || old.location, course: e.course || old.course, details: e.details || old.details, type: e.type }); touch(old); nChg++; }
+  for (const a of plan.gone.filter((_, i) => pick.del.has(i))) { dropEvent(a.id); nDel++; }
+  nAdd = mergeEvents(plan.add.filter((_, i) => pick.add.has(i)), source); // mergeEvents sắp lại lịch và lưu
+  lsSet("calSync", new Date().toISOString());
+  return { nAdd, nChg, nDel };
+}
+const whenTxt = (e) => `${e.date ? longDate(e.date) : "chưa rõ ngày"}${e.time ? ` · ${e.time}${e.end ? "–" + e.end : ""}` : ""}`;
+const shortWhen = (e) => `${e.date ? `${wdOf(e.date)} ${+e.date.slice(8)}/${+e.date.slice(5, 7)}` : "chưa rõ ngày"}${e.time ? ` · ${e.time}${e.end ? "–" + e.end : ""}` : ""}`;
+function openImportSheet(plan, source) {
+  // thêm và đổi ngày thì chọn sẵn; gỡ thì để bạn tự tick (file xuất thiếu một phần không được làm mất mốc thật)
+  const row = (kind, i, tag, cls, title, sub) => `<label class="pick-row" data-k="${kind}"><input type="checkbox" data-k="${kind}" data-i="${i}"${kind === "del" ? "" : " checked"}><span class="tag ${cls}">${tag}</span><span class="pick-t"><strong>${esc(title)}</strong><span class="faint small">${sub}</span></span></label>`;
+  const adds = plan.add.map((e, i) => row("add", i, typeOf(e.type).label, typeOf(e.type).cls, e.title, esc(whenTxt(e))));
+  const chgs = plan.change.map(({ old, e }, i) => row("chg", i, "Đổi lịch", "c-deadline", e.title, `<s>${esc(shortWhen(old))}</s> → ${esc(shortWhen(e))}`));
+  const dels = plan.gone.map((a, i) => row("del", i, "Gỡ", "c-closure", a.title, `${esc(whenTxt(a))} · không còn trong file`));
+  const n = adds.length + chgs.length + dels.length;
+  const note = [plan.same.length ? `${plan.same.length} việc đã có sẵn, giữ nguyên` : "", plan.past ? `${plan.past} việc đã qua, bỏ qua` : "", plan.more ? `còn ${plan.more} việc xa hơn, lần sau nhập tiếp` : ""].filter(Boolean).join(" · ");
+  openSheet({ title: `Lịch trong file: ${n} thay đổi`, html: `
+    <p class="muted small">Bỏ chọn những dòng bạn không muốn áp dụng.${dels.length ? " Việc không còn trong file chỉ bị gỡ khi bạn tick." : ""}${note ? " " + esc(note) + "." : ""}</p>
+    <div class="pick">${adds.length ? `<p class="label group-h">Việc mới (${adds.length})</p>${adds.join("")}` : ""}${chgs.length ? `<p class="label group-h">Đổi ngày giờ (${chgs.length})</p>${chgs.join("")}` : ""}${dels.length ? `<p class="label group-h">Không còn trong file (${dels.length}) · tick để gỡ</p>${dels.join("")}` : ""}</div>
+    <button class="btn primary block" id="evAdd">${icon("calendar")} Cập nhật Lịch</button>`,
+    onMount: (el) => $("#evAdd", el).addEventListener("click", () => {
+      const pick = { add: new Set(), chg: new Set(), del: new Set() };
+      $$("input[data-k]", el).forEach((c) => { if (c.checked) pick[c.dataset.k].add(+c.dataset.i); });
+      const r = applyImport(plan, pick, source);
+      closeSheet(); render();
+      const parts = [r.nAdd ? `thêm ${r.nAdd}` : "", r.nChg ? `đổi ${r.nChg}` : "", r.nDel ? `gỡ ${r.nDel}` : ""].filter(Boolean);
+      toast(parts.length ? `Đã cập nhật Lịch: ${parts.join(", ")} mốc` : "Lịch không có gì đổi");
+    }) });
+}
+// đọc nội dung lịch (từ file hoặc chữ dán vào) và nói rõ kết quả; trả về chuỗi lỗi để hiện ngay trong bảng
+function readCalendar(text, source = "moodle") {
+  const s = String(text || "");
+  if (!s.trim()) return "File trống. Xuất lại lịch từ Moodle rồi chọn file mới nhé.";
+  if (!/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(s)) return /<html|<!doctype/i.test(s.slice(0, 2000))
+    ? "File này là một trang web chứ không phải lịch: có thể Moodle đòi đăng nhập lại lúc tải. Đăng nhập Moodle rồi bấm Exporter lần nữa."
+    : "Đây không phải file lịch .ics (không thấy BEGIN:VCALENDAR). File xuất từ Moodle thường tên là icalexport.ics.";
+  const all = parseICS(s);
+  if (!all.length) return "Lịch trong file đang trống (0 sự kiện). Trên Moodle, chọn “Tous les événements” và khoảng thời gian dài nhất rồi xuất lại.";
+  const plan = planImport(all);
+  if (plan.total === plan.past) { const lastDay = all.map((e) => e.date).filter(Boolean).sort().pop(); return `File có ${plan.total} sự kiện nhưng đều đã qua${lastDay ? ` (gần nhất: ${longDate(lastDay)})` : ""}. Khi xuất, chọn khoảng thời gian có các ngày sắp tới.`; }
+  if (!plan.add.length && !plan.change.length && !plan.gone.length) {
+    applyImport(plan, { add: new Set(), chg: new Set(), del: new Set() }, source);
+    closeSheet(); render(); toast(`Lịch đã khớp với file: ${plan.same.length} việc sắp tới đều có sẵn`, 4200);
+    return "";
+  }
+  openImportSheet(plan, source);
+  return "";
+}
+function openMoodle() {
+  const last = lsGet("calSync");
+  openSheet({ title: "Đồng bộ lịch từ Moodle", html: `
+    <p class="small muted">Moodle chỉ cho chính bạn đăng nhập, nên lịch đi qua một file .ics. Mỗi lần nhập lại, app thêm việc mới, cập nhật việc đổi ngày và gỡ việc đã bị huỷ.${last ? ` Lần nhập gần nhất: ${esc(timeAgo(last))}.` : ""}</p>
+    <ol class="loop"><li><span>Mở Moodle bằng trình duyệt (Safari, không phải app Moodle) → <b>Calendrier</b> → <b>Importer ou exporter des calendriers</b> → <b>Exporter le calendrier</b>.</span></li><li><span>Chọn <b>Tous les événements</b> và khoảng thời gian dài nhất, bấm <b>Exporter</b>. Trên iPhone, bấm <b>Tải về</b>: file <b>icalexport.ics</b> nằm trong Tệp → Bản tải về.</span></li><li><span>Chọn file đó ở đây. File .ics của thời khoá biểu hay lịch Google cũng đọc được.</span></li></ol>
+    <label class="drop">${icon("upload")}<span id="mdDrop">Chọn file .ics</span><input type="file" id="mdFile" class="vh"></label>
+    <div class="small" id="mdMsg" role="status"></div>
+    <details class="paste-alt"><summary>Không chọn được file? Dán nội dung</summary><textarea id="mdText" rows="4" placeholder="BEGIN:VCALENDAR…" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn sm" id="mdPaste">Đọc nội dung đã dán</button></details>`,
+    onMount: (el) => {
+      const say = (msg) => { if (!msg || !el.isConnected) return; const box = $("#mdMsg", el); box.innerHTML = `<span class="err">${esc(msg)}</span>`; box.scrollIntoView({ block: "nearest" }); };
+      $("#mdFile", el).addEventListener("change", async (ev) => {
+        const f = ev.target.files[0]; if (!f) return;
+        if (f.size > 5e6) return say("File quá lớn (trên 5 MB) nên không phải file lịch. Chọn lại file .ics nhé.");
+        let text = "";
+        try { text = await f.text(); } catch { return say("Không đọc được file này. Thử tải lại file từ Moodle."); }
+        ev.target.value = "";
+        say(readCalendar(text));
+      });
+      $("#mdPaste", el).addEventListener("click", () => say(readCalendar($("#mdText", el).value)));
+    } });
 }
 
 // ================= điều hướng =================
@@ -4159,11 +4570,11 @@ const ACTIONS = {
   "add-event": openAddEvent,
   "plan": openPlan,
   "ev-menu": (el) => openEvMenu(el.dataset.id),
-  "ev-done": (el) => { const a = state.agenda.find((x) => x.id === el.dataset.id); if (a) { a.done = !a.done; saveAgenda(); } closeSheet(); render(); },
+  "ev-done": (el) => { const a = state.agenda.find((x) => x.id === el.dataset.id); if (a) { a.done = !a.done; touch(a); saveAgenda(); } closeSheet(); render(); },
   "ev-del": (el) => {
     const a = state.agenda.find((x) => x.id === el.dataset.id); if (!a) return;
     openConfirm({ title: "Xoá mốc này?", text: `“${a.title}” sẽ bị xoá khỏi lịch.`, yes: "Xoá", danger: true,
-      onYes: () => { state.agenda = state.agenda.filter((x) => x.id !== a.id); saveAgenda(); render(); toast("Đã xoá khỏi lịch"); } });
+      onYes: () => { dropEvent(a.id); saveAgenda(); render(); toast("Đã xoá khỏi lịch"); } });
   },
   "jump-day": (el) => jumpDay(el.dataset.date),
   "starter": (el) => send(STARTERS[+el.dataset.i].q, { canned: true }),
@@ -4190,6 +4601,7 @@ const ACTIONS = {
   "ex-go": (el) => startDrill(el.dataset.id, +el.dataset.n),
   "ex-del": (el) => deleteExam(el.dataset.id),
   "moodle": openMoodle,
+  "mail-help": openMailHelp,
   "ev-guide": (el) => openGuide(el.dataset.id),
   "go-study": () => { closeSheet(); show("study"); },
   "add-found": () => lastCheck.events.length && openEventsSheet(lastCheck.events, "kiểm tra"),

@@ -1,0 +1,14 @@
+# Tranh mẫu và mọi ảnh cắt ra từ nó KHÔNG được đưa vào kho mã (kho công khai, tranh thuộc về tác giả của nó).
+out/
+cut/
+pub/
+models/
+venv/
+dl/
+__pycache__/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.zip
