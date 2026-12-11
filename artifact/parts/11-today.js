@@ -47,7 +47,7 @@ function renderHero() {
   if (n) box.className = "now-card k-" + n.k;
   if (n) box.innerHTML = `<span class="now-ic">${icon(n.ic)}</span><div class="now-txt"><span class="label">Việc nên làm bây giờ</span><strong>${esc(n.t)}</strong><span class="small">${esc(n.s)}</span></div>`
     + (n.acts.length ? `<div class="now-acts">${n.acts.map(([a, l, c, id]) => `<button class="btn sm ${c}" data-act="${a}"${id ? ` data-id="${esc(id)}"` : ""}>${esc(l)}</button>`).join("")}</div>` : "");
-  // bức tranh phòng mèo: mèo Tám đổi dáng theo tình hình (đêm thì cả cảnh chuyển sang tối, có đèn lồng) + 5 trái tim theo điểm hôm nay + hàng số liệu (điểm, phút tập trung, mục tiêu)
+  // bức tranh hiên nhà: mèo Tám đổi dáng theo tình hình (đêm thì cả cảnh chuyển sang tối, có đèn lồng) + 5 trái tim theo điểm hôm nay + hàng số liệu (điểm, phút tập trung, mục tiêu)
   const sc = dayScore(), done = quests().filter((x) => x.p >= 1).length, cat = $("#hCat"), mood = catMood(sc.score), key = `${mood}:${sc.score}`;
   if (cat.dataset.k !== key) {
     cat.innerHTML = `<span class="cat-scene">${sceneSvg(mood)}</span><span class="cat-say">${esc(catSays(sc.score, mood))}</span>${heartsHtml(sc.score)}`;
