@@ -116,17 +116,18 @@ const picGeom = (p, sel) => p.evaluate(async (sel) => {
   return g;
 }, sel).catch((e) => ({ err: String(e).slice(0, 200) }));
 const shown = (g, name) => !!g && !g.err && g.bad === 0 && g.out === 0 && g.w >= 60 && g.imgs === 1 && g.vector === 0 && g.name === name && g.nat[0] > 100 && Math.abs(g.ratio - 1) < .02 && g.solid > .2 && g.clear > .01;
-// mèo cắt từ ảnh trong bức tranh Hôm nay: dùng ảnh nào, có nằm trọn trong tranh, phần có màu của mèo cách mép trên dải ruy băng bao xa (số âm = nằm phía trên dải)
+// mèo cắt từ ảnh trong bức tranh Hôm nay: dùng ảnh nào, có nằm trọn trong tranh, phần có màu của mèo cách mép trên hộp thoại bao xa (số âm = nằm phía trên hộp thoại); bong bóng cuốn sách nằm ở đâu (bookAt: % bề ngang, % bề cao tranh; bookOn: so với khung ảnh mèo)
 const heroPic = (p) => p.evaluate(async () => {
   const sc = document.querySelector("#hCat svg.scene"); if (!sc) return null;
   const im = sc.querySelector("image.cat-img");
-  const g = { imgs: sc.querySelectorAll("image.cat-img").length, vector: sc.querySelectorAll(".cat-head").length, zz: sc.querySelectorAll(".cat-zz text").length, bub: sc.querySelectorAll(".cat-bub").length, dots: sc.querySelectorAll(".cat-dot").length, hearts: sc.querySelectorAll(".cat-hearts").length };
+  const g = { imgs: sc.querySelectorAll("image.cat-img").length, vector: sc.querySelectorAll(".cat-head").length, zz: sc.querySelectorAll(".cat-zz text").length, bub: sc.querySelectorAll(".cat-bub").length, dots: sc.querySelectorAll(".cat-dot").length, hearts: sc.querySelectorAll(".cat-hearts").length, book: sc.querySelectorAll(".scene-bub").length };
   if (!im) return g;
-  const moving = [...sc.querySelectorAll(".cat-hearts,.cat-zz,.cat-dot,.cat-img")]; moving.forEach((e) => (e.style.animation = "none"));
+  const moving = [...sc.querySelectorAll(".cat-hearts,.cat-zz,.cat-dot,.cat-img,.scene-bub")]; moving.forEach((e) => (e.style.animation = "none"));
   const r = sc.getBoundingClientRect(), b = im.getBoundingClientRect(), sr = document.querySelector("#hCat .cat-say").getBoundingClientRect();
   const inBox = (q) => q.left >= r.left - .6 && q.top >= r.top - .6 && q.right <= r.right + .6 && q.bottom <= r.bottom + .6;
   g.name = im.getAttribute("href").replace(/^cat\/|\.webp$/g, ""); g.inside = inBox(b); g.left = +(b.left - r.left).toFixed(1); g.gap = +(r.bottom - b.bottom).toFixed(1); g.w = Math.round(b.width); g.sceneW = Math.round(r.width);
-  g.fxOut = [...sc.querySelectorAll(".cat-hearts > *, .cat-zz text, .cat-bub")].filter((el) => !inBox(el.getBoundingClientRect())).length;
+  g.fxOut = [...sc.querySelectorAll(".cat-hearts > *, .cat-zz text, .cat-bub, .scene-bub")].filter((el) => !inBox(el.getBoundingClientRect())).length;
+  const bk = sc.querySelector(".scene-bub"); if (bk) { const q = bk.getBoundingClientRect(); g.bookAt = [Math.round(((q.left + q.right) / 2 - r.left) / r.width * 100), Math.round(((q.top + q.bottom) / 2 - r.top) / r.height * 100)]; g.bookOn = [+(((q.left + q.right) / 2 - b.left) / b.width).toFixed(2), +((q.bottom - b.top) / b.height).toFixed(2)]; }
   const pic = new Image(); pic.src = im.getAttribute("href"); await pic.decode().catch(() => {});
   g.over = null;
   if (pic.naturalWidth) {
@@ -313,13 +314,13 @@ async function sec19() {
     const h2 = await heroPic(w);
     await w.click("#hStart"); await w.waitForTimeout(300); await w.click('#v-focus [data-go="home"]'); await w.waitForTimeout(1200);
     const h3 = await heroPic(w);
-    check("Mèo ảnh 320 px: dáng vươn vai và dáng nằm trên vở nằm trọn trong tranh, phía trên dải ruy băng", !!h1 && h1.name === "stretch" && h1.inside && h1.over <= -3 && !!h3 && h3.name === "notebook" && h3.inside && h3.over <= -3, JSON.stringify(h1) + " | " + JSON.stringify(h3));
+    check("Mèo ảnh 320 px: dáng vươn vai và dáng nằm trên vở nằm trọn trong tranh, phía trên hộp thoại; bong bóng cuốn sách không tràn khỏi tranh", !!h1 && h1.name === "stretch" && h1.inside && h1.over <= -3 && h1.book === 1 && h1.fxOut === 0 && !!h3 && h3.name === "notebook" && h3.inside && h3.over <= -3 && h3.book === 0, JSON.stringify(h1) + " | " + JSON.stringify(h3));
     check("Mèo ảnh 320 px: cận cảnh thưởng bánh áp sát mép trái và mép dưới tranh, tim không tràn khỏi tranh", !!h2 && h2.name === "treat" && h2.inside && Math.abs(h2.left) <= 1 && Math.abs(h2.gap) <= 1 && h2.fxOut === 0, JSON.stringify(h2));
     check("Mèo ảnh 320 px: không tràn ngang", (await overflow(w)) <= 0);
     await w.close();
     const wn = await open({ seed: true, clock: NIGHT, width: 320, height: 640 });
     const h4 = await heroPic(wn);
-    check("Mèo ảnh 320 px ban đêm: mèo ngủ nằm trọn trong tranh, phía trên dải ruy băng, chữ z không tràn", !!h4 && h4.name === "nap" && h4.inside && h4.over <= -3 && h4.zz === 3 && h4.fxOut === 0, JSON.stringify(h4));
+    check("Mèo ảnh 320 px ban đêm: mèo ngủ nằm trọn trong tranh, phía trên hộp thoại, chữ z không tràn", !!h4 && h4.name === "nap" && h4.inside && h4.over <= -3 && h4.zz === 3 && h4.fxOut === 0, JSON.stringify(h4));
     await wn.close();
 
   }
@@ -1067,6 +1068,10 @@ async function sec18() {
     });
     await leave(); await p.waitForTimeout(200);
     check("Tập trung nghiêm: rời app 16 giây thì hỏi đã khoá màn hình hay mở app khác", /Bạn vừa đi đâu thế/.test(await txt(p, "#sheetRoot")) && (await vis(p, "#awLock")));
+    { // hai lựa chọn của hộp thoại xếp chồng, rộng hết hàng, chữ không gãy dòng (như lựa chọn dưới hộp thoại trong ảnh mẫu)
+      const ch = await p.evaluate(() => { const q = (s) => document.querySelector(s), a = q("#awLock").getBoundingClientRect(), b = q("#awOther").getBoundingClientRect(), box = q("#awLock").parentElement.getBoundingClientRect(), one = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top / 6))).size; };
+        return { stacked: b.top >= a.bottom + 4, full: Math.abs(a.width - box.width) <= 1 && Math.abs(b.width - box.width) <= 1, lines: [one(q("#awLock")), one(q("#awOther"))].join(), h: [Math.round(a.height), Math.round(b.height)].join() }; });
+      check("Hộp thoại rời app: hai lựa chọn xếp chồng, mỗi nút rộng hết hàng, chữ nằm trọn một dòng", ch.stacked && ch.full && ch.lines === "1,1", JSON.stringify(ch)); }
     await p.click("#awLock");
     check("Tập trung nghiêm: khoá màn hình thì phiên vẫn chạy", !!(await store(p))["data/users/u1/focus"]?.endAt && !(await sheetOpen(p)));
     await leave(); await p.waitForTimeout(200);
@@ -1534,27 +1539,36 @@ async function sec18() {
     check("Mèo Tám tiếng Việt: giọng 'bà tám', ba phần Hóng nè / Bằng chứng / Chốt hạ", /« Hóng nè »/.test(g3[0].content) && /« Bằng chứng »/.test(g3[0].content) && /« Chốt hạ »/.test(g3[0].content) && /ton « bà tám »/.test(g3[0].content) && /Épisode suivant/.test(g3[g3.length - 1].content));
     await c.close();
 
-    // --- nét vẽ hiên nhà mèo ---
+    // --- giao diện phòng mèo: nền caro hồng rải dấu chân, khung viền trắng, hộp thoại, cuộn phim, thanh dưới xanh cỏ ---
     const d = await open({ seed: true, clock: DAY });
     if (fontCss()) {
       const loaded = await d.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, "") + " " + f.weight + (f.style === "italic" ? "i" : "")); });
-      check("Nét vẽ: phông Nunito nghiêng đậm (tiêu đề), Nunito (chữ thường) và Baloo 2 (con số) được tải", loaded.some((f) => /^Nunito 900i/.test(f)) && loaded.some((f) => /^Nunito (700|800)$/.test(f)) && loaded.some((f) => /^Baloo 2 800/.test(f)), [...new Set(loaded)].join(", "));
+      check("Giao diện: phông Baloo 2 đậm (tiêu đề, con số) và Nunito (chữ thường) được tải", loaded.some((f) => /^Baloo 2 800/.test(f)) && loaded.some((f) => /^Nunito (700|800)$/.test(f)), [...new Set(loaded)].join(", "));
     }
     const lk = await d.evaluate(() => { const cs = (sel, ps) => getComputedStyle(document.querySelector(sel), ps), tb = document.querySelector(".tabbar .in").getBoundingClientRect();
       const sc = document.querySelector("#hCat svg.scene"), r = sc.getBoundingClientRect(), say = document.querySelector("#hCat .cat-say").getBoundingClientRect(), hero = document.querySelector(".cat-hero").getBoundingClientRect();
-      return { bg: cs("body").backgroundColor, ink: cs("body").color, body: cs("body").fontFamily, hello: cs("#hHello").fontFamily, helloStyle: cs("#hHello").fontStyle, helloW: cs("#hHello").fontWeight, title: cs("#hHello").color, halo: cs("#hHello").textShadow, scheme: cs("html").colorScheme,
-        day: sc.classList.contains("scene-day"), paths: sc.querySelectorAll("path").length, wob: [...sc.querySelectorAll("path")].filter((p) => /^M[-\d. ]+C[-\d. ]*\.\d/.test(p.getAttribute("d"))).length, ratio: +(r.width / r.height).toFixed(2), sceneW: Math.round(r.width), heroW: Math.round(hero.width),
-        ribbon: cs("#hCat .cat-say", "::before").backgroundColor, tails: (cs("#hCat .cat-say", "::after").backgroundImage.match(/url\(/g) || []).length, sayIn: say.left - 15 >= hero.left + 2 && say.right + 15 <= hero.right - 2, sayOver: Math.round(r.bottom - say.top), sayStyle: cs("#hCat .cat-say").fontStyle,
-        ears: document.querySelectorAll("#wFocus .lcd-ear").length, tabGap: Math.round(innerHeight - tb.bottom), lace: cs(".tabbar .in", "::before").backgroundImage, film: cs("#hInsight .film").backgroundColor, tail: document.querySelector("#hCat .cat-tail") ? cs("#hCat .cat-tail").animationName : "" }; });
-    check("Nét vẽ: nền kem, chữ nâu ấm (không đen), một giao diện sáng duy nhất", lk.bg === "rgb(255, 246, 222)" && lk.ink === "rgb(91, 59, 46)" && lk.scheme === "light", JSON.stringify(lk));
-    check("Nét vẽ: tiêu đề chữ nghiêng đậm màu cam đất viền kem, chữ thường Nunito", /^"?Nunito/.test(lk.hello) && lk.helloStyle === "italic" && lk.helloW === "900" && /^"?Nunito/.test(lk.body) && lk.title === "rgb(196, 97, 28)" && /rgb\(255, 253, 246\)/.test(lk.halo), JSON.stringify(lk));
-    check("Nét vẽ: Hôm nay mở đầu bằng bức tranh hiên gỗ ban ngày, phủ hết chiều ngang thẻ, tỉ lệ 9:5", lk.day && lk.paths > 80 && Math.abs(lk.ratio - 1.8) < .05 && lk.heroW - lk.sceneW <= 6, JSON.stringify({ day: lk.day, paths: lk.paths, ratio: lk.ratio, sceneW: lk.sceneW, heroW: lk.heroW }));
-    check("Nét vẽ: nét trong tranh là nét run tay (đường thẳng đã được uốn thành đường cong nhỏ)", lk.wob > 60, `${lk.wob}/${lk.paths}`);
-    check("Nét vẽ: lời mèo nằm trên dải ruy băng kem có hai đuôi, đè lên mép dưới bức tranh, không chạm viền thẻ", lk.ribbon === "rgb(255, 248, 227)" && lk.tails === 2 && lk.sayIn && lk.sayOver >= 10 && lk.sayOver <= 34 && lk.sayStyle === "italic", JSON.stringify({ ribbon: lk.ribbon, tails: lk.tails, sayIn: lk.sayIn, sayOver: lk.sayOver }));
-    check("Nét vẽ: đồng hồ có 2 tai mèo; cuộn phim tuần màu vàng bơ", lk.ears === 2 && lk.film === "rgb(249, 220, 140)", JSON.stringify({ ears: lk.ears, film: lk.film }));
-    check("Nét vẽ: thanh điều hướng nằm dưới đáy màn hình, có viền ren", lk.tabGap >= 0 && lk.tabGap <= 40 && /gradient/.test(lk.lace), JSON.stringify({ gap: lk.tabGap, lace: lk.lace.slice(0, 60) }));
+      const has = (f) => sc.querySelectorAll(`[fill="${f}"]`).length, nb = cs("#hCat .cat-say", "::before"), xb = document.querySelector("#hExam"), nw = document.querySelector("#hNow");
+      return { bg: cs("body").backgroundColor, paws: /url\(/.test(cs("body").backgroundImage), squares: (cs("body").backgroundImage.match(/linear-gradient/g) || []).length, ink: cs("body").color, body: cs("body").fontFamily, hello: cs("#hHello").fontFamily, helloStyle: cs("#hHello").fontStyle, helloW: cs("#hHello").fontWeight, title: cs("#hHello").color, halo: cs("#hHello").textShadow, scheme: cs("html").colorScheme,
+        day: sc.classList.contains("scene-day"), paths: sc.querySelectorAll("path").length, wob: [...sc.querySelectorAll("path")].filter((p) => /^M[-\d. ]+C[-\d. ]*\.\d/.test(p.getAttribute("d"))).length, ratio: +(r.width / r.height).toFixed(2), sceneW: Math.round(r.width), heroW: Math.round(hero.width), frame: cs(".cat-hero").borderTopWidth + " " + cs(".cat-hero").borderTopColor,
+        room: { wall: has("#f8d8bf"), low: has("#fbf6ea"), door: has("#f8d9bd"), lawn: has("#dde08e"), fence: has("#ead2c5"), tree: has("#fce4b9"), leaf: has("#8fc083"), name: [...sc.querySelectorAll("text")].map((t) => t.textContent).join("|") },
+        sayBg: cs("#hCat .cat-say").backgroundColor, sayLine: cs("#hCat .cat-say").borderTopColor, notch: nb.width + " " + (nb.transform !== "none") + " " + nb.backgroundColor, tails: cs("#hCat .cat-say", "::after").content, sayIn: say.left >= hero.left + 10 && say.right <= hero.right - 10, sayOver: Math.round(r.bottom - say.top), sayStyle: cs("#hCat .cat-say").fontStyle,
+        ears: document.querySelectorAll("#wFocus .lcd-ear").length, timer: cs(".timer-card").backgroundColor + " " + /gradient/.test(cs(".timer-card").backgroundImage) + " " + cs(".timer-card").borderTopWidth + " " + cs(".timer-card").borderTopColor, film: cs("#hInsight .film").backgroundColor,
+        tabGap: Math.round(innerHeight - tb.bottom), tabBg: cs(".tabbar .in").backgroundColor, tabFrame: cs(".tabbar .in").borderTopWidth + " " + cs(".tabbar .in").borderTopColor, tabs: document.querySelectorAll(".tabbar .tab").length, tabSq: cs(".tabbar .tab:not([aria-current])").backgroundColor, tabLine: cs(".tabbar .tab:not([aria-current])").borderTopColor, tabOn: cs('.tabbar .tab[aria-current="page"]').backgroundColor,
+        exam: xb && !xb.hidden ? xb.className.replace("exam-bar ", "") + " " + cs("#hExam", "::after").backgroundColor + " " + /^polygon\(/.test(cs("#hExam", "::after").clipPath) : "", now: nw && nw.children.length ? cs("#hNow").backgroundColor + " " + cs("#hNow", "::before").width + " " + (cs("#hNow", "::before").transform !== "none") : "",
+        glow: [".sec-h", ".today-h", ".home .clock"].map((q) => (cs(q).textShadow.match(/rgb\(255, 241, 232\)/g) || []).length).join(), tail: document.querySelector("#hCat .cat-tail") ? cs("#hCat .cat-tail").animationName : "" }; });
+    check("Giao diện: nền caro hồng kem rải dấu chân mèo và sao, chữ nâu ấm (không đen), một giao diện sáng duy nhất", lk.bg === "rgb(255, 241, 232)" && lk.paws && lk.squares === 2 && lk.ink === "rgb(80, 58, 46)" && lk.scheme === "light", JSON.stringify({ bg: lk.bg, paws: lk.paws, squares: lk.squares, ink: lk.ink, scheme: lk.scheme }));
+    check("Giao diện: tiêu đề chữ Baloo 2 đậm màu nâu viền trắng (không nghiêng), chữ thường Nunito", /^"?Baloo 2/.test(lk.hello) && lk.helloStyle === "normal" && lk.helloW === "800" && /^"?Nunito/.test(lk.body) && lk.title === "rgb(80, 58, 46)" && /rgb\(255, 255, 255\)/.test(lk.halo), JSON.stringify({ hello: lk.hello, style: lk.helloStyle, w: lk.helloW, body: lk.body, title: lk.title, halo: lk.halo.slice(0, 40) }));
+    check("Giao diện: Hôm nay mở đầu bằng bức tranh phòng mèo ban ngày trong khung viền trắng dày 4px, tranh phủ hết lòng khung, tỉ lệ 9:5", lk.day && lk.paths > 40 && Math.abs(lk.ratio - 1.8) < .05 && lk.heroW - lk.sceneW === 8 && lk.frame === "4px rgb(255, 255, 255)", JSON.stringify({ day: lk.day, paths: lk.paths, ratio: lk.ratio, sceneW: lk.sceneW, heroW: lk.heroW, frame: lk.frame }));
+    check("Tranh phòng mèo: đủ tường gạch hồng đào, tường thấp có cửa vòm, hàng rào, bãi cỏ, cây mèo, chậu cây và dải tên 'Mèo Tám'", lk.room.wall >= 1 && lk.room.low >= 1 && lk.room.door >= 1 && lk.room.lawn >= 1 && lk.room.fence >= 1 && lk.room.tree >= 1 && lk.room.leaf >= 1 && lk.room.name === "Mèo Tám", JSON.stringify(lk.room));
+    check("Tranh phòng mèo: nét trong tranh là nét run tay (đường thẳng đã được uốn thành đường cong nhỏ)", lk.wob > 30, `${lk.wob}/${lk.paths}`);
+    check("Giao diện: lời mèo nằm trong hộp thoại trắng viền nâu có mũi nhọn chỉ lên mèo, đè lên mép dưới bức tranh, không chạm viền khung", lk.sayBg === "rgb(255, 253, 251)" && lk.sayLine === "rgb(110, 78, 65)" && lk.notch === "11px true rgb(255, 253, 251)" && lk.tails === "none" && lk.sayIn && lk.sayOver >= 8 && lk.sayOver <= 20 && lk.sayStyle === "normal", JSON.stringify({ bg: lk.sayBg, line: lk.sayLine, notch: lk.notch, tails: lk.tails, sayIn: lk.sayIn, sayOver: lk.sayOver, style: lk.sayStyle }));
+    check("Giao diện: đồng hồ có 2 tai mèo trên thẻ caro vàng bơ viền trắng; cuộn phim tuần màu kaki", lk.ears === 2 && lk.timer === "rgb(255, 244, 201) true 4px rgb(255, 255, 255)" && lk.film === "rgb(237, 214, 163)", JSON.stringify({ ears: lk.ears, timer: lk.timer, film: lk.film }));
+    check("Giao diện: thanh điều hướng nằm dưới đáy màn hình, nền xanh cỏ viền trắng, 5 ô vuông trắng viền nâu, ô đang chọn màu san hô", lk.tabGap >= 0 && lk.tabGap <= 40 && lk.tabBg === "rgb(227, 231, 166)" && lk.tabFrame === "3px rgb(255, 255, 255)" && lk.tabs === 5 && lk.tabSq === "rgb(255, 253, 251)" && lk.tabLine === "rgb(110, 78, 65)" && lk.tabOn === "rgb(255, 185, 172)", JSON.stringify({ gap: lk.tabGap, bg: lk.tabBg, frame: lk.tabFrame, tabs: lk.tabs, sq: lk.tabSq, line: lk.tabLine, on: lk.tabOn }));
+    check("Giao diện: dải báo thi là ruy băng cắt đuôi chữ V (kỳ thi còn 3 ngày: màu san hô); việc nên làm là hộp thoại trắng có mũi nhọn", lk.exam === "is-exam urgent rgb(255, 198, 186) true" && lk.now === "rgb(255, 253, 251) 12px true", JSON.stringify({ exam: lk.exam, now: lk.now }));
+    check("Giao diện: chữ nằm thẳng trên nền caro (tên mục, dòng giờ) có quầng sáng màu nền để hoạ tiết không chen vào nét chữ", lk.glow === "4,4,4", lk.glow);
     check(PIC ? "Mèo: chưa học thì mèo vươn vai chờ, 5 tim rỗng, lời thoại mời học" : "Mèo: chưa học thì ngồi chờ, 5 tim rỗng, lời thoại mời học, đuôi ve vẩy", (await d.getAttribute("#hCat", "data-mood")) === "idle" && (await vis(d, "#hCat svg.cat-idle")) && /Hôm nay học gì nè/.test(await txt(d, "#hCat .cat-say")) && (PIC || lk.tail === "cat-tail"), (await txt(d, "#hCat .cat-say")) + " | " + lk.tail);
-    if (PIC) { const h = await heroPic(d); check("Mèo ảnh trong tranh (vươn vai): nằm trọn trong tranh, bốn chân ở phía trên dải ruy băng, không lẫn bản vẽ nét", !!h && !h.err && h.name === "stretch" && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3 && h.fxOut === 0 && h.bub === 0, JSON.stringify(h)); }
+    if (PIC) { const h = await heroPic(d); check("Mèo ảnh trong tranh (vươn vai): nằm trọn trong tranh, bốn chân ở phía trên hộp thoại, không lẫn bản vẽ nét", !!h && !h.err && h.name === "stretch" && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3 && h.fxOut === 0 && h.bub === 0, JSON.stringify(h));
+      check("Tranh phòng mèo (chờ học): bong bóng bầu dục có cuốn sách nằm ngay trên đầu mèo, gọn trong tranh (không trôi lên góc)", !!h && h.book === 1 && !!h.bookAt && h.bookAt[0] >= 30 && h.bookAt[0] <= 55 && h.bookAt[1] >= 30 && h.bookAt[1] <= 60 && !!h.bookOn && h.bookOn[0] >= .1 && h.bookOn[0] <= .4 && h.bookOn[1] >= .35 && h.bookOn[1] <= .55, JSON.stringify(h)); }
     await d.click("#hCat"); await d.waitForTimeout(250);
     check("Bảng điểm: mèo, 5 tim và lời giải thích mỗi tim 20 điểm", (await vis(d, "#sheetRoot .sc-cat svg.cat")) && (await d.$$("#sheetRoot .hearts .heart")).length === 5 && /Mỗi trái tim là 20 điểm/.test(await txt(d, "#sheetRoot")));
     if (PIC) { const g = await picGeom(d, "#sheetRoot .sc-cat svg.cat-idle"); check("Mèo ảnh (bảng điểm, dáng vươn vai): ảnh hiện trọn trong khung, đúng tỉ lệ ảnh gốc, không kèm bong bóng hay chữ z", shown(g, "stretch") && g.bub === 0 && g.zz === 0, JSON.stringify(g)); }
@@ -1576,15 +1590,20 @@ async function sec18() {
     await setStore(d, { "data/users/u1/stats": { days: { "2026-12-10": { f: 25 } } } }); await reopen(d);
     const h60 = await d.$$eval("#hCat .heart-on", (h) => h.map((x) => x.style.width).join());
     check("Mèo: 60 điểm thì mèo vui (thả tim), 3 tim đầy", (await vis(d, "#hCat svg.cat-happy")) && h60 === "100%,100%,100%" && /60 điểm rồi, giỏi ghê/.test(await txt(d, "#hCat .cat-say")), h60 + " | " + (await txt(d, "#hCat .cat-say")));
-    if (PIC) { const h = await heroPic(d); check("Mèo ảnh trong tranh (được thưởng bánh): cận cảnh áp sát mép trái và mép dưới tranh, có tim bay", !!h && !h.err && h.name === "treat" && h.imgs === 1 && h.vector === 0 && h.inside && Math.abs(h.left) <= 1 && Math.abs(h.gap) <= 1 && h.hearts === 1 && h.fxOut === 0, JSON.stringify(h)); }
-    await d.click("#hStart"); await d.waitForTimeout(300); await d.click('#v-focus [data-go="home"]'); await d.waitForTimeout(1200);
+    if (PIC) { const h = await heroPic(d); check("Mèo ảnh trong tranh (được thưởng bánh): cận cảnh áp sát mép trái và mép dưới tranh, có tim bay, không còn bong bóng cuốn sách", !!h && !h.err && h.name === "treat" && h.imgs === 1 && h.vector === 0 && h.inside && Math.abs(h.left) <= 1 && Math.abs(h.gap) <= 1 && h.hearts === 1 && h.fxOut === 0 && h.book === 0, JSON.stringify(h)); }
+    await d.click("#hStart"); await d.waitForTimeout(300);
+    const calm = await d.evaluate(() => { const im = getComputedStyle(document.body).backgroundImage; return { imm: document.body.classList.contains("immersive"), paws: /url\(/.test(im), squares: (im.match(/linear-gradient/g) || []).length }; });
+    check("Giao diện: màn làm việc toàn màn hình (đang tập trung) để nền caro trơn, không rải dấu chân và sao", calm.imm && !calm.paws && calm.squares === 2, JSON.stringify(calm));
+    await d.click('#v-focus [data-go="home"]'); await d.waitForTimeout(1200);
     check(PIC ? "Mèo: đang tập trung thì mèo nằm gục trên cuốn vở" : "Mèo: đang tập trung thì mèo đeo kính nằm đọc vở", (await vis(d, "#hCat svg.cat-study")) && /Đang tập trung nè/.test(await txt(d, "#hCat .cat-say")), await txt(d, "#hCat .cat-say"));
-    if (PIC) { const h = await heroPic(d); check("Mèo ảnh trong tranh (nằm trên vở): nằm trọn trong tranh, phía trên dải ruy băng", !!h && !h.err && h.name === "notebook" && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3, JSON.stringify(h)); }
+    if (PIC) { const h = await heroPic(d); check("Mèo ảnh trong tranh (nằm trên vở): nằm trọn trong tranh, phía trên hộp thoại", !!h && !h.err && h.name === "notebook" && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3 && h.book === 0, JSON.stringify(h)); }
     await d.close();
     const n = await open({ seed: true, clock: NIGHT });
     check("Mèo: khuya thì mèo ngủ và nhắc đi ngủ", (await vis(n, "#hCat svg.cat-sleep")) && /Khuya rồi, ngủ thôi/.test(await txt(n, "#hCat .cat-say")) && /Khuya rồi/.test(await txt(n, "#hHello")), (await txt(n, "#hHello")) + " | " + (await txt(n, "#hCat .cat-say")));
-    check("Nét vẽ: khuya thì bức tranh chuyển sang cảnh đêm (không còn cảnh ngày)", (await vis(n, "#hCat svg.scene-night")) && !(await n.$("#hCat svg.scene-day")));
-    if (PIC) { const h = await heroPic(n); const br = await n.$eval("#hCat image.cat-img", (e) => getComputedStyle(e).animationName); check("Mèo ảnh trong tranh đêm (nằm ngủ): nằm trọn trong tranh, phía trên dải ruy băng, 3 chữ z, bụng phập phồng nhẹ", !!h && !h.err && h.name === "nap" && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3 && h.zz === 3 && h.fxOut === 0 && br === "cat-breathe", JSON.stringify(h) + " | " + br); }
+    check("Tranh phòng mèo: khuya thì bức tranh chuyển sang cảnh đêm (không còn cảnh ngày)", (await vis(n, "#hCat svg.scene-night")) && !(await n.$("#hCat svg.scene-day")));
+    const nt = await n.$eval("#hCat svg.scene", (sc) => ({ veil: sc.querySelectorAll('[fill="#4b2f52"]').length, bulbs: sc.querySelectorAll('circle[r="2.9"]').length, door: sc.querySelectorAll('[fill="#ffe08a"]').length, name: [...sc.querySelectorAll("text")].map((t) => t.textContent).join("").replace(/z/g, ""), bowl: sc.querySelectorAll('[fill="#e78981"]').length }));
+    check("Tranh phòng mèo ban đêm: phủ màn tím mận, dây đèn 9 bóng, cửa vòm sáng đèn, vẫn có dải tên 'Mèo Tám'", nt.veil === 1 && nt.bulbs === 9 && nt.door >= 1 && nt.name === "Mèo Tám", JSON.stringify(nt));
+    if (PIC) { const h = await heroPic(n); const br = await n.$eval("#hCat image.cat-img", (e) => getComputedStyle(e).animationName); check("Mèo ảnh trong tranh đêm (nằm ngủ): nằm trọn trong tranh, phía trên hộp thoại, 3 chữ z, bụng phập phồng nhẹ", !!h && !h.err && h.name === "nap" && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3 && h.zz === 3 && h.fxOut === 0 && br === "cat-breathe", JSON.stringify(h) + " | " + br); }
     await look(n, "Hôm nay lúc khuya");
     await n.close();
     const rm = await open({ seed: true, clock: PIC ? NIGHT : DAY, reduce: true }); // mèo ảnh chỉ có hoạt hình ở dáng ngủ (bụng phập phồng, chữ z)
@@ -1601,12 +1620,21 @@ async function sec18() {
     const sp = await spill(p); check(`Chữ ${scheme} ${width}px ${v}: không tràn khỏi khung, không bị cắt`, !sp.length, sp.join(" ; "));
     if (width === 390) { const pl = await palette(p); check(`Màu ${scheme} ${v}: không đen, không xanh nước biển`, !pl.length, pl.join(" ; ")); }
   };
-  // hàng nút đồng hồ (− 25 phút + | Bắt đầu): từ 375px trở lên nằm một hàng, hẹp hơn thì nút Bắt đầu xuống dòng; không được nằm sát ngưỡng nhảy dòng
+  // hàng nút đồng hồ (− 25 phút + | Bắt đầu): từ 375px trở lên nằm một hàng, hẹp hơn thì nút Bắt đầu xuống dòng; không được nằm sát ngưỡng nhảy dòng.
+  // Ngưỡng thật là bề ngang tự nhiên của nút (chữ không gãy dòng + biểu tượng + lề + viền), nên đo đúng bề ngang đó chứ không dựa vào flex-basis.
+  const rowGeom = (p) => p.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), px = (v) => parseFloat(v) || 0, el = document.querySelector("#hStart"), cs = getComputedStyle(el), row = getComputedStyle(document.querySelector(".timer-card .t-ctrl"));
+    const c = q(".timer-card .t-ctrl"), go = q("#hStart"), tx = q("#hStartTxt"), stEl = document.querySelector("#hStepper"), shown = !stEl.hidden && stEl.getClientRects().length > 0, st = q("#hStepper");
+    const nat = [...el.children].reduce((s, k) => s + k.getBoundingClientRect().width, 0) + px(cs.columnGap) * (el.children.length - 1) + px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) + px(cs.borderRightWidth);
+    return { stepper: shown, oneRow: shown && Math.abs(go.top - st.top) < 20, slack: +(c.width - st.width - px(row.columnGap) - nat).toFixed(1), nat: +nat.toFixed(1), go: Math.round(go.width), ctrl: Math.round(c.width), dur: shown ? Math.round(q("#hDur").width) : 0, lines: Math.round(tx.height / px(cs.fontSize)), txt: document.querySelector("#hStartTxt").textContent, inBtn: tx.left >= go.left + 6 && tx.right <= go.right - 6 }; });
   for (const [width, one] of [[360, false], [375, true], [390, true]]) {
     const p = await open({ seed: true, width });
-    const r = await p.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), c = q(".timer-card .t-ctrl"), st = q("#hStepper"), go = q("#hStart"), basis = parseFloat(getComputedStyle(document.querySelector("#hStart")).flexBasis) || 0;
-      return { oneRow: Math.abs(go.top - st.top) < 20, slack: +(c.width - st.width - 10 - basis).toFixed(1), go: Math.round(go.width), ctrl: Math.round(c.width), dur: Math.round(q("#hDur").width) }; });
-    check(`Hôm nay ${width}px: hàng nút đồng hồ ${one ? "nằm một hàng" : "tách hai hàng, nút Bắt đầu rộng hết hàng"}, cách ngưỡng nhảy dòng ít nhất 5px`, r.oneRow === one && Math.abs(r.slack) >= 5 && (one ? r.go >= 100 : r.go >= r.ctrl - 1) && r.dur === 96, JSON.stringify(r));
+    const r = await rowGeom(p);
+    check(`Hôm nay ${width}px: hàng nút đồng hồ ${one ? "nằm một hàng" : "tách hai hàng, nút Bắt đầu rộng hết hàng"}, cách ngưỡng nhảy dòng ít nhất 5px, chữ 'Bắt đầu' nằm trọn một dòng trong nút`, r.stepper && r.oneRow === one && Math.abs(r.slack) >= 5 && (r.slack > 0) === one && (one ? r.go >= 100 : r.go >= r.ctrl - 1) && r.dur === 96 && r.lines === 1 && r.inBtn && r.txt === "Bắt đầu", JSON.stringify(r));
+    if (width !== 360) { // đang chạy phiên: hàng chỉ còn nút 'Mở đồng hồ', chữ dài hơn vẫn phải nằm trọn một dòng
+      await p.click("#hStart"); await p.waitForTimeout(300); await p.click('#v-focus [data-go="home"]'); await p.waitForTimeout(900);
+      const g = await rowGeom(p);
+      check(`Hôm nay ${width}px khi đang chạy phiên: nút 'Mở đồng hồ' rộng hết hàng, chữ nằm trọn một dòng trong nút`, !g.stepper && g.txt === "Mở đồng hồ" && g.lines === 1 && g.inBtn && g.go >= g.ctrl - 1, JSON.stringify(g));
+    }
     await p.close();
   }
   for (const scheme of ["light", "dark"]) {

@@ -97,7 +97,7 @@ function askAway(at, back) {
   openSheet({ title: "Bạn vừa đi đâu thế?", html: `<div class="reward"><div class="sc-cat">${catSvg("gossip")}</div>
     <p>Bạn rời app <b>${esc(awayTxt(back - at))}</b>${ended ? ", phiên đã hết giờ trong lúc đó" : ""}. Khoá màn hình để làm bài trên giấy thì vẫn tính là đang tập trung.</p>
     <p class="muted small">Nếu lỡ mở app khác (mạng xã hội, game…), hãy thành thật nhé: phiên này sẽ dừng ở lúc bạn rời app.</p>
-    <div class="two" style="width:100%"><button class="btn" id="awOther">Mình mở app khác</button><button class="btn primary" id="awLock">Mình chỉ khoá màn hình</button></div></div>`,
+    <div class="choices"><button class="btn primary" id="awLock">Mình chỉ khoá màn hình</button><button class="btn" id="awOther">Mình mở app khác</button></div></div>`,
     onMount: (el) => {
       $("#awLock", el).addEventListener("click", () => { answered = true; closeSheet(); lock(); });
       $("#awOther", el).addEventListener("click", () => { answered = true; closeSheet(); failFocus(back - at, at); });
