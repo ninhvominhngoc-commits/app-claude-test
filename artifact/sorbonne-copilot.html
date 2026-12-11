@@ -1964,9 +1964,9 @@ function sampleErr(e) {
 }
 function mcpErr(e) {
   return ({
-    needs_reauth: "Kết nối Gmail đã hết hạn. Vào claude.ai → Cài đặt → Connectors → Gmail để kết nối lại.",
-    server_not_connected: "Chưa kết nối Gmail. Vào claude.ai → Cài đặt → Connectors → Gmail → Connect.",
-    server_not_found: "Chưa kết nối Gmail. Vào claude.ai → Cài đặt → Connectors → Gmail → Connect.",
+    needs_reauth: "Kết nối Gmail đã hết hạn. Mở claude.ai/customize/connectors → Gmail để kết nối lại.",
+    server_not_connected: "Chưa kết nối Gmail. Mở claude.ai/customize/connectors → Gmail để kết nối.",
+    server_not_found: "Chưa kết nối Gmail. Mở claude.ai/customize/connectors → Gmail để kết nối.",
     approval_required: "Trang cần bạn cho phép đọc Gmail. Mở app trên claude.ai rồi bấm Cho phép.",
     consent_required: "Trang cần bạn cho phép đọc Gmail. Bấm lại nút và chọn Cho phép.",
     not_granted: "Bạn đã từ chối quyền đọc Gmail. Tải lại trang để được hỏi lại.",
@@ -2111,7 +2111,7 @@ function openMailHelp() {
   openSheet({ title: "Vì sao không thấy mail trường?", html: `
     <p class="small">App chỉ đọc được hộp Gmail đang kết nối với Claude${acc ? `: <b class="brk">${esc(acc)}</b>` : ""}. Hộp này chưa nhận mail trường nào trong ${MAIL_WIDE} ngày qua.</p>
     <ol class="loop">
-      <li><span><b>Đúng hộp Gmail chưa?</b> Nếu mail trường đang chuyển tiếp về một Gmail khác: claude.ai → Cài đặt → Connectors → Gmail → ngắt, rồi kết nối lại bằng tài khoản đó.</span></li>
+      <li><span><b>Đúng hộp Gmail chưa?</b> App đọc hộp bạn đã chọn lúc nối Gmail với Claude, không tự đổi được. Muốn đổi: mở <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">claude.ai/customize/connectors</a> → Gmail → ngắt kết nối → kết nối lại, rồi ở màn chọn tài khoản của Google chọn Gmail đang nhận mail trường (nếu Google chỉ hiện hộp cũ thì chọn dùng tài khoản khác). Xong, mở lại app và bấm “Đọc mail mới”.</span></li>
       <li><span><b>Đã bật chuyển tiếp chưa?</b> Webmail trường (zcs.sorbonne-universite.fr) → Préférences → Mail → mục chuyển tiếp “Faire suivre une copie à” → nhập địa chỉ Gmail (tên mục có thể hơi khác).</span></li>
       <li><span><b>Có nằm trong Thư rác không?</b> App không đọc được Spam. Trong Gmail, bấm “Không phải thư rác”, rồi tạo bộ lọc cho sorbonne-universite.fr với lựa chọn “Không bao giờ gửi vào Thư rác”.</span></li>
     </ol>

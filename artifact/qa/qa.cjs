@@ -578,6 +578,9 @@ async function sec18() {
     await lookAt(p, "Hôm nay khi hộp Gmail không có mail trường");
     await p.click('#hMail [data-act="mail-help"]'); await p.waitForTimeout(250);
     check("Mail: bảng cách sửa có 3 bước, ghi hộp đang kết nối, có lối đồng bộ Moodle", (await p.$$("#sheetRoot .loop li")).length === 3 && /hoc\.tro@gmail\.com/.test(await txt(p, "#sheetRoot")) && (await vis(p, '#sheetRoot [data-act="moodle"]')));
+    { const ln = await p.$eval('#sheetRoot .loop a[href="https://claude.ai/customize/connectors"]', (x) => { const r = x.getBoundingClientRect(), s = x.closest(".sheet").getBoundingClientRect(); return { target: x.target, rel: x.rel, text: x.textContent, inside: r.left >= s.left - 0.5 && r.right <= s.right + 0.5 && r.width > 20 }; }).catch(() => null);
+      check("Mail: bảng cách sửa có liên kết tới trang kết nối Gmail của Claude (mở thẻ mới, chữ nằm gọn trong bảng)", !!ln && ln.target === "_blank" && /noopener/.test(ln.rel) && ln.text === "claude.ai/customize/connectors" && ln.inside, JSON.stringify(ln));
+      check("Mail: bảng cách sửa nói rõ hộp được chọn lúc nối Gmail và cách chọn hộp khác", /không tự đổi được/.test(await txt(p, "#sheetRoot .loop")) && /màn chọn tài khoản của Google/.test(await txt(p, "#sheetRoot .loop")) && !/Cài đặt → Connectors/.test(await txt(p, "#sheetRoot"))); }
     await lookAt(p, "bảng cách sửa khi không thấy mail trường");
     await p.click('#sheetRoot [data-act="moodle"]'); await p.waitForTimeout(250);
     check("Mail: từ bảng cách sửa mở được bảng đồng bộ Moodle", !!(await p.$("#sheetRoot #mdFile")));
@@ -830,7 +833,7 @@ async function sec18() {
     await p.close();
     const q = await open({ cfg: { mcpFail: "needs_reauth" } });
     await q.click('#hMail [data-act="read-mail"]'); await q.waitForTimeout(500);
-    check("Mail lỗi: hướng dẫn kết nối lại Gmail", /kết nối lại/.test(await txt(q, "#hMail")));
+    check("Mail lỗi: hướng dẫn kết nối lại Gmail, ghi đúng trang kết nối", /kết nối lại/.test(await txt(q, "#hMail")) && /claude\.ai\/customize\/connectors/.test(await txt(q, "#hMail")), await txt(q, "#hMail [data-mailmsg]"));
     check("Mail lỗi: nút bấm lại được", !(await q.$eval('#hMail [data-act="read-mail"]', (b) => b.disabled)));
     await q.close();
   }
