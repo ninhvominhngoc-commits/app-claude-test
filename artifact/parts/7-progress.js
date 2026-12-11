@@ -128,7 +128,7 @@ function renderFocus() {
   const subj = subjOf(f ? f.subject : focusPick.subject);
   $("#fLevel").textContent = subj.name;
   $("#fSetup").hidden = !!f; $("#fRun").hidden = !f;
-  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: mèo đeo kính ôm sách học cùng
+  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: mèo đeo kính nằm đọc vở học cùng
   if (fc.dataset.mood !== fm) { fc.innerHTML = catSvg(fm); fc.dataset.mood = fm; }
   $("#fBadge").hidden = !f?.strict;
   $("#fElem").textContent = f ? "Chợt nhớ việc khác thì ghi vào sổ bên dưới, đừng bỏ dở để làm ngay." : "Chọn môn, ghi một mục tiêu cụ thể, rồi bắt đầu.";

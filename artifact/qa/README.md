@@ -2,7 +2,7 @@
 
 Chạy toàn bộ kịch bản trên trang thật (thư viện thật, Claude và Gmail giả lập):
 
-- người dùng mới, Hôm nay (bức tranh hiên nhà mèo ngày và đêm, việc nên làm ngay, điểm và 5 trái tim, mèo đổi nét mặt theo tình hình học), lịch, tải lại trang;
+- người dùng mới, Hôm nay (bức tranh hiên nhà mèo ngày và đêm, việc nên làm ngay, điểm và 5 trái tim, mèo đổi dáng theo tình hình học; sáu dáng mèo vẽ trọn trong khung, tỉ lệ đầu và nét viền đúng kiểu tranh mẫu), lịch, tải lại trang;
 - Mèo Tám kể bài học như drama: chỉ dẫn gửi Claude, kể lại drama để được chấm /10, tiếng Việt, dừng giữa chừng, lỗi Claude;
 - flashcards và phiên ôn, mail trường, kiểm tra tin, briefing, tải tài liệu (txt, ảnh, PDF có trang scan);
 - tiến độ học, luyện đề, nhập lịch Moodle (.ics), hướng dẫn từng việc;

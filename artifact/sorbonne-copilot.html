@@ -1037,7 +1037,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' preserveAspectRatio='none'%3E%3Cpath d='M23 1.5H2l6.5 14.5L2 30.5h21z' fill='%23e9bd7e' stroke='%2386593f' stroke-width='1.7' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M15 25.5h8v5z' fill='%23c4925a'/%3E%3C/svg%3E") left center / 24px 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' preserveAspectRatio='none'%3E%3Cpath d='M1 1.5h21l-6.5 14.5L22 30.5H1z' fill='%23e9bd7e' stroke='%2386593f' stroke-width='1.7' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M9 25.5H1v5z' fill='%23c4925a'/%3E%3C/svg%3E") right center / 24px 100% no-repeat; }
 .cat-btn:active .cat-say { transform: translateY(1px); }
 .cat { display: block; overflow: visible; }
-.cat-tail.wag { transform-box: fill-box; transform-origin: 4% 92%; animation: cat-tail 3.4s ease-in-out infinite; }
+.cat-tail.wag { transform-box: fill-box; transform-origin: 4% 88%; animation: cat-tail 3.4s ease-in-out infinite; }
 .cat-eye { transform-box: fill-box; transform-origin: center; animation: cat-blink 5.5s infinite; }
 .cat-zz { animation: cat-zz 2.8s ease-in-out infinite; }
 .cat-hearts { transform-box: fill-box; transform-origin: center; animation: cat-pop 2.6s ease-in-out infinite; }
@@ -1199,7 +1199,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .set-card::after { display: none; }
 .set-card .i { color: var(--k-mint); } .set-card.peach .i { color: var(--k-peach); } .set-card.sky .i { color: var(--k-lav); }
 
-/* --- màn tập trung: mèo đeo kính ôm sách, đồng hồ tai mèo lớn --- */
+/* --- màn tập trung: mèo đeo kính nằm đọc vở, đồng hồ tai mèo lớn --- */
 .focus-view { background: none; }
 .focus-in { gap: 14px; }
 .f-cat { width: min(46vw, 180px); aspect-ratio: 1; margin: -6px auto -8px; }
@@ -2864,7 +2864,7 @@ function renderFocus() {
   const subj = subjOf(f ? f.subject : focusPick.subject);
   $("#fLevel").textContent = subj.name;
   $("#fSetup").hidden = !!f; $("#fRun").hidden = !f;
-  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: mèo đeo kính ôm sách học cùng
+  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: mèo đeo kính nằm đọc vở học cùng
   if (fc.dataset.mood !== fm) { fc.innerHTML = catSvg(fm); fc.dataset.mood = fm; }
   $("#fBadge").hidden = !f?.strict;
   $("#fElem").textContent = f ? "Chợt nhớ việc khác thì ghi vào sổ bên dưới, đừng bỏ dở để làm ngay." : "Chọn môn, ghi một mục tiêu cụ thể, rồi bắt đầu.";
@@ -3855,10 +3855,10 @@ function renderStatsInsight(on) {
 }
 // ================= Mèo Tám và góc hiên gỗ: tranh minh hoạ của app, nét nâu mảnh, màu ấm kiểu truyện tranh =================
 // Tranh tự vẽ cho app này (mèo vàng cam ngực trắng ngồi ở hiên nhà), không dựa trên nhân vật có sẵn nào.
-const CAT = { line: "#86593f", fur: "#fffaf0", shade: "#c98a50", gin: "#f6bb70", gin2: "#e49c4f", ear: "#f7bcb1", ink: "#4b3024", nose: "#ee8f8a", blush: "#f5a297",
+const CAT = { line: "#7d5139", fur: "#fffaf0", shade: "#c98a50", gin: "#f6c283", gin2: "#e6a462", ear: "#f7b5aa", ear2: "#ea968e", ink: "#4b3024", nose: "#ee8f8a", blush: "#f5a297",
   gold: "#f9cd5e", gold2: "#fde39a", wood: "#e6bb89", wood2: "#d19f6b", wood3: "#bd8956", leaf: "#a9c98b", leaf2: "#88b06e", leaf3: "#c9dfa6", pot: "#de9569", pot2: "#e9ab82", cream: "#fff8e3", butter: "#fbe2a0", paper: "#fffdf4" };
 let catN = 0;
-const ln = (w = 2.3, c = CAT.line) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const ln = (w = 1.55, c = CAT.line) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 const HEART = "M12 20.5s-8-4.8-8-10.7A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.9-8 10.7-8 10.7z";
 const SPARK = "M0-7C.9-1.9 1.9-.9 7 0 1.9.9.9 1.9 0 7-.9 1.9-1.9.9-7 0-1.9-.9-.9-1.9 0-7z";
 const heartAt = (x, y, s, o = 1) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-12 -13.6)" opacity="${o}"><path d="${HEART}" fill="${CAT.gold}"/><path d="M8.6 9.2a2.6 2.6 0 0 1 2.6 1.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/></g>`;
@@ -3905,109 +3905,132 @@ function wob(d, a = 1) {
 // áp nét vẽ tay cho mọi <path d="…"> (hình nào có thuộc tính khác đứng trước d thì giữ nguyên, vd trái tim, chiếc lá đã xoay)
 const hand = (svg, a = 1.25) => svg.replace(/<path d="([^"]+)"/g, (m, d) => `<path d="${wob(d, a)}"`);
 
-// ---------- đầu mèo: tai tam giác nhỏ, đỉnh đầu vàng cam có ba vằn, mặt trắng, mắt nằm thấp và cách xa nhau ----------
-const HEAD_LO = "M56.5 65C52 72 49.5 79 49.5 85l-5.5 2.5 6 2.5-4 4 7 1.5C60 104 80 108.5 100 108.5s40-4.5 47-13l7-1.5-4-4 6-2.5-5.5-2.5c0-6-2.5-13-7-20";
-const HEAD = HEAD_LO + "C138 54 122 44 100 44S62 54 56.5 65z";
+// ---------- Mèo Tám: đầu bè ngang, má xù, tai tam giác lót hồng, mảng vàng cam phủ qua mắt, mõm trắng; mắt mũi miệng tí xíu nằm thấp ----------
+// Toạ độ của đầu lấy tâm đầu làm gốc (0,0), nên mỗi dáng chỉ cần dời và nghiêng cả cái đầu.
+const HEAD_LO = "M-29.6-6C-32.5-1-34 5-33 10l-4 1.6 4.6 2.6-2.4 2.4 4.8 1C-22 23.4-11 25 0 25C11 25 22 23.4 30 17.6l4.8-1-2.4-2.4 4.6-2.6-4-1.6C34 5 32.5-1 29.6-6";
+const HEAD_TOP = "M12.5-23.6C4.5-25.4-4.5-25.4-12.5-23.6";
+const HEAD = HEAD_LO + "C27.5-15 21-21.6 12.5-23.6C4.5-25.4-4.5-25.4-12.5-23.6C-21-21.6-27.5-15-29.6-6z";
+const CAP = "M-42 1C-34 5-24 9.6-16 8C-9.5 6-6.5-3-4-10.5C-2.9-14-1.5-16.6 0-17.6C1.5-16.6 2.9-14 4-10.5C6.5-3 9.5 6 16 8C24 9.6 34 5 42 1V-42H-42z";
+const EARS = [
+  ["M-30.6-8C-32.6-17-32.4-27-30.4-35.2c.6-2 2.9-2.4 4.3-1C-20-31-14.8-27.4-10.6-23.2z", "M-28.6-13C-29.6-19.5-29.4-26-28.2-31.6C-23.6-28.6-19.4-25.4-15.6-21.6z", "M-26.6-16C-27.4-20.6-27.2-25-26.4-28.6", "rotate(-28 -21 -16) translate(-1 3.5)"],
+  ["M30.6-8C32.6-17 32.4-27 30.4-35.2c-.6-2-2.9-2.4-4.3-1C20-31 14.8-27.4 10.6-23.2z", "M28.6-13C29.6-19.5 29.4-26 28.2-31.6C23.6-28.6 19.4-25.4 15.6-21.6z", "M26.6-16C27.4-20.6 27.2-25 26.4-28.6", "rotate(28 21 -16) translate(1 3.5)"]];
+// một vệt vằn: hình lá thon hai đầu, như một nét cọ ngắn
+const mark = (x1, y1, x2, y2, w, f = CAT.gin2) => {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, l = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / l * w, ny = (x2 - x1) / l * w, r = (v) => Math.round(v * 10) / 10;
+  return `<path d="M${r(x1)} ${r(y1)}Q${r(mx + nx)} ${r(my + ny)} ${r(x2)} ${r(y2)}Q${r(mx - nx)} ${r(my - ny)} ${r(x1)} ${r(y1)}z" fill="${f}"/>`;
+};
+const HEAD_MARKS = mark(0, -26, 0, -19.4, 2.5) + mark(-6.8, -25, -5.9, -18.6, 2.4) + mark(6.8, -25, 5.9, -18.6, 2.4)
+  + mark(-35, -2.6, -26.4, -1, 2.3) + mark(-34, -9.2, -27, -7.2, 2.1) + mark(35, -2.6, 26.4, -1, 2.3) + mark(34, -9.2, 27, -7.2, 2.1);
+// nét mặt (vẽ nét chuẩn, không bẻ run, để mắt và miệng luôn cân)
 function catFaceParts(mood) {
-  const C = CAT, L = ln(2.8, C.ink);
-  const eye = (x, y = 84) => `<g class="cat-eye"><ellipse cx="${x}" cy="${y}" rx="4.7" ry="5.7" fill="${C.ink}"/><circle cx="${x - 1.5}" cy="${y - 2.1}" r="1.7" fill="#fff"/></g>`;
-  const nose = `<path d="M96.9 89.8q3.1-1.3 6.2 0-.9 3.1-3.1 3.5-2.2-.4-3.1-3.5z" fill="${C.nose}" stroke="${C.line}" stroke-width="1" stroke-linejoin="round"/>`;
-  const mouth = `<path d="M100 93.6c-.4 3.9-5.8 4.9-7.8 1.5M100 93.6c.4 3.9 5.8 4.9 7.8 1.5" ${ln(2)}/>`;
-  if (mood === "happy") return `<path d="M72.5 86.5q6.5-8.5 13 0M114.5 86.5q6.5-8.5 13 0" ${L}/>${nose}<path d="M94 94.2q6 8.6 12 0z" fill="${C.nose}" stroke="${C.line}" stroke-width="1.8" stroke-linejoin="round"/>`;
-  if (mood === "sleep") return `<path d="M72.5 83q6.5 6.5 13 0M114.5 83q6.5 6.5 13 0" ${L}/>${nose}${mouth}`;
-  if (mood === "gossip") return `<path d="M72 81.4h14M114 81.4h14" ${L}/><path d="M76.8 82.6a4.5 5.2 0 0 0 9 0zM118.8 82.6a4.5 5.2 0 0 0 9 0z" fill="${C.ink}"/>${nose}<path d="M100 93.6c-.4 3.6-5 4.6-7.2 2M100 93.6c.8 4.4 7 4.4 9-1" ${ln(2)}/>`;
-  if (mood === "sad") return `<path d="M70.5 74l11.5-3.6M129.5 74l-11.5-3.6" ${ln(2.2)}/>${eye(79, 85)}${eye(121, 85)}${nose}<path d="M94.5 99q5.5-4.6 11 0" ${ln(2)}/>`;
-  if (mood === "study") return `<g fill="#fff" opacity=".55"><circle cx="79" cy="85" r="11.5"/><circle cx="121" cy="85" r="11.5"/></g>${eye(79, 86)}${eye(121, 86)}${nose}${mouth}<g ${ln(2.2)}><circle cx="79" cy="85" r="11.5"/><circle cx="121" cy="85" r="11.5"/><path d="M90.5 83.5q9.5-4.5 19 0M67.5 83l-12-3M132.5 83l12-3"/></g>`;
-  return `${eye(79)}${eye(121)}${nose}${mouth}`;
+  const C = CAT, E = ln(1.9, C.ink);
+  const eye = (x, y = 2.6) => `<g class="cat-eye"><ellipse cx="${x}" cy="${y}" rx="2.8" ry="3.6" fill="${C.ink}"/><circle cx="${x - .9}" cy="${y - 1.3}" r="1" fill="#fff"/></g>`;
+  const nose = `<path fill="${C.nose}" stroke="${C.line}" stroke-width=".8" stroke-linejoin="round" d="M-1.9 8.8q1.9-.9 3.8 0-.6 2.1-1.9 2.5-1.3-.4-1.9-2.5z"/>`;
+  const mouth = `<path ${ln(1.4)} d="M0 11.3c-.3 2.5-3.8 3.1-4.9.9M0 11.3c.3 2.5 3.8 3.1 4.9.9"/>`;
+  if (mood === "happy") return `<path ${E} d="M-18.2 4.6q4.2-6.4 8.4 0M9.8 4.6q4.2-6.4 8.4 0"/>${nose}<path fill="${C.nose}" stroke="${C.line}" stroke-width="1.1" stroke-linejoin="round" d="M-2.7 13q2.7 5 5.4 0z"/>${mouth}`;
+  if (mood === "sleep") return `<path ${E} d="M-18.2 1.8q4.2 5 8.4 0M9.8 1.8q4.2 5 8.4 0"/>${nose}${mouth}`;
+  if (mood === "gossip") return `<path ${ln(1.7, C.ink)} d="M-18.8 .5h9.6M9.2 .5h9.6"/><path fill="${C.ink}" d="M-16.4 1.2a3.6 4.3 0 0 0 7.2 0zM11.6 1.2a3.6 4.3 0 0 0 7.2 0z"/>${nose}<path ${ln(1.4)} d="M0 11.3c-.3 2.4-3.5 3-4.7 1M0 11.3c.5 2.9 4.5 2.9 5.9-.7"/>`;
+  if (mood === "sad") return `<path ${ln(1.4)} d="M-19.6-4.4l8-3M19.6-4.4l-8-3"/>${eye(-14, 3)}${eye(14, 3)}${nose}<path ${ln(1.4)} d="M-3.4 14.6q3.4-3 6.8 0"/><path fill="#fff" stroke="${C.line}" stroke-width="1" stroke-linejoin="round" d="M-22 8.4c1.7 2.6 2.6 3.9 2.6 5.2a2.6 2.6 0 0 1-5.2 0c0-1.3.9-2.6 2.6-5.2z"/>`;
+  if (mood === "study") return `<g fill="#fff" opacity=".5"><circle cx="-14" cy="2.8" r="8.6"/><circle cx="14" cy="2.8" r="8.6"/></g>${eye(-14, 4)}${eye(14, 4)}${nose}${mouth}<g ${ln(1.25)}><circle cx="-14" cy="2.8" r="8.6"/><circle cx="14" cy="2.8" r="8.6"/><path fill="none" d="M-5.6 1.6q5.6-2.8 11.2 0M-22.4 1.4l-9.6-2.6M22.4 1.4l9.6-2.6"/></g>`;
+  return `${eye(-14)}${eye(14)}${nose}${mouth}`;
 }
 function catHead(mood, n) {
-  const C = CAT, sad = mood === "sad";
-  const EARS = [["M56.8 68C53.8 56 54.2 42 57.5 31c.9-2.4 3.6-2.8 5.5-1.2C71 36 79 42.5 85.5 49.5z", "M60.6 60.5C59.2 52 59.7 44 61.7 37.3c5.4 4.2 10.8 8.8 15.6 13.7z", "rotate(-17 70 58) translate(-1 4)"],
-    ["M143.2 68C146.2 56 145.6 42.5 142.8 30.6c-.9-2.4-3.6-2.8-5.5-1.2C129.3 35.6 121 42.5 114.5 49.5z", "M139.4 60.5C140.8 52 140.2 44 138.4 37c-5.4 4.3-10.8 9-15.6 14z", "rotate(17 130 58) translate(1 4)"]];
-  const ear = (i) => `<g${sad ? ` transform="${EARS[i][2]}"` : ""}><path d="${EARS[i][0]}" fill="${C.gin}" ${ln().replace('fill="none" ', "")}/><path d="${EARS[i][1]}" fill="${C.ear}"/></g>`;
+  const C = CAT, sad = mood === "sad", k = ln(), kf = k.replace('fill="none" ', "");
+  const ear = (i) => `<g${sad ? ` transform="${EARS[i][3]}"` : ""}><path d="${EARS[i][0]}" fill="${C.gin}" ${kf}/><path d="${EARS[i][1]}" fill="${C.ear}"/><path d="${EARS[i][2]}" ${ln(1.2, C.ear2)}/></g>`;
   return `${ear(0)}${ear(1)}<path d="${HEAD}" fill="${C.fur}"/>
-<g clip-path="url(#cth${n})"><path d="M40 86C56 82 66 71 80 68.5c10-1.8 16-7 20-14 4 7 10 12.2 20 14 14 2.5 24 13.5 40 17.5V30H40z" fill="${C.gin}"/>
-<path d="M93 46.4l-.7 6.8M100 45.4v7.8M107 46.4l.7 6.8M51 72.5l7.5 2M50 79.5l7 .8M149 72.5l-7.5 2M150 79.5l-7 .8" fill="none" stroke="${C.gin2}" stroke-width="2.8" stroke-linecap="round"/>
-<path d="${HEAD}" fill="url(#csh${n})"/><ellipse cx="65" cy="95.5" rx="10" ry="6.4" fill="url(#cbl${n})"/><ellipse cx="135" cy="95.5" rx="10" ry="6.4" fill="url(#cbl${n})"/></g>
-<path d="${HEAD_LO}" ${ln()}/><path d="M${sad ? 76 : 81.5} ${sad ? 49 : 46.8}C93 43.4 107 43.4 ${sad ? 124 : 118.5} ${sad ? 49 : 46.8}" ${ln()}/>
-<path class="cat-fine" d="M51 91.5l-11.5-1.8M52 96.5l-10.5 2M149 91.5l11.5-1.8M148 96.5l10.5 2" ${ln(1.4)} opacity=".75"/>
-${catFaceParts(mood)}${sad ? `<path d="M152 52c3.2 5 5 7.4 5 10a5 5 0 0 1-10 0c0-2.6 1.8-5 5-10z" fill="#fff" stroke="${C.line}" stroke-width="1.8" stroke-linejoin="round"/>` : ""}`;
+<g clip-path="url(#cth${n})"><path d="${CAP}" fill="${C.gin}"/>${HEAD_MARKS}<path d="${HEAD}" fill="url(#csh${n})"/>
+<ellipse cx="-22.5" cy="12" rx="6" ry="3.6" fill="url(#cbl${n})"/><ellipse cx="22.5" cy="12" rx="6" ry="3.6" fill="url(#cbl${n})"/></g>
+<path d="${HEAD_LO}" ${k}/><path d="${HEAD_TOP}" ${k}/>
+<path class="cat-fine" d="M-27.6 7.4l-11.4-2.8M-28.6 10.8l-12.4.4M-27.6 14l-11 3.4M27.6 7.4l11.4-2.8M28.6 10.8l12.4.4M27.6 14l11 3.4" ${ln(.9)} opacity=".55"/>
+${catFaceParts(mood)}`;
 }
 const catDefs = (n, body) => `<defs><clipPath id="cth${n}"><path d="${HEAD}"/></clipPath><clipPath id="ctb${n}"><path d="${body}"/></clipPath>
-<radialGradient id="csh${n}" cx=".3" cy=".2" r=".95"><stop offset=".6" stop-color="${CAT.shade}" stop-opacity="0"/><stop offset="1" stop-color="${CAT.shade}" stop-opacity=".3"/></radialGradient>
-<radialGradient id="cbl${n}"><stop offset="0" stop-color="${CAT.blush}" stop-opacity=".85"/><stop offset="1" stop-color="${CAT.blush}" stop-opacity="0"/></radialGradient>
+<radialGradient id="csh${n}" cx=".32" cy=".2" r=".95"><stop offset=".62" stop-color="${CAT.shade}" stop-opacity="0"/><stop offset="1" stop-color="${CAT.shade}" stop-opacity=".26"/></radialGradient>
+<radialGradient id="cbl${n}"><stop offset="0" stop-color="${CAT.blush}" stop-opacity=".8"/><stop offset="1" stop-color="${CAT.blush}" stop-opacity="0"/></radialGradient>
 <radialGradient id="cgr${n}"><stop offset="0" stop-color="${CAT.line}" stop-opacity=".26"/><stop offset="1" stop-color="${CAT.line}" stop-opacity="0"/></radialGradient></defs>`;
-// cái đuôi: nét dày màu lông có viền, ba vằn và chóp kem
-const catTail = (d, w = 13, wag = false) => `<g class="cat-tail${wag ? " wag" : ""}"><path d="${d}" fill="none" stroke="${CAT.line}" stroke-width="${w + 4.6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${CAT.gin}" stroke-width="${w}" stroke-linecap="round"/>
-<path d="${d}" pathLength="100" fill="none" stroke="${CAT.gin2}" stroke-width="${w}" stroke-dasharray="5 12" stroke-dashoffset="-30"/><path d="${d}" pathLength="100" fill="none" stroke="${CAT.fur}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="14 100" stroke-dashoffset="-86"/></g>`;
-const paw = (x, y, rx = 9, ry = 7) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${CAT.fur}" ${ln().replace('fill="none" ', "")}/>`;
+// cái đuôi: một nét dày màu lông có viền, thêm các khoanh vằn (khoanh đầu tiên bắt đầu ở `band` phần trăm chiều dài, có `count` khoanh)
+const tailBands = (d, w, band, count) => `<path d="${d}" pathLength="100" fill="none" stroke="${CAT.gin2}" stroke-width="${w}" stroke-dasharray="0 ${band} ${"5.5 11 ".repeat(count - 1)}5.5 200"/>`;
+const catTail = (d, w = 11.5, wag = false, band = 22, count = 5) => `<g class="cat-tail${wag ? " wag" : ""}"><path d="${d}" fill="none" stroke="${CAT.line}" stroke-width="${w + 3.1}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${CAT.gin}" stroke-width="${w}" stroke-linecap="round"/>${tailBands(d, w, band, count)}</g>`;
+// phần đuôi vòng ra phía trước thân (từ `from` phần trăm chiều dài trở đi): vẽ đè lên thân, còn gốc đuôi ở lớp dưới thì khuất sau mông.
+// Lớp màu lông bắt đầu sớm hơn lớp viền một chút để chỗ nối không lộ vệt nâu.
+const catTailFront = (d, w = 11.5, from = 26, band = 30, count = 4) => `<g class="cat-tail">${[[CAT.line, w + 3.1, from], [CAT.gin, w, from - 1.5]].map(([c, sw, f]) => `<path d="${d}" pathLength="100" fill="none" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${100 - f} 100" stroke-dashoffset="${-f}"/><path d="${d}" pathLength="100" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="20 100" stroke-dashoffset="-80"/>`).join("")}${tailBands(d, w, band, count)}</g>`;
+// cái chân giơ lên: gốc cắt phẳng, không viền, để liền với ngực; đầu bàn chân bo tròn
+const catArm = (d, w = 12.5) => [[CAT.line, w + 3.1, ' pathLength="100" stroke-dasharray="97 100" stroke-dashoffset="-3"'], [CAT.fur, w, ""]].map(([c, sw, cut]) => `<path d="${d}"${cut} fill="none" stroke="${c}" stroke-width="${sw}"/><path d="${d}" pathLength="100" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="45 100" stroke-dashoffset="-55"/>`).join("");
+const paw = (x, y, rx = 9.6, ry = 5.5) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${CAT.fur}" ${ln().replace('fill="none" ', "")}/>`;
+const toes = (x, y = 184.6) => `<path d="M${x - 3.6} ${y}v2.8M${x + .6} ${y + .3}v2.8" ${ln(1.1)}/>`;
 
-// ---------- dáng ngồi nhìn thẳng: ngực trắng, hai bên sườn vàng cam có vằn ----------
-const SIT = "M76 100C62 114 53.5 140 55.5 164c1 13 8.5 23.5 22.5 24.5h44c14-1 21.5-11.5 22.5-24.5 2-24-6.5-50-20.5-64z";
+// ---------- dáng ngồi nghiêng ba phần tư: ngực và chân trước trắng, lưng và đùi vàng cam có vằn, đuôi cong lên ----------
+const SIT = "M66 94C59.5 101 56.5 109 56.4 116l-3 1.7 3.5 2-2.5 2.5 3.6 1.7C57.6 132 59 139 60.5 146C62.5 158 63.5 170 63 181l5 6H140C147 187 153 176 152 160C151 138 136 110 112 94z";
+const SIT_UP = "M66 94C58 103 56 120 60.5 132C64 142 77 148 79 160V187H140C147 187 153 176 152 160C151 138 136 110 112 94z";
 function catSit(mood, n, o) {
-  const C = CAT, k = ln(), fill = k.replace('fill="none" ', "");
-  const toes = (x) => `<path d="M${x - 2.5} 184.6v3.4M${x + 2.5} 185v3.4" ${ln(1.5)}/>`;
-  const legL = `<path d="M86.5 138C85 154 84.5 168 83.5 178c-.8 7.5 4 10.5 8.5 10.5 4.6 0 8-2.5 8-6.5" ${k}/>${toes(92)}`;
-  const legR = `<path d="M113.5 138c1.5 16 2 30 3 40 .8 7.5-4 10.5-8.5 10.5-4.6 0-8-2.5-8-6.5" ${k}/>${toes(108)}`;
-  let front = `${legL}${legR}<path d="M100 151v31" ${k}/>`, prop = "", extra = "";
-  if (mood === "happy") front = `${legL}<path d="M100 151v31" ${k}/><path d="M113 143l19-25" fill="none" stroke="${C.line}" stroke-width="18.6" stroke-linecap="round"/><path d="M113 143l19-25" fill="none" stroke="${C.fur}" stroke-width="14" stroke-linecap="round"/>
-<g fill="${C.ear}"><ellipse cx="133.5" cy="119.5" rx="3.6" ry="3"/><circle cx="127.6" cy="113.2" r="1.7"/><circle cx="132.4" cy="110.6" r="1.7"/><circle cx="137.4" cy="112.6" r="1.7"/></g>`;
-  if (mood === "gossip") { // hai chân ôm tách trà trước ngực, hơi nóng bay lên
-    front = `<path d="M100 172v10" ${k}/><path d="M84 176c-1.6 8 3.4 12.5 8 12.5 4.6 0 8-2.5 8-6.5s3.4 6.5 8 6.5c4.6 0 9.6-4.5 8-12.5" ${k}/>${toes(92)}${toes(108)}`;
-    prop = `<g class="cat-steam" ${ln(1.8)} opacity=".65"><path d="M95 135q-3-3 0-6t0-6"/><path d="M105 136q-3.5-4 0-8t0-8"/></g>
-<path d="M86.5 140h27v9.5a13.5 12.5 0 0 1-27 0z" fill="${C.butter}" ${fill}/><path d="M90.5 144.5h19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-<path transform="translate(100 153.5) scale(.36) translate(-12 -13.6)" d="${HEART}" fill="${C.nose}"/>${paw(84.5, 152.5, 7.5, 6.5)}${paw(115.5, 152.5, 7.5, 6.5)}`;
+  const C = CAT, k = ln(), kf = k.replace('fill="none" ', ""), up = mood === "happy" || mood === "gossip", B = up ? SIT_UP : SIT;
+  const far = `<path d="M95 141C94 155 93.5 169 94 181" ${k}/>${paw(86.5, 183.4, 9, 5.4)}${toes(85.5)}`;
+  const near = up ? "" : `<path d="M79 150C78.5 162 78.5 172 79 181" ${k}/>${paw(70.5, 183.6)}${toes(69.5)}`;
+  const hind = `<path d="M108.5 183C100.5 165 110 147 127 142.5C138 140 147 146 151 155" ${ln(1.4)}/>${paw(116, 183.8, 10, 5.3)}${toes(114.5)}`;
+  const tail = mood === "sad" ? "M146 182C160 190 176 190 187 184" : "M146 181C164 190 186 184 186 164C186 150 172 145 165 153";
+  const head = { idle: "translate(86 76) rotate(-3)", happy: "translate(87 75) rotate(-6)", gossip: "translate(87 77) rotate(4)", sad: "translate(85 83) rotate(5)" }[mood] || "translate(86 76)";
+  let arm = "", prop = "", extra = "";
+  if (mood === "happy") { // giơ một chân lên vẫy, khoe đệm thịt hồng
+    arm = `${catArm("M78 137C67 135 54 127 48 113C45 105 42.5 96 41 88")}<g transform="translate(41 88) rotate(-10)" fill="${C.ear}"><ellipse cx="0" cy="1.8" rx="3.3" ry="2.6"/><circle cx="-3.7" cy="-2.5" r="1.45"/><circle cx="0" cy="-4.1" r="1.45"/><circle cx="3.7" cy="-2.5" r="1.45"/></g>`;
+    extra = `<g class="cat-hearts">${heartAt(160, 52, 1.1)}${heartAt(22, 52, .78)}${sparkAt(172, 92, .8)}${sparkAt(136, 40, .55)}</g>`;
   }
-  if (mood === "study") { // ngồi sau cuốn vở mở, hai chân đặt lên mép vở
-    front = "";
-    prop = `<path d="M54 166.5q23-8 46 0 23-8 46 0v25q-23-8-46 0-23-8-46 0z" fill="${C.pot2}" ${fill}/><path d="M58.5 163.5q21-7.5 41.5.5 20.5-8 41.5-.5v23.5q-21-7.5-41.5.5-20.5-8-41.5-.5z" fill="${C.paper}" ${fill}/><path d="M100 164v23.5" ${k}/>
-<path d="M66 171.5q12-3.5 26-.5M66 178q12-3.5 26-.5M108 171q14-3 26 .5M108 177.5q14-3 26 .5" ${ln(1.4)} opacity=".45"/>${paw(70, 166.5, 8.5, 6.5)}${paw(130, 166.5, 8.5, 6.5)}`;
+  if (mood === "gossip") { // đưa chân lên che miệng cười, mắt liếc ngang; tách trà nóng để bên cạnh
+    arm = `${catArm("M74 137C63 130 60 112 77 99")}<path d="M82.2 97.6l-2.2 1.7M79.7 94.3l-2.2 1.7" ${ln(1.1)}/>`;
+    prop = `<g class="cat-steam" ${ln(1.3)} opacity=".65"><path d="M27 163q-3-3 0-6t0-6"/><path d="M36 164q-3.4-4 0-8t0-8"/></g>
+<ellipse cx="31.5" cy="186.4" rx="16" ry="3.3" fill="${C.cream}" ${kf}/><path d="M43 173c6.5-1 7 8.5-.6 9" ${k}/><path d="M20 169h23v7.5a11.5 10 0 0 1-23 0z" fill="${C.butter}" ${kf}/>
+<path transform="translate(31.5 176.5) scale(.32) translate(-12 -13.6)" d="${HEART}" fill="${C.nose}"/>`;
   }
-  if (mood === "happy") extra = `<g class="cat-hearts">${heartAt(160, 50, 1.15)}${heartAt(38, 44, .8)}${sparkAt(172, 86, .8)}${sparkAt(30, 76, .6)}</g>`;
-  const tail = mood === "sad" ? "M132 181C152 190 172 188 180 178" : "M132 180C162 188 182 166 172 140";
-  return `${catDefs(n, SIT)}<ellipse cx="100" cy="189" rx="58" ry="7" fill="url(#cgr${n})"/>
-${catTail(tail, 13, mood !== "sad")}
-<path d="${SIT}" fill="${C.fur}"/><g clip-path="url(#ctb${n})"><path d="M40 96C62 112 75 138 74.5 166c-.3 10-4 18-10.5 24H40zM160 96C138 112 125 138 125.5 166c.3 10 4 18 10.5 24H160z" fill="${C.gin}"/>
-<path d="M57 137l9.5 3M55.5 149l10.5 2M56 161l10 1M143 137l-9.5 3M144.5 149l-10.5 2M144 161l-10 1" fill="none" stroke="${C.gin2}" stroke-width="2.8" stroke-linecap="round"/>
-<ellipse cx="100" cy="109" rx="34" ry="11" fill="${C.shade}" opacity=".2"/><path d="${SIT}" fill="url(#csh${n})"/></g><path d="${SIT}" ${k}/>
-${paw(66, 182.5, 13, 6.8)}${paw(134, 182.5, 13, 6.8)}<path d="M60.5 184.5v3.4M66.5 185v3.4M133.5 185v3.4M139.5 184.5v3.4" ${ln(1.5)}/>
-${mood === "study" || mood === "gossip" ? "" : `<path d="M91 117l4.5 6 4.5-4.5 4.5 4.5 4.5-6" ${ln(1.6)} opacity=".7"/>`}${front}
-<g class="cat-head"${mood === "gossip" ? ' transform="rotate(4 100 104)"' : mood === "sad" ? ' transform="translate(0 3)"' : ""}>${catHead(mood, n)}</g>${prop}${extra}`;
+  return `${catDefs(n, B)}<ellipse cx="108" cy="189" rx="62" ry="6.5" fill="url(#cgr${n})"/>
+${catTail(tail, 11.5, mood !== "sad")}
+<path d="${B}" fill="${C.fur}"/><g clip-path="url(#ctb${n})"><path d="M101 86C107 97 110 108 107.5 119C105.5 128 103.5 137 103.5 146C103 160 104.5 176 108 192H170V84z" fill="${C.gin}"/>
+${mark(153, 142, 140, 146.5, 3.6)}${mark(146, 123.5, 133.5, 129, 3.6)}${mark(133, 107, 122.5, 114, 3.4)}${mark(140, 153, 131, 160, 3)}${mark(129, 147, 121.5, 155, 2.8)}
+<ellipse cx="87" cy="101" rx="26" ry="7.5" fill="${C.shade}" opacity=".13"/><path d="${B}" fill="url(#csh${n})"/></g><path d="${B}" ${k}/>
+${hind}${far}${near}
+<g class="cat-head" transform="${head}">${catHead(mood, n)}</g>${arm}${prop}${extra}`;
 }
 
-// ---------- dáng nằm cuộn tròn ngủ: lưng vàng cam vằn, đầu gối lên hai chân trước, đuôi vòng ra phía trước ----------
-const LIE = "M50 187C30 178 34 142 60 128c28-16 80-18 104 4 18 18 16 46-2 55z";
-function catLie(n, o) {
-  const C = CAT, k = ln();
-  return `${catDefs(n, LIE)}<ellipse cx="104" cy="189" rx="76" ry="7" fill="url(#cgr${n})"/>
-<path d="${LIE}" fill="${C.gin}"/><g clip-path="url(#ctb${n})"><path d="M30 200c2-26 22-44 52-40 18 2.5 26 16 26 40z" fill="${C.fur}"/>
-<path d="M96 116.5c1.5 5 1 9.5-1 14M112 115c1.5 5 1.5 10 0 15M128 116.5c2 5 2 10 .5 15M144 121c2.5 5 3 9.5 2 14.5" fill="none" stroke="${C.gin2}" stroke-width="3" stroke-linecap="round"/>
+// ---------- dáng nằm: thân là một ụ tròn, lưng vàng cam vằn, bụng trắng, đuôi vòng ra phía trước; ngủ thì gối đầu lên chân, học thì ngẩng đầu đọc vở ----------
+const LIE = "M38 187C26 178 30 152 54 138C80 123 132 120 157 137C176 150 178 176 162 187z";
+const TAIL_LIE = "M162 152C176 152 187 162 186 174C185 186 172 193 156 193C138 193 122 190 108 188.5";
+function catLie(mood, n, o) {
+  const C = CAT, k = ln(), kf = k.replace('fill="none" ', ""), study = mood === "study";
+  const book = study ? `<path d="M4 183.5q22-7 44-1 22-6 44 1v13q-22-7-44-1-22-6-44 1z" fill="${C.pot2}" ${kf}/><path d="M7 180.5q20.5-6.5 41-.5 20.5-6 41 .5v12.5q-20.5-6.5-41-.5-20.5-6-41 .5z" fill="${C.paper}" ${kf}/><path d="M48 180v12.5" ${k}/>
+<path d="M14 185q13-3.4 27-.6M14 189.6q13-3.4 27-.6M55 184.4q14-3 27 .6M55 189q14-3 27 .6" ${ln(1)} opacity=".45"/>` : "";
+  const paws = study ? `${paw(36, 180.5, 9, 5.2)}${toes(35, 181.4)}${paw(62, 181, 9, 5.2)}${toes(61, 182)}` : `${paw(46, 184.2)}${toes(44, 185)}${paw(69, 185.2)}${toes(67.4, 186)}`;
+  return `${catDefs(n, LIE)}<ellipse cx="102" cy="190" rx="76" ry="6.5" fill="url(#cgr${n})"/>
+${catTail(TAIL_LIE, 11.5, false, 30, 4)}<path d="${LIE}" fill="${C.fur}"/><g clip-path="url(#ctb${n})"><path d="M20 152C40 154 58 146 80 149C96 151 104 158 118 157C128 156.4 134 150 146 151C160 152 172 160 186 172V100H20z" fill="${C.gin}"/>
+${mark(101, 124, 100, 137, 3.8)}${mark(117, 123.5, 117, 137, 3.8)}${mark(133, 126, 134, 139, 3.8)}${mark(149, 131, 151, 143, 3.6)}${mark(167, 143, 159, 151, 3.2)}
 <path d="${LIE}" fill="url(#csh${n})"/></g><path d="${LIE}" ${k}/>
-<path d="M131 186c-7-17 3-34 22-35" ${ln(2.2)} opacity=".85"/>
-${catTail("M164 170C170 190 136 194 106 186", 12)}
-${paw(60, 181.5, 10.5, 6.5)}${paw(86, 183, 10.5, 6.5)}
-<g class="cat-head" transform="translate(-27 60) rotate(-6 100 80)">${catHead("sleep", n)}</g>
-<g class="cat-zz" fill="${o.zz || C.line}" stroke="${o.zzOut || C.cream}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="'Nunito', system-ui, sans-serif" font-weight="900" font-style="italic"><text x="138" y="98" font-size="20">z</text><text x="156" y="78" font-size="15">z</text><text x="170" y="62" font-size="11">z</text></g>`;
+<path d="M134 187C127 170 137 153 156 151" ${ln(1.4)}/>
+${book}${catTailFront(TAIL_LIE)}${paws}
+<g class="cat-head" transform="${study ? "translate(58 137) rotate(-4)" : "translate(60 157) rotate(-7)"}">${catHead(mood, n)}</g>
+${study ? "" : `<g class="cat-zz" fill="${o.zz || C.line}" stroke="${o.zzOut || C.cream}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="'Nunito', system-ui, sans-serif" font-weight="900" font-style="italic"><text x="100" y="112" font-size="20">z</text><text x="119" y="92" font-size="15">z</text><text x="134" y="76" font-size="11">z</text></g>`}`;
 }
-// nét mặt: idle (bình thường), happy (vui, giơ chân), study (đeo kính, vở mở), sleep (nằm ngủ), gossip (liếc mắt, ôm tách trà), sad (buồn)
-const catArt = (mood, n, o = {}) => hand(mood === "sleep" ? catLie(n, o) : catSit(mood, n, o));
+// nét mặt: idle (ngồi nhìn), happy (vui, giơ chân), study (đeo kính, nằm đọc vở), sleep (nằm ngủ), gossip (đưa chân che miệng cười, liếc mắt, tách trà), sad (buồn)
+const catArt = (mood, n, o = {}) => hand(mood === "sleep" || mood === "study" ? catLie(mood, n, o) : catSit(mood, n, o), 1);
+// khung nhìn của từng dáng, dời sao cho hình nằm giữa ô vuông (dáng nằm thấp hơn dáng ngồi, dáng giơ chân lệch trái hơn)
+const CAT_BOX = { idle: "20 14", happy: "12 14", gossip: "4 14", sad: "20 14", study: "0 46", sleep: "10 28" };
 function catSvg(mood = "idle", o = {}) {
-  return `<svg class="cat cat-${mood} ${o.cls || ""}" viewBox="0 0 200 200" aria-hidden="true">${catArt(mood, ++catN, o)}</svg>`;
+  return `<svg class="cat cat-${mood} ${o.cls || ""}" viewBox="${CAT_BOX[mood] || "20 14"} 200 200" aria-hidden="true">${catArt(mood, ++catN, o)}</svg>`;
 }
 // khuôn mặt nhỏ (ảnh đại diện trong khung chat): chỉ đầu và tai, nét dày hơn để nhìn rõ ở cỡ 24–32px
 function catFace(mood = "idle") {
-  const C = CAT, S = `stroke="${C.line}" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"`;
-  const eyes = mood === "happy" ? `<path d="M71 87q8-10 16 0M113 87q8-10 16 0" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`
-    : mood === "gossip" ? `<path d="M70 81h18M112 81h18" fill="none" stroke="${C.ink}" stroke-width="5.5" stroke-linecap="round"/><path d="M75 82.5a6.5 7.5 0 0 0 13 0zM117 82.5a6.5 7.5 0 0 0 13 0z" fill="${C.ink}"/>`
-    : `<ellipse cx="79" cy="84" rx="7.5" ry="8.5" fill="${C.ink}"/><ellipse cx="121" cy="84" rx="7.5" ry="8.5" fill="${C.ink}"/>`;
-  const ear = (d) => `<path d="${d}" fill="${C.gin}" ${S}/>`;
-  return `<svg class="cat-face" viewBox="36 16 128 98" aria-hidden="true">${ear("M56.8 68C53.8 56 54.2 42 57.5 31c.9-2.4 3.6-2.8 5.5-1.2C71 36 79 42.5 85.5 49.5z")}${ear("M143.2 68C146.2 56 145.8 42 142.5 31c-.9-2.4-3.6-2.8-5.5-1.2C129 36 121 42.5 114.5 49.5z")}<path d="${HEAD}" fill="${C.fur}" ${S}/><path d="M56 66c8-13 24-22 44-22s36 9 44 22c-10 1-18 3-24 2.5-10-1.8-16-7-20-14-4 7-10 12.2-20 14-6 .5-14-1.5-24-2.5z" fill="${C.gin}"/><path d="${HEAD}" fill="none" ${S}/>${eyes}<path d="M94.5 90q5.5-2.5 11 0-1.5 5.5-5.5 6.5-4-1-5.5-6.5z" fill="${C.nose}"/><ellipse cx="62" cy="96" rx="8" ry="5" fill="${C.blush}" opacity=".7"/><ellipse cx="138" cy="96" rx="8" ry="5" fill="${C.blush}" opacity=".7"/></svg>`;
+  const C = CAT, n = ++catN, S = `stroke="${C.line}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`, E = `fill="none" stroke="${C.ink}" stroke-width="3.2" stroke-linecap="round"`;
+  const M = `fill="none" stroke="${C.line}" stroke-width="2.3" stroke-linecap="round"`;
+  const eyes = mood === "happy" ? `<path ${E} d="M-19 5q5-7.4 10 0M9 5q5-7.4 10 0"/>`
+    : mood === "gossip" ? `<path ${E} d="M-19.5 .4h10.6M8.9 .4h10.6"/><path fill="${C.ink}" d="M-17 1.6a4.2 5 0 0 0 8.4 0zM11.4 1.6a4.2 5 0 0 0 8.4 0z"/>`
+    : `<ellipse cx="-14" cy="2.8" rx="3.8" ry="4.7" fill="${C.ink}"/><ellipse cx="14" cy="2.8" rx="3.8" ry="4.7" fill="${C.ink}"/>`;
+  const mouth = mood === "gossip" ? `<path ${M} d="M0 12.6c-.4 3-4.4 3.8-5.8 1.2M0 12.6c.7 3.6 5.6 3.6 7.2-1"/>` : `<path ${M} d="M0 12.6c-.4 3-4.6 3.8-6 1M0 12.6c.4 3 4.6 3.8 6 1"/>`;
+  return `<svg class="cat-face" viewBox="-43 -41 86 69" aria-hidden="true"><defs><clipPath id="cth${n}"><path d="${HEAD}"/></clipPath></defs>
+<path d="${EARS[0][0]}" fill="${C.gin}" ${S}/><path d="${EARS[1][0]}" fill="${C.gin}" ${S}/><path d="${EARS[0][1]}" fill="${C.ear}"/><path d="${EARS[1][1]}" fill="${C.ear}"/>
+<path d="${HEAD}" fill="${C.fur}" ${S}/><g clip-path="url(#cth${n})"><path d="${CAP}" fill="${C.gin}"/><ellipse cx="-22.5" cy="12.5" rx="5.4" ry="3.4" fill="${C.blush}" opacity=".6"/><ellipse cx="22.5" cy="12.5" rx="5.4" ry="3.4" fill="${C.blush}" opacity=".6"/></g>
+<path d="${HEAD}" fill="none" ${S}/>${eyes}${mouth}<path d="M-2.8 8.6q2.8-1.4 5.6 0-.9 3.2-2.8 3.8-1.9-.6-2.8-3.8z" fill="${C.nose}"/></svg>`;
 }
 // ---------- góc hiên gỗ ở màn Hôm nay: tường kem, cửa sổ, lan can có chậu cây, cột gỗ, khoảng vườn; mèo ngồi giữa sàn ----------
-const leafAt = (x, y, l, deg, w, f) => `<path transform="translate(${x} ${y}) rotate(${deg})" d="M0 0C${w} ${-l * .3} ${w} ${-l * .78} 0 ${-l}C${-w} ${-l * .78} ${-w} ${-l * .3} 0 0z" fill="${f}" stroke="${CAT.line}" stroke-width="1.2" stroke-linejoin="round"/>`;
+const leafAt = (x, y, l, deg, w, f) => `<path transform="translate(${x} ${y}) rotate(${deg})" d="M0 0C${w} ${-l * .3} ${w} ${-l * .78} 0 ${-l}C${-w} ${-l * .78} ${-w} ${-l * .3} 0 0z" fill="${f}" stroke="${CAT.line}" stroke-width="1.05" stroke-linejoin="round"/>`;
 const flowerAt = (x, y, r, f) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(r * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(-r * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="${(r * .74).toFixed(1)}" fill="${f}"/>`).join("")}<circle r="${(r * .5).toFixed(1)}" fill="${CAT.gold}"/></g>`;
 function sceneSvg(mood = "idle", o = {}) {
-  const n = ++catN, C = CAT, night = mood === "sleep", L = ln(1.7), F = L.replace('fill="none" ', ""), T = ln(1.2), TF = T.replace('fill="none" ', "");
+  const n = ++catN, C = CAT, night = mood === "sleep", L = ln(1.4), F = L.replace('fill="none" ', ""), T = ln(1.05), TF = T.replace('fill="none" ', "");
   const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
   const defs = `<defs><linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf8e6"/><stop offset="1" stop-color="#fbeec4"/></linearGradient>
 <radialGradient id="glw${n}"><stop offset="0" stop-color="#ffd978" stop-opacity=".85"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>
@@ -4046,12 +4069,12 @@ ${flowerAt(100, 91, 2.6, "#f8b490")}${flowerAt(113, 86, 2.8, "#f6a39c")}${flower
   const bush = `<path d="M-8 170c-6-13 3-26 15-25 4-10 19-13 27-5 10-3 20 4 20 14 6 4 6 12 0 16z" fill="${C.leaf2}" ${F}/><path d="M4 156c3-5 10-7 15-4M29 150c4-3 10-3 14 0" ${ln(4, C.leaf)}/>
 ${flowerAt(9, 163, 3, "#f8b490")}${flowerAt(24, 148, 3.2, "#fbd784")}${flowerAt(40, 160, 3, "#f8b490")}${flowerAt(50, 151, 2.6, "#f6a39c")}
 <path d="${box(-4, 169, 62, 36)}" fill="${C.wood3}" ${F}/><path d="M-4 181h62M-4 193h62" ${T} opacity=".55"/>`;
-  // đồ vật cạnh mèo đổi theo tình hình: đệm ngủ và đèn lồng, ấm trà, hay cuốn vở với cây bút chì
+  // đồ vật cạnh mèo đổi theo tình hình: đêm thì đệm ngủ và đèn lồng (vẽ ở lớp tối bên dưới), đang học thì cây bút chì cạnh cuốn vở mèo đang đọc, còn lại là cuốn vở gấp với cây bút chì
   const pencil = (x, y, deg) => `<g transform="translate(${x} ${y}) rotate(${deg})"><path d="M0-1.9h20l5.5 1.9-5.5 1.9H0z" fill="${C.gold}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/><path d="M20-1.9v3.8" fill="none" stroke="${C.line}" stroke-width="1"/><path d="M0-1.9h3.6v3.8H0z" fill="${C.ear}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
-  const prop = night ? ""
-    : mood === "gossip" ? `<g transform="translate(-14 -6)"><path d="M131 166c-6-1-9-5-9-10" ${ln(4.5, C.line)}/><path d="M131 166c-6-1-9-5-9-10" ${ln(2, C.butter)}/><path d="M154 162c7-1 8 9 0 10" ${L}/><path d="M131 170c0-8 5-13 12-13s12 5 12 13c0 6-5 9-12 9s-12-3-12-9z" fill="${C.butter}" ${F}/><path d="M136 158.5c2-2.5 12-2.5 14 0" ${L}/><circle cx="143" cy="155" r="2.2" fill="${C.pot2}" stroke="${C.line}" stroke-width="1.3"/><path transform="translate(143 169) scale(.34) translate(-12 -13.6)" d="${HEART}" fill="${C.nose}"/></g>`
-    : `<g transform="translate(-12 -8)">${mood === "study" ? "" : `<path d="M126 171l27-4.5 3.5 9-27 4.5z" fill="${C.pot2}" ${F}/><path d="M129.5 180l27-4.5 .8 2.2-27 4.5z" fill="${C.paper}" ${TF}/>`}${pencil(mood === "study" ? 132 : 136, mood === "study" ? 181 : 187, -7)}</g>`;
-  const dark = night ? `<path d="${box(-6, -6, 372, 212)}" fill="#49314f" opacity=".5"/><circle cx="318" cy="80" r="26" fill="url(#glw${n})" opacity=".45"/><circle cx="318" cy="80" r="9.5" fill="#fff3c9"/><circle cx="322" cy="77" r="8" fill="#6f5674" opacity=".0"/>
+  const prop = night || mood === "gossip" ? ""
+    : mood === "study" ? pencil(96, 181, -14)
+    : `<g transform="translate(-12 -8)"><path d="M126 171l27-4.5 3.5 9-27 4.5z" fill="${C.pot2}" ${F}/><path d="M129.5 180l27-4.5 .8 2.2-27 4.5z" fill="${C.paper}" ${TF}/>${pencil(136, 187, -7)}</g>`;
+  const dark = night ? `<path d="${box(-6, -6, 372, 212)}" fill="#49314f" opacity=".5"/><circle cx="318" cy="80" r="26" fill="url(#glw${n})" opacity=".45"/><circle cx="318" cy="80" r="9.5" fill="#fff3c9"/>
 ${sparkAt(300, 64, .5, "#fff3c9")}${sparkAt(348, 98, .42, "#fff3c9")}${sparkAt(336, 66, .3, "#fff3c9")}
 <path d="${box(28, 46, 48, 44)}" fill="#ffe08a" opacity=".9"/><path d="M52 46v44M28 68h48" ${ln(3.6, C.wood3)}/><circle cx="52" cy="68" r="50" fill="url(#glw${n})" opacity=".4"/>
 <circle cx="112" cy="161" r="46" fill="url(#glw${n})" opacity=".75"/><path d="M106 147c0-8 12-8 12 0" ${L}/><path d="${box(104, 147, 16, 4)}" fill="${C.wood3}" ${F}/><path d="${box(105.5, 151, 13, 17)}" fill="#fff0b3" ${F}/><path d="${box(103.5, 168, 17, 3.6)}" fill="${C.wood3}" ${F}/><path d="M112 151v17" ${T} opacity=".6"/><path d="M128 171c0-9 34-14 78-14s78 5 78 14-34 12-78 12-78-3-78-12z" fill="${C.butter}" ${F}/><path d="M142 173c16 5 40 6.5 64 6.5s48-1.5 64-6.5" ${ln(1.2)} stroke-dasharray="3 5" opacity=".55"/>`
@@ -4061,7 +4084,7 @@ ${sparkAt(300, 64, .5, "#fff3c9")}${sparkAt(348, 98, .42, "#fff3c9")}${sparkAt(3
   let sc = "", hs = "";
   for (let x = 10; x < 360; x += 20) { sc += `<circle cx="${x}" cy="10" r="10.6"/>`; if (x > 10 && x < 350) hs += `<path transform="translate(${x} 9.6) scale(.4) translate(-12 -13.6)" d="${HEART}" fill="${C.gold}"/>`; } // hai múi ngoài cùng bị góc bo của thẻ che, nên không đặt tim ở đó
   const lace = `<g fill="${C.butter}"><rect width="360" height="12.5"/>${sc.replace(/cy="10" r="10.6"/g, 'cy="11.6" r="12.2"')}</g><g fill="${C.cream}"><rect width="360" height="10"/>${sc}</g>${hs}`;
-  const cat = `<g transform="translate(${night ? 126 : 121} ${night ? 20.6 : 18.6}) scale(.8)">${catArt(mood, n, o)}</g>`;
+  const cat = `<g transform="translate(${night ? 116 : mood === "study" ? 118 : 108} ${night ? 13 : 10}) scale(.85)">${catArt(mood, n, o)}</g>`;
   return `<svg class="scene scene-${night ? "night" : "day"} cat-${mood}" viewBox="0 0 360 200" aria-hidden="true">${defs}${hand(wall + garden + post + deck + rail + potA + potB + boxC + potR + bush + prop, 1)}${hand(dark, 1)}${cat}${fx}${lace}</svg>`;
 }
 // nét mặt của mèo ở màn Hôm nay theo tình hình: đang tập trung → học, giờ ngủ → ngủ, điểm cao → vui

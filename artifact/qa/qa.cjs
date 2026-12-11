@@ -60,6 +60,26 @@ async function open({ scheme = "light", cfg = {}, width = 390, height = 844, see
 }
 const vis = (p, sel) => p.isVisible(sel).catch(() => false);
 const txt = (p, sel) => p.textContent(sel).catch(() => "");
+// đo hình vẽ một con mèo đứng riêng (svg.cat), lúc hoạt hình tạm dừng: toạ độ hỏng, phần tràn khỏi khung, đầu cao bao nhiêu phần cả hình, nét dày bao nhiêu phần bề ngang đầu
+const catGeom = (p, sel) => p.evaluate((sel) => {
+  const svg = document.querySelector(sel); if (!svg) return null;
+  const moving = [...svg.querySelectorAll(".cat-hearts,.cat-zz,.cat-steam,.cat-tail,.cat-eye")]; moving.forEach((e) => (e.style.animation = "none"));
+  const r = svg.getBoundingClientRect(); let top = 1e9, bot = -1e9, out = 0, zero = 0;
+  svg.querySelectorAll("path,ellipse,circle,text").forEach((el) => {
+    if (el.closest("defs")) return;
+    if (el.tagName === "path" && !(el.getTotalLength() > 0)) zero++;
+    if (/cgr/.test(el.getAttribute("fill") || "")) return; // bóng dưới đất mờ dần, không tính là hình
+    const b = el.getBoundingClientRect(); if (!b.width && !b.height) return;
+    top = Math.min(top, b.top); bot = Math.max(bot, b.bottom);
+    if (b.left < r.left - .6 || b.top < r.top - .6 || b.right > r.right + .6 || b.bottom > r.bottom + .6) out++;
+  });
+  const head = svg.querySelector(".cat-head > path"), hb = head.getBoundingClientRect(), hw = head.getBBox().width, edge = getComputedStyle(svg.querySelector('.cat-head > path[fill="none"]')), eye = svg.querySelector(".cat-eye ellipse");
+  const g = { bad: (svg.outerHTML.match(/NaN|undefined|Infinity/g) || []).length, out, zero, head: +(hb.height / (bot - top)).toFixed(3), line: +(parseFloat(edge.strokeWidth) / hw).toFixed(4), col: edge.stroke,
+    eyes: svg.querySelectorAll(".cat-eye").length, eyeW: eye ? +(eye.getBBox().width / hw).toFixed(3) : 0, whisk: (svg.querySelector(".cat-fine").getAttribute("d").match(/M/g) || []).length, w: Math.round(r.width) };
+  moving.forEach((e) => (e.style.animation = ""));
+  return g;
+}, sel).catch((e) => ({ err: String(e).slice(0, 200) }));
+const drawn = (g) => !!g && !g.err && g.bad === 0 && g.out === 0 && g.zero === 0 && g.w >= 60;
 const store = (p) => p.evaluate(() => Object.fromEntries([...window.__store]));
 const calls = (p) => p.evaluate(() => window.__calls);
 const tab = (p, v) => p.click(`.tab[data-v="${v}"]`);
@@ -660,7 +680,8 @@ const lookAt = async (p, label) => {
     await setStore(p, { "data/users/u1/focus": { subject: "free", start: now - 10 * 60000, endAt: now + 15 * 60000, dur: 25 } });
     await reopen(p, "#focus"); await p.waitForTimeout(1200);
     check("Tập trung: đồng hồ LCD lớn và lời nhắc ghi việc chợt nhớ", (await vis(p, "#fTime svg.lcd-svg")) && /ghi vào sổ/.test(await txt(p, "#fElem")));
-    check("Tập trung: mèo đeo kính ôm sách học cùng khi phiên đang chạy", await vis(p, "#fCat svg.cat-study"));
+    check("Tập trung: mèo đeo kính nằm đọc vở học cùng khi phiên đang chạy", await vis(p, "#fCat svg.cat-study"));
+    { const g = await catGeom(p, "#fCat svg.cat-study"); check("Mèo (dáng nằm đọc vở): hình vẽ trọn trong khung, không có nét hỏng, đeo kính có 2 mắt", drawn(g) && g.eyes === 2, JSON.stringify(g)); }
     check("Tập trung: vòng thời gian đã chạy khoảng 40%", await p.$eval("#fRing .fr-on", (c) => { const [on, all] = c.getAttribute("stroke-dasharray").split(" ").map(Number); return on / all > 0.35 && on / all < 0.45; }));
     await p.click('#v-focus [data-go="home"]'); await p.waitForTimeout(300);
     check("Hôm nay khi đang tập trung: ẩn thẻ việc nên làm, nút lớn hiện giờ còn lại", !(await vis(p, "#hNow")) && /Đang tập trung/.test(await txt(p, "#wFocus")));
@@ -871,6 +892,7 @@ const lookAt = async (p, label) => {
     check("Qua nửa đêm: 25 phút chia đúng ngày (10 phút hôm trước, 15 phút hôm sau), không tính hai lần", dz["2026-12-10"]?.f === 10 && dz["2026-12-11"]?.f === 15, JSON.stringify(dz));
     check("Qua nửa đêm: bảng kết quả ghi 25 phút, nói rõ 10 phút thuộc ngày 10/12, điểm hôm nay 36", /25 phút/.test(sh) && /Phiên bắt đầu từ 10\/12: 10 phút được ghi vào ngày đó/.test(sh) && /\+36 điểm · điểm hôm nay 36\/100/.test(sh), sh);
     check("Bảng kết quả: mèo vui chúc mừng", await vis(m, "#sheetRoot .sc-cat svg.cat-happy"));
+    { const g = await catGeom(m, "#sheetRoot .sc-cat svg.cat-happy"); check("Mèo (dáng vui giơ chân): hình vẽ trọn trong khung, không có nét hỏng, mắt cười cong (không còn mắt tròn)", drawn(g) && g.eyes === 0, JSON.stringify(g)); }
     await look(m, "bảng kết quả phiên");
     await home(m);
     check("Qua nửa đêm: Hôm nay (ngày mới) ghi 15 phút, 36 điểm", /Điểm36Tập trung15phút/.test(await txt(m, "#hStats")), await txt(m, "#hStats"));
@@ -910,7 +932,8 @@ const lookAt = async (p, label) => {
     await setVis(s, "visible"); await s.waitForTimeout(300);
     sh = await txt(s, "#sheetRoot");
     check("Phiên nghiêm hết giờ khi vắng mặt: quay lại thì hỏi bạn vừa đi đâu, có nói phiên đã hết giờ", /Bạn vừa đi đâu thế/.test(sh) && /Bạn rời app 26 phút, phiên đã hết giờ trong lúc đó/.test(sh), sh);
-    check("Bảng hỏi 'đi đâu thế': mèo cầm tách trà hóng chuyện", await vis(s, "#sheetRoot .sc-cat svg.cat-gossip"));
+    check("Bảng hỏi 'đi đâu thế': mèo liếc mắt hóng chuyện bên tách trà", await vis(s, "#sheetRoot .sc-cat svg.cat-gossip"));
+    { const g = await catGeom(s, "#sheetRoot .sc-cat svg.cat-gossip"); check("Mèo (dáng hóng chuyện): hình vẽ trọn trong khung, không có nét hỏng, có tách trà bốc khói", drawn(g) && (await s.$("#sheetRoot .sc-cat svg.cat-gossip .cat-steam")) !== null, JSON.stringify(g)); }
     await look(s, "bảng hỏi vừa đi đâu");
     await s.click("#awLock"); await s.waitForTimeout(400);
     dz = await dayStats(s);
@@ -928,6 +951,7 @@ const lookAt = async (p, label) => {
     dz = await dayStats(o2); sh = await txt(o2, "#sheetRoot");
     check("Trả lời 'mở app khác' sau khi hết giờ: chỉ ghi 10 phút trước lúc rời app, 1 phiên bỏ dở", dz["2026-12-10"]?.f === 10 && dz["2026-12-10"]?.x === 1 && /Phiên tập trung đã dừng/.test(sh) && /10 phút trước lúc rời app vẫn được ghi lại/.test(sh), JSON.stringify(dz) + " | " + sh);
     check("Bảng phiên đã dừng: mèo buồn", await vis(o2, "#sheetRoot .sc-cat svg.cat-sad"));
+    { const g = await catGeom(o2, "#sheetRoot .sc-cat svg.cat-sad"); check("Mèo (dáng buồn): hình vẽ trọn trong khung, không có nét hỏng, đuôi rũ không ve vẩy", drawn(g) && (await o2.$("#sheetRoot .sc-cat svg.cat-sad .cat-tail.wag")) === null, JSON.stringify(g)); }
     await look(o2, "bảng phiên đã dừng");
     await home(o2);
     check("Mở app khác: điểm hôm nay 24 − 10 = 14", /Điểm14/.test(await txt(o2, "#hStats")), await txt(o2, "#hStats"));
@@ -954,6 +978,7 @@ const lookAt = async (p, label) => {
     const sib = await z.evaluate(() => [...document.querySelector("#sleepGate").parentElement.children].filter((x) => x instanceof HTMLElement && !["SCRIPT", "STYLE", "LINK", "TEMPLATE", "TITLE", "META"].includes(x.tagName)).map((x) => [x.id || x.className || x.tagName, !!x.inert]));
     check("Giờ ngủ: mọi phần khác của trang đều bị khoá, trừ màn giờ ngủ, bảng hỏi lại và thông báo", (await vis(z, "#sleepGate")) && sib.length >= 4 && sib.every(([id, on]) => (["sleepGate", "sheetRoot", "toast"].includes(id) ? !on : on)), JSON.stringify(sib));
     check("Giờ ngủ: mèo ngủ trên màn che", await vis(z, "#sgCat svg.cat-sleep"));
+    { const g = await catGeom(z, "#sgCat svg.cat-sleep"); check("Mèo (dáng nằm ngủ): hình vẽ trọn trong khung, không có nét hỏng, mắt nhắm, có chữ z", drawn(g) && g.eyes === 0 && (await z.$$("#sgCat svg.cat-sleep .cat-zz text")).length === 3, JSON.stringify(g)); }
     const sz = await spill(z); check("Chữ màn giờ ngủ: không tràn khỏi khung", !sz.length, sz.join(" ; "));
     const pz = await palette(z); check("Màu màn giờ ngủ: không đen, không xanh nước biển", !pz.length, pz.join(" ; "));
     await z.close();
@@ -1021,7 +1046,7 @@ const lookAt = async (p, label) => {
     const c = await open({ seed: true, clock: DAY });
     await tab(c, "study"); await c.click(".course-card");
     await c.click('[data-act="c-menu"]'); await c.click('[data-act="c-reset"]'); await c.click("#cfYes"); await c.waitForTimeout(150);
-    check("Mèo Tám: màn bắt đầu có mèo cầm tách trà và lời mời hóng drama", (await vis(c, "#thread .starter svg.cat-gossip")) && /Hóng drama “Électronique/.test(await txt(c, "#thread .starter h2")), await txt(c, "#thread .starter h2"));
+    check("Mèo Tám: màn bắt đầu có mèo hóng chuyện bên tách trà và lời mời hóng drama", (await vis(c, "#thread .starter svg.cat-gossip")) && /Hóng drama “Électronique/.test(await txt(c, "#thread .starter h2")), await txt(c, "#thread .starter h2"));
     const st4 = await c.$$eval("#thread .starter-grid button strong", (b) => b.map((x) => x.textContent).join("|"));
     check("Mèo Tám: 4 gợi ý mở đầu kiểu hóng hớt", st4 === "Có biến gì?|Kể tập 1|Dàn nhân vật|Quiz hóng hớt", st4);
     check("Mèo Tám: ô nhập ghi 'Hỏi Mèo Tám…'", (await c.getAttribute("#chatIn", "placeholder")) === "Hỏi Mèo Tám…");
@@ -1077,6 +1102,11 @@ const lookAt = async (p, label) => {
     check("Mèo: chưa học thì ngồi chờ, 5 tim rỗng, lời thoại mời học, đuôi ve vẩy", (await d.getAttribute("#hCat", "data-mood")) === "idle" && (await vis(d, "#hCat svg.cat-idle")) && /Hôm nay học gì nè/.test(await txt(d, "#hCat .cat-say")) && lk.tail === "cat-tail", (await txt(d, "#hCat .cat-say")) + " | " + lk.tail);
     await d.click("#hCat"); await d.waitForTimeout(250);
     check("Bảng điểm: mèo, 5 tim và lời giải thích mỗi tim 20 điểm", (await vis(d, "#sheetRoot .sc-cat svg.cat")) && (await d.$$("#sheetRoot .hearts .heart")).length === 5 && /Mỗi trái tim là 20 điểm/.test(await txt(d, "#sheetRoot")));
+    const cg = await catGeom(d, "#sheetRoot .sc-cat svg.cat-idle");
+    check("Mèo (dáng ngồi chờ): hình vẽ trọn trong khung, không có nét hỏng", drawn(cg), JSON.stringify(cg));
+    check("Mèo: dáng tự nhiên như mèo trong tranh mẫu, đầu chỉ cao khoảng một phần ba cả hình (không còn kiểu đầu to)", !!cg && cg.head > .26 && cg.head < .4, JSON.stringify(cg));
+    check("Mèo: mặt nhỏ gọn, 2 mắt tí xíu (mỗi mắt chưa tới 1/10 bề ngang đầu), mỗi bên 3 sợi ria", !!cg && cg.eyes === 2 && cg.eyeW > .04 && cg.eyeW < .1 && cg.whisk === 6, JSON.stringify(cg));
+    check("Mèo: nét viền nâu mảnh (dày khoảng 2% bề ngang đầu, màu nâu chứ không đen)", !!cg && cg.line > .016 && cg.line < .03 && cg.col === "rgb(125, 81, 57)", JSON.stringify(cg));
     await look(d, "bảng điểm hôm nay");
     await d.keyboard.press("Escape"); await d.waitForTimeout(250);
     await d.click(".home .gear"); await d.waitForTimeout(250);
@@ -1089,7 +1119,7 @@ const lookAt = async (p, label) => {
     const h60 = await d.$$eval("#hCat .heart-on", (h) => h.map((x) => x.style.width).join());
     check("Mèo: 60 điểm thì mèo vui (thả tim), 3 tim đầy", (await vis(d, "#hCat svg.cat-happy")) && h60 === "100%,100%,100%" && /60 điểm rồi, giỏi ghê/.test(await txt(d, "#hCat .cat-say")), h60 + " | " + (await txt(d, "#hCat .cat-say")));
     await d.click("#hStart"); await d.waitForTimeout(300); await d.click('#v-focus [data-go="home"]'); await d.waitForTimeout(1200);
-    check("Mèo: đang tập trung thì mèo đeo kính ôm sách", (await vis(d, "#hCat svg.cat-study")) && /Đang tập trung nè/.test(await txt(d, "#hCat .cat-say")), await txt(d, "#hCat .cat-say"));
+    check("Mèo: đang tập trung thì mèo đeo kính nằm đọc vở", (await vis(d, "#hCat svg.cat-study")) && /Đang tập trung nè/.test(await txt(d, "#hCat .cat-say")), await txt(d, "#hCat .cat-say"));
     await d.close();
     const n = await open({ seed: true, clock: NIGHT });
     check("Mèo: khuya thì mèo ngủ và nhắc đi ngủ", (await vis(n, "#hCat svg.cat-sleep")) && /Khuya rồi, ngủ thôi/.test(await txt(n, "#hCat .cat-say")) && /Khuya rồi/.test(await txt(n, "#hHello")), (await txt(n, "#hHello")) + " | " + (await txt(n, "#hCat .cat-say")));
