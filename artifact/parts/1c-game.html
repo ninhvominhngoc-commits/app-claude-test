@@ -130,7 +130,7 @@ button.widget:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--chu
 .chart svg { display: block; width: 100%; height: 190px; overflow: visible; }
 .chart .gl { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 5; }
 .chart .ax { fill: var(--ink-3); font: 800 10.5px var(--font); }
-.chart .bar { fill: var(--chart); }
+.chart .bar { fill: var(--chart); pointer-events: none; } /* chạm vào cột cũng tính là chạm ô của cột đó */
 .chart .bar.zero { fill: var(--surface-2); }
 .chart .hit { fill: transparent; cursor: pointer; }
 .chart .hit:hover + .bar, .chart .hit.on + .bar { stroke: var(--outline); stroke-width: 2; }

@@ -14,7 +14,7 @@ function nowAction() {
   if (due) return { k: "review", ic: "cards", t: `Ôn ${due} thẻ đến hạn`, s: `Khoảng ${Math.max(2, Math.round(due * 0.4))} phút. Ôn đúng hạn thì nhớ lâu hơn hẳn đọc lại bài.`, acts: [["review-all", "Ôn ngay", "primary"]] };
   const q = quests(), p = prefs();
   if (q[0].p < 1) { const s = lsGet("focusSubj") ? lastSubject() : null; return { k: "focus", ic: "play", t: `Tập trung ${p.dur} phút`, s: s ? `Môn gần nhất: ${s.name}. Ghi trước mục tiêu phiên để làm nhanh hơn.` : "Ghi trước mục tiêu phiên để làm nhanh hơn.", acts: [["focus-open", "Bắt đầu", "primary"]] }; }
-  if (q[2].p < 1) return { k: "practice", ic: "pencil", t: "Luyện 1 bài", s: "Làm một bài đề tương tự, hoặc tự giảng lại một khái niệm cho gia sư chấm.", acts: [["go-drill", "Luyện đề", "primary"]] };
+  if (q[2].p < 1) return { k: "practice", ic: "pencil", t: "Luyện 1 bài", s: "Làm một bài đề tương tự, hoặc kể lại một drama bài học cho Mèo Tám chấm.", acts: [["go-drill", "Luyện đề", "primary"]] };
   return { k: "rest", ic: "check", t: "Xong 3 mục tiêu hôm nay", s: "Nghỉ ngơi cho tốt, mai học tiếp nhé.", acts: [] };
 }
 function updateClock() {
@@ -32,10 +32,13 @@ function renderHero() {
   if (n) box.className = "now-card k-" + n.k;
   if (n) box.innerHTML = `<span class="now-ic">${icon(n.ic)}</span><div class="now-txt"><span class="label">Việc nên làm bây giờ</span><strong>${esc(n.t)}</strong><span class="small">${esc(n.s)}</span></div>`
     + (n.acts.length ? `<div class="now-acts">${n.acts.map(([a, l, c, id]) => `<button class="btn sm ${c}" data-act="${a}"${id ? ` data-id="${esc(id)}"` : ""}>${esc(l)}</button>`).join("")}</div>` : "");
-  // quả cầu lửa sáng theo điểm hôm nay + hàng số liệu (điểm, phút tập trung, mục tiêu)
-  const sc = dayScore(), done = quests().filter((x) => x.p >= 1).length, orb = $("#hOrb");
-  if (orb.dataset.lvl !== String(sc.score)) { orb.innerHTML = orbSvg(sc.score / 100); orb.dataset.lvl = String(sc.score); }
-  orb.setAttribute("aria-label", `Quả cầu lửa: điểm hôm nay ${sc.score} trên 100. Xem cách tính điểm`);
+  // mèo Tám đổi nét mặt theo tình hình + 5 trái tim theo điểm hôm nay + hàng số liệu (điểm, phút tập trung, mục tiêu)
+  const sc = dayScore(), done = quests().filter((x) => x.p >= 1).length, cat = $("#hCat"), mood = catMood(sc.score), key = `${mood}:${sc.score}`;
+  if (cat.dataset.k !== key) {
+    cat.innerHTML = `<span class="cat-say">${esc(catSays(sc.score, mood))}</span><span class="cat-stage">${doilySvg()}${catSvg(mood)}</span>${heartsHtml(sc.score)}`;
+    cat.dataset.k = key; cat.dataset.mood = mood; cat.dataset.lvl = String(sc.score);
+  }
+  cat.setAttribute("aria-label", `Mèo Tám: điểm hôm nay ${sc.score} trên 100, ${Math.floor(sc.score / 20)} trên 5 trái tim. Xem cách tính điểm`);
   $("#hStats").innerHTML = `<span><small>Điểm</small><b>${sc.score}</b></span><span><small>Tập trung</small><b>${sc.f < 60 ? `${sc.f}<em>phút</em>` : esc(shortMin(sc.f))}</b></span><span><small>Mục tiêu</small><b>${done}<em>/3</em></b></span>`;
   $("#hStats").setAttribute("aria-label", `Điểm hôm nay ${sc.score}, tập trung ${fmtMin(sc.f)}, mục tiêu ${done} trên 3. Xem chi tiết`);
   // đồng hồ LCD: chưa chạy thì hiện số phút đã chọn, đang chạy thì đếm ngược
@@ -80,7 +83,7 @@ function openQuests() {
   }
   const rows = q.map((x, i) => `<li><span class="qdot ${x.p >= 1 ? "done" : ""}" style="--p:${x.p.toFixed(2)};--chart:${x.col}">${x.p >= 1 ? icon("check") : ""}</span><span>${esc(x.t)}<small>${esc(x.v)} · <b>+${sc.parts[i]}</b>/${MAX[i]} điểm</small></span>${x.p < 1 && x.act ? `<button class="btn sm" data-act="${x.act[0]}">${esc(x.act[1])}</button>` : ""}</li>`).join("");
   openSheet({ title: "Điểm hôm nay", html: `<div class="qpanel">
-    <div class="sc-top"><div class="sc-orb">${orbSvg(sc.score / 100)}</div><div><b class="sc-num">${sc.score}</b><small>/100</small><p class="small muted">Quả cầu lửa sáng dần theo điểm: tập trung 60, ôn thẻ 25, luyện 15. Phiên nghiêm bỏ dở bị trừ 10.</p></div></div>
+    <div class="sc-top"><div class="sc-cat">${catSvg(catMood(sc.score))}</div><div><b class="sc-num">${sc.score}</b><small>/100</small><div>${heartsHtml(sc.score)}</div><p class="small muted">Mỗi trái tim là 20 điểm: tập trung 60, ôn thẻ 25, luyện 15. Phiên nghiêm bỏ dở bị trừ 10.</p></div></div>
     <ul class="quests">${rows}</ul>
     ${sc.br ? `<p class="small pen">${icon("x")} ${sc.br} phiên bỏ dở hôm nay: −${sc.pen} điểm</p>` : ""}
     <button class="btn soft block" data-go="prog">${icon("target")} Xem tiến độ từng môn</button>

@@ -1,5 +1,5 @@
 // ================= tiến độ học: 3 mục tiêu mỗi ngày, tiến độ từng môn, phiên tập trung =================
-// Dựa trên cách học có bằng chứng: tập trung theo phiên (Pomodoro), ôn ngắt quãng, luyện truy hồi (làm đề, tự giảng lại),
+// Dựa trên cách học có bằng chứng: tập trung theo phiên (Pomodoro), ôn ngắt quãng, luyện truy hồi (làm đề, kể lại bài theo cách mình hiểu),
 // ghi rõ mục tiêu phiên (implementation intention) và ghi lại việc chợt nhớ thay vì bỏ dở để làm ngay.
 
 const SB_INK = "#6b4e42"; // màu nét chậu cây
@@ -24,7 +24,7 @@ function quests() {
   return [
     { k: "focus", t: "Tập trung 25 phút", v: f >= 25 ? `${f} phút` : `${f}/25 phút`, p: Math.min(1, f / 25), act: f < 25 ? ["focus-open", state.focus?.endAt ? "Mở" : "Bắt đầu"] : null, col: "#ff7a59" },
     { k: "review", t: "Ôn 10 thẻ hoặc hết thẻ đến hạn", v: `${r} thẻ`, p: r >= 10 || (r > 0 && totalDue() === 0) ? 1 : Math.min(1, r / 10), act: totalDue() ? ["review-all", "Ôn"] : null, col: "#3fa565" },
-    { k: "practice", t: "Luyện 1 bài: làm đề hoặc tự giảng", v: fe || pr ? "Xong" : "Luyện đề hoặc Feynman", p: fe || pr ? 1 : 0, act: fe || pr ? null : ["go-drill", "Luyện"], col: "#a855f7" },
+    { k: "practice", t: "Luyện 1 bài: làm đề hoặc kể lại drama", v: fe || pr ? "Xong" : "Luyện đề hoặc kể lại", p: fe || pr ? 1 : 0, act: fe || pr ? null : ["go-drill", "Luyện"], col: "#a855f7" },
   ];
 }
 function checkGold() {
@@ -44,7 +44,7 @@ const weekStart = () => addDays(todayISO(), -((new Date(todayISO() + "T12:00:00Z
 function subjProgress(s) {
   const ws = weekStart(), pws = addDays(ws, -7), t = todayISO();
   let wk = 0, prev = 0;
-  for (const x of state.sessions) if (x.subj === s.id) { const d = parisParts(x.s).date; if (d >= ws) wk += x.m; else if (d >= pws) prev += x.m; }
+  for (const x of state.sessions) if (x.subj === s.id) { wk += minIn(x, ws, "9999"); prev += minIn(x, pws, addDays(ws, -1)); }
   const cards = state.decks[s.id] || [];
   const due = cards.filter((c) => c.due <= t).length, mature = cards.filter((c) => (c.interval || 0) >= 21).length;
   const tries = (state.drill?.list || []).filter((a) => a.subj === s.id && a.score != null).slice(-3);
@@ -57,7 +57,7 @@ const PLANT_NAMES = ["Hạt giống", "Nảy mầm", "Lá non", "Xanh tốt", "S
 const plantStage = (m) => (m == null ? 0 : m < 0.2 ? 1 : m < 0.45 ? 2 : m < 0.7 ? 3 : m < 0.9 ? 4 : 5);
 function plantSvg(m) {
   const k = plantStage(m), I = SB_INK, leaf = (x, y, r, flip) => `<path d="M${x} ${y}c${flip ? -10 : 10}-2 ${flip ? -14 : 14}-10 ${flip ? -12 : 12}-${r}c${flip ? 6 : -6} 0 ${flip ? 10 : -10} 6 ${flip ? 12 : -12} ${r}z" fill="#9ccc6f" stroke="${I}" stroke-width="1.6" stroke-linejoin="round"/>`;
-  const stem = (h) => `<path d="M40 70V${70 - h}" stroke="#6aa84f" stroke-width="2.6" stroke-linecap="round"/>`;
+  const stem = (h) => `<path d="M40 70V${70 - h}" fill="none" stroke="#6aa84f" stroke-width="2.6" stroke-linecap="round"/>`;
   let top = "";
   if (k === 0) top = `<ellipse cx="40" cy="68" rx="4" ry="2.6" fill="#b98a5c" stroke="${I}" stroke-width="1.3"/>`;
   if (k >= 1) top += stem(k === 1 ? 8 : 12 + k * 6) + leaf(40, 64, 8, false) + leaf(40, 64, 8, true);
@@ -72,7 +72,7 @@ function nextAction(s, p) {
   if (p.avg != null && p.avg < 12) return { t: "Luyện thêm 1 bài đề", act: `data-act="go-drill"` };
   if (!p.wk) return { t: "Tập trung 25 phút cho môn này", act: `data-act="focus-subj" data-id="${esc(s.id)}"` };
   if (!p.cards && state.courses.some((c) => c.id === s.id)) return { t: "Tạo flashcards từ tài liệu", act: `data-act="open-course" data-id="${esc(s.id)}"` };
-  if (state.courses.some((c) => c.id === s.id)) return { t: "Tự giảng lại một khái niệm", act: `data-act="open-course" data-id="${esc(s.id)}"` };
+  if (state.courses.some((c) => c.id === s.id)) return { t: "Kể lại một drama của môn này", act: `data-act="open-course" data-id="${esc(s.id)}"` };
   return { t: "Tập trung thêm một phiên", act: `data-act="focus-subj" data-id="${esc(s.id)}"` };
 }
 function renderProgress() {
@@ -128,8 +128,8 @@ function renderFocus() {
   const subj = subjOf(f ? f.subject : focusPick.subject);
   $("#fLevel").textContent = subj.name;
   $("#fSetup").hidden = !!f; $("#fRun").hidden = !f;
-  if (!$("#fOrb svg")) $("#fOrb").innerHTML = orbSvg(1);
-  $("#fOrb").style.setProperty("--p", f ? clamp(1 - (f.endAt - Date.now()) / (f.dur * 60000), 0, 1).toFixed(3) : ".15");
+  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: mèo đeo kính ôm sách học cùng
+  if (fc.dataset.mood !== fm) { fc.innerHTML = catSvg(fm); fc.dataset.mood = fm; }
   $("#fBadge").hidden = !f?.strict;
   $("#fElem").textContent = f ? "Chợt nhớ việc khác thì ghi vào sổ bên dưới, đừng bỏ dở để làm ngay." : "Chọn môn, ghi một mục tiêu cụ thể, rồi bắt đầu.";
   if (!f) {
@@ -172,39 +172,48 @@ function tickFocus() {
   const f = state.focus;
   if (!f?.endAt) return;
   const left = f.endAt - Date.now();
-  if (left <= 0) { finishFocus(true); return; }
+  if (left <= 0) { if (strictHold()) return; finishFocus(true); return; }
   const s = fmtLeft(left);
-  if (state.view === "focus") { $("#fTime").innerHTML = lcdHtml(s); $("#fRing").innerHTML = focusRing(1 - left / (f.dur * 60000)); $("#fOrb").style.setProperty("--p", clamp(1 - left / (f.dur * 60000), 0, 1).toFixed(3)); }
+  if (state.view === "focus") { $("#fTime").innerHTML = lcdHtml(s); $("#fRing").innerHTML = focusRing(1 - left / (f.dur * 60000)); }
   $$("[data-left]").forEach((el) => (el.textContent = s));
   if (state.view === "home") { if (!$("#wFocus").classList.contains("on")) renderHero(); else $("#wLcd").innerHTML = lcdSvg(s); }
 }
-function finishFocus(complete, broken = false) {
-  const f = state.focus; if (!f?.endAt) return;
-  const before = dayScore().score;
-  const minutes = complete ? f.dur : Math.min(f.dur, Math.floor((Date.now() - f.start) / 60000));
-  state.focus = {}; save("focus", {});
+// ghi nhận một phiên vừa kết thúc (trọn vẹn, dừng sớm hay bỏ dở): phút được ghi vào đúng ngày đã học theo giờ Paris,
+// nên phiên vắt qua nửa đêm hoặc mở lại app vào hôm sau không bị tính nhầm ngày hay tính hai lần
+function recordFocus(f, minutes, broken) {
+  const before = dayScore().score, t = todayISO();
+  state.focus = {}; save("focus", {}); lsSet("awayAt", "");
   try { wakeLock?.release?.(); } catch {} wakeLock = null;
   const st = statOf(f.subject); st.min = (st.min || 0) + minutes; st.n = (st.n || 0) + (minutes >= 5 ? 1 : 0);
   saveSubjStats();
   const entry = { s: f.start, m: minutes, subj: f.subject, ...(f.goal ? { goal: f.goal } : {}) };
+  let today = 0;
   if (minutes > 0) {
-    bump("f", minutes);
+    for (const [d, m] of Object.entries(spanDays(entry))) { bump("f", m, d); if (d === t) today = m; }
     state.sessions.push(entry);
     if (state.sessions.length > 3000) state.sessions.splice(0, state.sessions.length - 3000);
     save("sessions", { list: state.sessions });
   }
   if (broken) bump("x", 1);
+  const after = dayScore().score;
+  return { entry, today, after, gain: after - before };
+}
+function finishFocus(complete, broken = false) {
+  const f = state.focus; if (!f?.endAt) return;
+  const minutes = complete ? f.dur : Math.min(f.dur, Math.floor((Date.now() - f.start) / 60000));
+  const { entry, today, after, gain } = recordFocus(f, minutes, broken);
   if (complete) sfx("chime");
-  const after = dayScore().score, gain = after - before;
-  const subj = subjOf(f.subject), notes = f.notes || [];
+  const subj = subjOf(f.subject), notes = f.notes || [], d0 = parisParts(f.start).date;
+  const other = minutes - today > 0 ? `<p class="small muted">Phiên bắt đầu từ ${+d0.slice(8)}/${+d0.slice(5, 7)}: ${minutes - today} phút được ghi vào ngày đó.</p>` : "";
   if (state.view === "focus") renderFocus(); else render();
   if (minutes >= 5) {
     if (!broken) confetti();
     openSheet({ title: complete ? "Hoàn thành phiên tập trung!" : broken ? "Đã thoát phiên nghiêm" : "Đã dừng phiên tập trung", html: `<div class="reward">
-      <div class="sc-orb">${orbSvg(after / 100)}</div>
+      <div class="sc-cat">${catSvg(broken ? "sad" : "happy")}</div>
       <p class="gain">${minutes} phút</p>
       <p>tập trung cho ${esc(subj.name)}.</p>
       <p class="sc-gain"><b>${gain >= 0 ? "+" : "−"}${Math.abs(gain)} điểm</b> · điểm hôm nay ${after}/100</p>
+      ${other}
       ${f.goal ? `<div class="goal-check"><p class="small"><b>Mục tiêu phiên:</b> ${esc(f.goal)}</p><div class="two"><button class="btn sm" data-goal="half">Còn dở</button><button class="btn sm primary" data-goal="done">Xong rồi!</button></div></div>` : ""}
       ${notes.length ? `<div class="notes-after"><p class="small"><b>Việc bạn chợt nhớ trong phiên:</b></p><ul>${notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><button class="btn sm" id="notesToAgenda">${icon("calendar")} Thêm vào lịch để làm sau</button></div>` : ""}
       <p class="muted small">Nghỉ 5 phút: đứng dậy, uống nước, nhìn ra xa 20 giây cho mắt nghỉ.</p>

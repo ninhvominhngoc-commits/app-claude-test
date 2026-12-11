@@ -53,36 +53,69 @@ function openSettings() {
     } });
 }
 
-// --- tập trung nghiêm: rời app quá 15 giây thì phiên bị huỷ ---
-let hiddenAt = 0;
+// --- tập trung nghiêm: rời app quá 15 giây thì khi quay lại, app hỏi bạn vừa khoá màn hình hay mở app khác ---
+// Thời điểm rời app được ghi vào localStorage (ghi đồng bộ, kịp trước khi trình duyệt đóng băng trang), nên để phiên hết giờ
+// trong lúc vắng mặt hay tải lại trang cũng không lách được câu hỏi này.
+const AWAY_MS = 15000;
+const strictOn = () => !!state.focus?.endAt && !!(state.focus.strict ?? prefs().strict);
+const awayAt = () => +lsGet("awayAt", "0") || 0;
+let awayAsking = false, heldRang = 0;
 document.addEventListener("visibilitychange", () => {
-  if (!state.focus?.endAt || !(state.focus.strict ?? prefs().strict)) { hiddenAt = 0; return; }
-  if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
-  const away = hiddenAt ? Date.now() - hiddenAt : 0;
-  hiddenAt = 0;
-  if (away > 15000 && Date.now() < state.focus.endAt) askAway(Math.round(away / 1000));
+  if (!strictOn()) { lsSet("awayAt", ""); return; }
+  if (document.visibilityState === "hidden") { if (!awayAt()) lsSet("awayAt", String(Date.now())); return; }
+  checkAway();
 });
+// true = còn câu hỏi "bạn vừa đi đâu" chưa trả lời (phiên chưa được tính xong)
+function checkAway() {
+  if (!strictOn() || document.visibilityState !== "visible") return false;
+  const at = awayAt(); if (!at) return false;
+  if (at < state.focus.start || Date.now() - at <= AWAY_MS) { lsSet("awayAt", ""); return false; }
+  if (!awayAsking) askAway(at, Date.now());
+  return true;
+}
+// phiên nghiêm hết giờ khi bạn không ở trong app: chưa tính vội, hỏi đã
+function strictHold() {
+  if (!strictOn()) return false;
+  if (document.visibilityState === "hidden") {
+    if (!awayAt()) lsSet("awayAt", String(Date.now()));
+    if (heldRang !== state.focus.endAt) { heldRang = state.focus.endAt; sfx("chime"); }
+    return true;
+  }
+  return checkAway();
+}
+const awayTxt = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} giây` : fmtMin(ms / 60000));
 // Trên iPhone, trang web không phân biệt được "khoá màn hình" với "mở app khác", nên hỏi thẳng bạn
-function askAway(sec) {
-  sfx("tick");
-  openSheet({ title: "Bạn vừa đi đâu thế?", html: `<div class="reward">${emptyIc("lock")}
-    <p>Bạn rời app <b>${sec} giây</b>. Khoá màn hình để làm bài trên giấy thì vẫn tính là đang tập trung.</p>
-    <p class="muted small">Nếu lỡ mở app khác (mạng xã hội, game…), hãy thành thật nhé: phiên này sẽ dừng lại.</p>
+function askAway(at, back) {
+  const ended = back >= state.focus.endAt;
+  let answered = false;
+  awayAsking = true; sfx("tick");
+  const lock = () => {
+    lsSet("awayAt", "");
+    if (!state.focus?.endAt) return;
+    if (Date.now() >= state.focus.endAt) finishFocus(true); else toast("Phiên tập trung vẫn đang chạy");
+  };
+  openSheet({ title: "Bạn vừa đi đâu thế?", html: `<div class="reward"><div class="sc-cat">${catSvg("gossip")}</div>
+    <p>Bạn rời app <b>${esc(awayTxt(back - at))}</b>${ended ? ", phiên đã hết giờ trong lúc đó" : ""}. Khoá màn hình để làm bài trên giấy thì vẫn tính là đang tập trung.</p>
+    <p class="muted small">Nếu lỡ mở app khác (mạng xã hội, game…), hãy thành thật nhé: phiên này sẽ dừng ở lúc bạn rời app.</p>
     <div class="two" style="width:100%"><button class="btn" id="awOther">Mình mở app khác</button><button class="btn primary" id="awLock">Mình chỉ khoá màn hình</button></div></div>`,
     onMount: (el) => {
-      $("#awLock", el).addEventListener("click", () => { closeSheet(); toast("Phiên tập trung vẫn đang chạy"); });
-      $("#awOther", el).addEventListener("click", () => { closeSheet(); failFocus(sec); });
-    } });
+      $("#awLock", el).addEventListener("click", () => { answered = true; closeSheet(); lock(); });
+      $("#awOther", el).addEventListener("click", () => { answered = true; closeSheet(); failFocus(back - at, at); });
+    },
+    onClose: () => { awayAsking = false; if (!answered) lock(); } }); // đóng mà không trả lời: tin bạn, coi như khoá màn hình
 }
-function failFocus(sec) {
-  state.focus = {}; save("focus", {}); bump("x", 1);
-  try { wakeLock?.release?.(); } catch {} wakeLock = null;
+function failFocus(awayMs, at) {
+  const f = state.focus; if (!f?.endAt) return;
+  const minutes = clamp(Math.floor((Math.min(at, f.endAt) - f.start) / 60000), 0, f.dur);
+  recordFocus(f, minutes, true);
   sfx("fail");
   if (state.view === "focus") renderFocus(); else render();
-  openSheet({ title: "Phiên tập trung đã dừng", html: `<div class="reward">${emptyIc("x")}
-    <p>Bạn rời app ${sec} giây để mở app khác nên phiên nghiêm dừng lại (−10 điểm hôm nay).</p>
+  openSheet({ title: "Phiên tập trung đã dừng", html: `<div class="reward"><div class="sc-cat">${catSvg("sad")}</div>
+    <p>Bạn rời app ${esc(awayTxt(awayMs))} để mở app khác nên phiên nghiêm dừng lại (−10 điểm hôm nay).</p>
+    ${minutes ? `<p class="small"><b>${minutes} phút</b> trước lúc rời app vẫn được ghi lại.</p>` : ""}
     <p class="muted small">Không sao cả, thử lại một phiên ngắn 15 phút nhé?</p>
     <div class="two" style="width:100%"><button class="btn" data-close>Để sau</button><button class="btn primary" data-act="focus-open">Thử lại</button></div></div>` });
+  checkGold();
 }
 
 // --- thống kê ---
@@ -90,11 +123,23 @@ const stv = { tab: "sum", off: 0 };
 const TABS_ST = [["sum", "Tổng"], ["day", "Ngày"], ["week", "Tuần"], ["month", "Tháng"], ["year", "Năm"]];
 function fmtMin(m) { m = Math.round(m); if (m < 60) return `${m} phút`; const h = Math.floor(m / 60), r = m % 60; return r ? `${h} giờ ${r} phút` : `${h} giờ`; }
 const shortMin = (m) => (m < 60 ? `${Math.round(m)}p` : `${Math.floor(m / 60)}g${Math.round(m % 60) ? String(Math.round(m % 60)).padStart(2, "0") : ""}`);
-const parisParts = (ts) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(ts)).map((x) => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, h: +p.hour, mi: +p.minute }; };
-function dayMinutes() { // phút tập trung theo ngày: từ nhật ký phiên, bù bằng thống kê ngày cũ
+const PARIS_FMT = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "numeric", hourCycle: "h23" });
+const parisParts = (ts) => { const p = Object.fromEntries(PARIS_FMT.formatToParts(new Date(ts)).map((x) => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, h: +p.hour % 24, mi: +p.minute }; };
+// một phiên có thể vắt qua nửa đêm (giờ Paris): chia phút theo đúng ngày và giờ đã học, để ngày, tuần, điểm luôn khớp nhau
+const spanCache = new WeakMap();
+function spanParts(s) {
+  let out = spanCache.get(s); if (out && out.m === s.m) return out.list;
+  const list = []; let ts = s.s, left = s.m, guard = 0;
+  while (left > 0 && guard++ < 600) { const p = parisParts(ts), take = Math.min(left, 60 - p.mi); list.push({ date: p.date, h: p.h, m: take }); left -= take; ts += take * 60000; }
+  spanCache.set(s, { m: s.m, list });
+  return list;
+}
+function spanDays(s) { const d = {}; for (const x of spanParts(s)) d[x.date] = (d[x.date] || 0) + x.m; return d; }
+const minIn = (s, from, to) => spanParts(s).reduce((n, x) => n + (x.date >= from && x.date <= to ? x.m : 0), 0);
+function dayMinutes() { // phút tập trung theo ngày: từ nhật ký phiên; ngày cũ chưa có nhật ký thì lấy số đã ghi trong thống kê ngày
   const map = {};
-  for (const s of state.sessions) { const d = parisParts(s.s).date; map[d] = (map[d] || 0) + s.m; }
-  for (const [d, x] of Object.entries(state.stats.days)) if ((x.f || 0) > (map[d] || 0)) map[d] = x.f;
+  for (const s of state.sessions) for (const x of spanParts(s)) map[x.date] = (map[x.date] || 0) + x.m;
+  for (const [d, x] of Object.entries(state.stats.days)) if (!(d in map) && (x.f || 0) > 0) map[d] = x.f;
   return map;
 }
 function periodOf(tab, off) {
@@ -120,13 +165,7 @@ function periodOf(tab, off) {
 function bucketValues(tab, per) {
   if (tab === "day") {
     const v = Array(24).fill(0);
-    for (const s of state.sessions) {
-      let ts = s.s, left = s.m;
-      while (left > 0) {
-        const p = parisParts(ts); if (p.date !== per.from) { if (p.date > per.from) break; ts += 60000; left--; continue; }
-        const take = Math.min(left, 60 - p.mi); v[p.h] += take; left -= take; ts += take * 60000;
-      }
-    }
+    for (const s of state.sessions) for (const x of spanParts(s)) if (x.date === per.from) v[x.h] += x.m;
     return v;
   }
   const dm = dayMinutes();
@@ -200,7 +239,7 @@ function renderStats() {
   $("#stNext").disabled = stv.off === 0;
   values = bucketValues(stv.tab, per); buckets = per.buckets;
   total = values.reduce((a, b) => a + b, 0);
-  sessions = state.sessions.filter((s) => { const d = parisParts(s.s).date; return d >= per.from && d <= per.to; }).length;
+  sessions = state.sessions.filter((s) => minIn(s, per.from, per.to) > 0).length;
   main.innerHTML = `<span class="label">${esc(TABS_ST.find((x) => x[0] === stv.tab)[1])}</span><div class="big-stat"><b>${esc(fmtMin(total))}</b><span class="muted">tập trung · ${sessions} phiên</span></div>
     <div class="chart" id="stChart">${barChart(values, buckets)}</div>
     <details><summary class="small muted">Xem dạng bảng</summary><table class="data-table"><tbody>${values.map((v, i) => (v ? `<tr><td>${esc(buckets[i].label)}</td><td>${esc(fmtMin(v))}</td></tr>` : "")).join("") || `<tr><td>Chưa có phiên nào</td><td></td></tr>`}</tbody></table></details>`;
@@ -209,7 +248,7 @@ function renderStats() {
 }
 function renderSubj(per) {
   const by = {};
-  for (const s of state.sessions) { const d = parisParts(s.s).date; if (!per || (d >= per.from && d <= per.to)) by[s.subj] = (by[s.subj] || 0) + s.m; }
+  for (const s of state.sessions) { const m = per ? minIn(s, per.from, per.to) : s.m; if (m > 0) by[s.subj] = (by[s.subj] || 0) + m; }
   const rows = Object.entries(by).sort((a, b) => b[1] - a[1]), max = rows[0]?.[1] || 1;
   $("#stSubj").innerHTML = `<span class="label">Theo môn</span>` + (rows.length ? `<ul class="subj-bars">${rows.map(([id, m]) => `<li><span>${esc(subjOf(id).name)}</span><span>${esc(fmtMin(m))}</span><span class="trk"><i style="width:${Math.max(4, Math.round((m / max) * 100))}%"></i></span></li>`).join("")}</ul>`
     : `<p class="muted small">Chưa có phiên tập trung nào trong khoảng này. Bấm “Tập trung” ở màn Hôm nay để bắt đầu.</p>`);

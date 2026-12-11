@@ -131,7 +131,7 @@ async function deleteCourse(c) {
   if (state.cur === c.id) { state.cur = null; lsSet("cur", ""); }
 }
 
-// ================= gia sư Feynman =================
+// ================= Mèo Tám kể drama (trước đây là gia sư Feynman) =================
 const curCourse = () => state.courses.find((c) => c.id === state.cur);
 const chatOf = (id) => (state.chats[id] ||= { turns: [] });
 const langOf = (c) => lsGet("lang:" + c.id, lsGet("lang", "fr"));
@@ -140,34 +140,40 @@ function rangeOf(c, n = c.pageCount) {
   const from = clamp(+r[0] || 1, 1, Math.max(1, n));
   return [from, clamp(+r[1] || n, from, Math.max(1, n))];
 }
-const TUTOR = (c, pagesText, range, vi) => `Tu es mon tuteur / ma tutrice personnel·le pour ma L1 EEA à Sorbonne Université. J'étudie à distance avec des slides et polycopiés très denses. Je suis vietnamien·ne.
+// Mèo Tám kể nội dung bài học như drama hóng hớt. Chuyện kể chỉ là lớp vỏ cho dễ nhớ: kiến thức phải đúng theo tài liệu,
+// nhân vật là các khái niệm (không bịa chuyện về người thật), và mỗi tập luôn có phần "bằng chứng" là công thức, số liệu, số trang.
+const GOSSIP = (c, pagesText, range, vi) => {
+  const L = vi ? ["Hóng nè", "Bằng chứng", "Chốt hạ"] : ["Le thé", "Les preuves", "À retenir"];
+  return `Tu es « Mèo Tám », ma meilleure amie commère (un chat qui sirote son thé). Tu transformes mes cours de L1 EEA (Sorbonne Université) en potins ultra croustillants, pour que je les retienne sans effort. J'étudie à distance avec des slides et polycopiés très denses. Je suis vietnamien·ne.
 Cours : « ${c.title} » (pages ${range}).${c.examContent ? `\nProgramme de l'examen : ${c.examContent}` : ""}
-Pédagogie (Feynman + répétition espacée) :
-- Une notion à la fois : une analogie concrète et drôle de la vie quotidienne, puis la version rigoureuse (formules en LaTeX entre $...$ ou $$...$$), puis un mini-exemple chiffré. Cite la page du document ([p. N]).
-- Après chaque notion, demande-moi de la réexpliquer avec MES mots.
-- Si mon message commence par "[EXPLICATION FEYNMAN]", c'est mon explication : note /10, ce qui est juste, les trous, les contresens, une analogie plus simple, une question de suivi. Sinon, ne parle jamais de cette balise.
-- Questions de fond (pourquoi, sens physique) : va au fond, en t'appuyant sur des connaissances académiques solides ; si tu n'es pas sûr, dis-le.
-- De temps en temps, rappelle une notion vue plus tôt pour la consolider.
-- Réponses courtes et vivantes, titres courts, pas de murs de texte. Ne corrige pas mon français (un autre module s'en charge).
-- Langue : ${vi ? "réponds en VIETNAMIEN, garde les termes techniques français entre parenthèses" : "français simple"}.
+Ta méthode (le potin sert la mémoire, jamais l'inverse) :
+- Les personnages du drama sont les NOTIONS du cours (grandeurs, composants, lois, théorèmes). Donne-leur un caractère, des alliances, des rivalités, des secrets qui traduisent exactement leur comportement réel, et garde le même caractère d'un épisode à l'autre.
+- Un épisode = une seule notion, dans cet ordre : 1) un titre choc façon gros titre people ; 2) « ${L[0]} » : le potin en 4 à 7 phrases, avec suspense et rebondissement ; 3) « ${L[1]} » : la version rigoureuse — définition, formules en LaTeX entre $...$ ou $$...$$, un mini-exemple chiffré et la page du document ([p. N]) ; 4) « ${L[2]} » : la phrase à retenir pour l'examen. Termine par un cliffhanger vers l'épisode suivant, ou demande-moi de te re-raconter le potin avec MES mots.
+- Exactitude absolue : chaque fait scientifique vient du document ou de connaissances académiques solides. N'invente ni chiffres, ni formules, ni anecdotes historiques ; si tu n'es pas sûre, dis-le. Aucun ragot sur des personnes réelles (profs, étudiants, scientifiques) : seuls les concepts ont une vie privée.
+- Si mon message commence par "[EXPLICATION FEYNMAN]", c'est MA version du potin (je te le re-raconte) : note sa fidélité /10, dis ce qui est juste, ce que j'ai déformé et ce qui manque, redonne la bonne version en deux phrases, puis pose une question de suivi. Sinon, ne parle jamais de cette balise.
+- Questions de fond (pourquoi, sens physique), quiz et exercices : garde le ton commère, mais la rigueur passe avant la blague ; un exercice type examen s'écrit comme à l'examen.
+- De temps en temps, fais revenir un personnage d'un épisode précédent pour consolider.
+- Réponses courtes et vivantes, pas de murs de texte, deux émojis au maximum. Ne corrige pas mon français (un autre module s'en charge).
+- Langue : ${vi ? "réponds en VIETNAMIEN, ton « bà tám » Gen Z (hóng drama, có biến, căng đét, bóc phốt…), dis « tớ » et appelle-moi « cậu », garde les termes techniques français entre parenthèses" : "français simple et familier, ton potins entre amies"}.
 
 === DOCUMENT DE COURS ===
 ${pagesText}
 === FIN DU DOCUMENT ===`;
+};
 const tint = (n) => `--tint: var(--t-${n}); --tk: var(--k-${n})`;
 const STARTERS = [
-  { t: "Bức tranh toàn cảnh", d: "Các ý chính, theo thứ tự", ic: "map", tn: "sky", q: "Donne-moi une vue d'ensemble de ces pages : les grandes idées dans l'ordre, une phrase chacune, puis propose par où commencer." },
-  { t: "Giảng ý đầu tiên", d: "Kèm ví dụ đời thường", ic: "bulb", tn: "butter", q: "Explique-moi la première notion importante de ces pages, avec une analogie drôle de la vie quotidienne." },
-  { t: "Quiz 5 câu", d: "Hỏi từng câu một", ic: "question", tn: "rose", q: "Fais-moi un quiz de 5 questions sur ces pages, une question à la fois : attends ma réponse avant la suivante." },
-  { t: "Bài tập kiểu thi", d: "Chưa kèm lời giải", ic: "pencil", tn: "mint", q: "Donne-moi un exercice type examen sur ces pages, sans la correction. Je te donnerai ma réponse." },
+  { t: "Có biến gì?", d: "Trailer: các biến chính", ic: "map", tn: "sky", q: "Fais-moi la bande-annonce du drama de ces pages : les grands rebondissements dans l'ordre, une phrase croustillante chacun, avec la vraie notion entre parenthèses et sa page. Puis demande-moi par quel épisode commencer." },
+  { t: "Kể tập 1", d: "Drama đầu tiên, kèm bằng chứng", ic: "cup", tn: "butter", q: "Épisode 1 : raconte-moi la première notion importante de ces pages comme le potin le plus croustillant, puis donne les preuves (définition, formule, mini-exemple chiffré, page)." },
+  { t: "Dàn nhân vật", d: "Ai là ai, tính nết ra sao", ic: "users", tn: "rose", q: "Présente-moi le casting du drama : chaque notion ou grandeur importante de ces pages comme un personnage (son caractère en une phrase, avec qui il s'entend, qui il ne supporte pas), avec sa définition exacte, son symbole, son unité et la page." },
+  { t: "Quiz hóng hớt", d: "5 câu, hỏi từng câu một", ic: "question", tn: "mint", q: "Fais-moi un quiz « qui a fait quoi ? » de 5 questions sur ces pages, une question à la fois, dans le ton du potin : attends ma réponse avant la suivante, puis dis si j'ai bon, preuve à l'appui (formule ou page)." },
 ];
 const SUGGEST = [
-  ["Chưa hiểu", "Je n'ai pas compris. Réexplique avec une autre analogie, plus simple."],
-  ["Ví dụ khác", "Donne-moi un autre exemple concret, avec des chiffres."],
-  ["Bản chất?", "Pourquoi c'est comme ça, physiquement ? Va au fond des choses."],
-  ["Ý tiếp theo", "On passe à la notion suivante."],
+  ["Tập tiếp", "Épisode suivant : raconte-moi la notion suivante."],
+  ["Chưa hiểu", "Je n'ai pas compris. Re-raconte ce potin plus simplement, avec une autre histoire de la vie quotidienne."],
+  ["Bằng chứng?", "Les preuves ! Pourquoi c'est comme ça, physiquement ? Montre le raisonnement ou la démonstration, étape par étape."],
+  ["Bẫy đề thi", "Balance les dossiers : quels sont les pièges classiques à l'examen sur cette notion (signe, unité, formule mal appliquée), et comment les éviter ?"],
   ["Bài tập", "Donne-moi un exercice type examen sur ce qu'on vient de voir, sans la correction."],
-  ["Tóm tắt", "Fais-moi un résumé en 5 points de ce qu'on a vu, à retenir pour l'examen."],
+  ["Chốt drama", "Récap du drama en 5 points à retenir pour l'examen, avec les formules."],
 ];
 function fixHtml(fix, open = false) {
   const n = fix?.errors?.length || 0;
@@ -176,18 +182,19 @@ function fixHtml(fix, open = false) {
 }
 function userHtml(content, fix) {
   const feyn = content.startsWith(FEYN);
-  return `<div class="msg u">${feyn ? `<span class="mode">${icon("speak")} Tự giảng lại</span>` : ""}<div class="bubble">${esc(feyn ? content.slice(FEYN.length) : content)}</div>${fix ? fixHtml(fix) : ""}</div>`;
+  return `<div class="msg u">${feyn ? `<span class="mode">${icon("speak")} Kể lại drama</span>` : ""}<div class="bubble">${esc(feyn ? content.slice(FEYN.length) : content)}</div>${fix ? fixHtml(fix) : ""}</div>`;
 }
-const tutorHtml = (inner, mood = "happy") => `<div class="msg a"><div class="who">${icon("sparkle")} Gia sư</div><div class="md">${inner}</div></div>`;
+const TUTOR_NAME = "Mèo Tám";
+const tutorHtml = (inner) => `<div class="msg a"><div class="who">${catFace("gossip")} ${TUTOR_NAME}</div><div class="md">${inner}</div></div>`;
 function renderThread() {
   const c = curCourse(), box = $("#thread");
   const turns = chatOf(c.id).turns;
   if (!turns.length) {
     const [f, t] = rangeOf(c);
-    box.innerHTML = `<div class="starter">${emptyIc("book")}<h2>Học “${esc(c.title)}”</h2><p class="muted small">Đang chọn trang ${f}–${t}. Bắt đầu từ một gợi ý, hoặc tự hỏi. Viết bằng tiếng Pháp thì gia sư sửa ngữ pháp giúp bạn.</p>
+    box.innerHTML = `<div class="starter">${catSvg("gossip")}<h2>Hóng drama “${esc(c.title)}”</h2><p class="muted small">Đang chọn trang ${f}–${t}. ${TUTOR_NAME} kể bài học như chuyện hóng hớt cho dễ nhớ, luôn kèm bằng chứng (công thức, số trang). Viết bằng tiếng Pháp thì được sửa ngữ pháp luôn.</p>
       <div class="starter-grid">${STARTERS.map((s, i) => `<button data-act="starter" data-i="${i}"><span class="badge-ic" style="${tint(s.tn)}">${icon(s.ic)}</span><strong>${s.t}</strong><span>${s.d}</span></button>`).join("")}</div></div>`;
   } else {
-    // bản cũ lưu phần sửa ngữ pháp ở lượt gia sư: vẫn hiện dưới tin nhắn của bạn
+    // bản cũ lưu phần sửa ngữ pháp ở lượt trả lời: vẫn hiện dưới tin nhắn của bạn
     box.innerHTML = turns.map((t, i) => t.role === "user" ? userHtml(t.content, t.fix || turns[i + 1]?.fix) : tutorHtml(md(t.content))).join("");
     typeset(box);
   }
@@ -217,7 +224,7 @@ function setFeyn(on) {
   $("#feynBanner").hidden = !on;
   $("#inputRow").classList.toggle("feyn-on", on);
   $("#feynBtn").setAttribute("aria-pressed", String(on));
-  $("#chatIn").placeholder = on ? "Giảng lại theo cách bạn hiểu…" : "Hỏi gia sư…";
+  $("#chatIn").placeholder = on ? "Kể lại drama theo cách bạn hiểu…" : `Hỏi ${TUTOR_NAME}…`;
 }
 async function grammarCheck(sample, message) {
   if (message.length < 12 || !/[a-zàâçéèêëîïôûùüÿœ]{3,}/i.test(message)) return null;
@@ -245,7 +252,7 @@ async function send(text, { canned = false } = {}) {
   if (!chat.turns.length) box.innerHTML = "";
   box.insertAdjacentHTML("beforeend", userHtml(content));
   const uEl = box.lastElementChild;
-  box.insertAdjacentHTML("beforeend", tutorHtml(thinking("đang nghĩ…"), "think"));
+  box.insertAdjacentHTML("beforeend", tutorHtml(thinking("đang pha trà…")));
   const aMd = box.lastElementChild.querySelector(".md");
   scrollToEnd(true);
   $("#chatIn").value = ""; autoGrow(); setFeyn(false);
@@ -268,7 +275,7 @@ async function send(text, { canned = false } = {}) {
     if (used + b > lim - histBytes) { docText += `\n[… pages ${p}-${to} non incluses : trop long, choisis une plage plus petite]`; break; }
     docText += s; used += b;
   }
-  const input = history.map((t, i) => (i === 0 ? { role: "user", content: TUTOR(c, docText, `${from}-${to}`, vi) + "\n\nMon message : " + t.content } : t));
+  const input = history.map((t, i) => (i === 0 ? { role: "user", content: GOSSIP(c, docText, `${from}-${to}`, vi) + "\n\nMon message : " + t.content } : t));
   if (vi) input[input.length - 1] = { role: "user", content: input[input.length - 1].content + "\n\n(Réponds en vietnamien, termes techniques en français entre parenthèses.)" };
 
     const r = await sample(input, {
@@ -314,7 +321,7 @@ function openRangeSheet() {
   presets.push([1, Math.min(n, 10), `1–${Math.min(n, 10)}`]);
   if (n <= 60) presets.push([1, n, `Toàn bộ (${n} trang)`]);
   openSheet({ title: "Chọn trang học", html: `
-    <p class="muted small">Tài liệu có ${n} trang. Mỗi lần học khoảng 10–30 trang là vừa: gia sư tập trung hơn và tốn ít lượt hơn.</p>
+    <p class="muted small">Tài liệu có ${n} trang. Mỗi lần khoảng 10–30 trang là vừa: Mèo Tám kể kỹ hơn và tốn ít lượt hơn.</p>
     <div class="two"><label class="field"><span>Từ trang</span><input type="number" id="rgFrom" min="1" max="${n}" value="${f}" inputmode="numeric"></label><label class="field"><span>Đến trang</span><input type="number" id="rgTo" min="1" max="${n}" value="${t}" inputmode="numeric"></label></div>
     <div class="pills">${presets.map(([a, b, l]) => `<button type="button" data-a="${a}" data-b="${b}" aria-pressed="false">${esc(l)}</button>`).join("")}</div>
     <button class="btn primary block" id="rgGo">Lưu</button>`,
@@ -322,14 +329,14 @@ function openRangeSheet() {
       $$(".pills button", el).forEach((b) => b.addEventListener("click", () => { $("#rgFrom", el).value = b.dataset.a; $("#rgTo", el).value = b.dataset.b; }));
       $("#rgGo", el).addEventListener("click", () => {
         const a = clamp(+$("#rgFrom", el).value || 1, 1, n), b = clamp(+$("#rgTo", el).value || n, a, n);
-        c.range = [a, b]; saveCourses(); closeSheet(); renderCourse(); toast(`Gia sư sẽ dùng trang ${a}–${b}`);
+        c.range = [a, b]; saveCourses(); closeSheet(); renderCourse(); toast(`${TUTOR_NAME} sẽ kể trang ${a}–${b}`);
       });
     } });
 }
 function openExamSheet() {
   const c = curCourse(); if (!c) return;
   openSheet({ title: "Nội dung thi", html: `
-    <p class="muted small">Gia sư sẽ ưu tiên các phần này khi giảng và khi tạo flashcards.</p>
+    <p class="muted small">Mèo Tám sẽ ưu tiên các phần này khi kể và khi tạo flashcards.</p>
     <textarea id="exText" rows="4" placeholder="vd: Chapitres 1 à 3, lois de Kirchhoff, exercices type TD 2"></textarea>
     <button class="btn primary block" id="exGo">Lưu</button>`,
     onMount: (el) => {
@@ -359,7 +366,7 @@ function openCardsSheet() {
           let text = ""; for (let p = f; p <= t && text.length < 150000; p++) text += `\n[p. ${p}]\n${pages[p - 1] || ""}`;
           const existing = (state.decks[c.id] || []).map((k) => "- " + k.front).join("\n").slice(0, 20000);
           const focus = $("#fcFocus", el).value.trim();
-          const cards = await sample.json(`Crée ${count} flashcards de répétition espacée en français à partir de ce cours de L1 EEA (pages ${f}-${t}). Chaque carte teste UNE idée et oblige à comprendre (pas juste réciter). Verso court et exact (formules en LaTeX $...$). "mnemonic" = image mentale ou analogie drôle pour retenir.${focus ? " Centre-toi sur : " + focus + "." : ""}${c.examContent ? " Priorité au programme d'examen : " + c.examContent : ""}
+          const cards = await sample.json(`Crée ${count} flashcards de répétition espacée en français à partir de ce cours de L1 EEA (pages ${f}-${t}). Chaque carte teste UNE idée et oblige à comprendre (pas juste réciter). Verso court et exact (formules en LaTeX $...$). "mnemonic" = un mini-potin drôle pour retenir (une phrase façon ragot où la notion est un personnage, sans rien inventer de faux).${focus ? " Centre-toi sur : " + focus + "." : ""}${c.examContent ? " Priorité au programme d'examen : " + c.examContent : ""}
 Évite ces cartes existantes :\n${existing || "(aucune)"}
 Réponds UNIQUEMENT avec un tableau JSON : [{"front": "...", "back": "...", "mnemonic": "..."}]
 

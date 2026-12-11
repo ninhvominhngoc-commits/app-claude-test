@@ -40,6 +40,10 @@
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z" fill="currentColor"/></symbol>
   <symbol id="i-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M16 11h1.6a2.2 2.2 0 0 1 0 4.4H15.6"/><path d="M4 20.5h13"/><path d="M8.5 3.5c-.8 1 .8 2 0 3.2M12.5 3.5c-.8 1 .8 2 0 3.2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.5-3.2 2.9-5 6-5s5.5 1.8 6 5"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.8c2 .6 3.2 2.2 3.5 4.7"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24" fill="currentColor" stroke="none"><ellipse cx="6.5" cy="11" rx="1.9" ry="2.5"/><ellipse cx="10" cy="6.8" rx="1.9" ry="2.6"/><ellipse cx="14.5" cy="6.8" rx="1.9" ry="2.6"/><ellipse cx="18" cy="11" rx="1.9" ry="2.5"/><path d="M12.2 11.5c2.6 0 5 2.7 5 5.2 0 1.8-1.3 2.8-2.8 2.8-.9 0-1.5-.5-2.2-.5s-1.3.5-2.2.5c-1.5 0-2.8-1-2.8-2.8 0-2.5 2.4-5.2 5-5.2z"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 7v12l5-2 6 2 5-2V5l-5 2z"/><path d="M9 5v12M15 7v12"/></symbol>
 </svg>
 
@@ -58,13 +62,14 @@
         <button class="icon-btn gear" data-act="settings" aria-label="Cài đặt"><svg class="i"><use href="#i-gear"></use></svg></button>
       </div>
     </div>
-    <section class="orb-hero" aria-label="Điểm hôm nay">
-      <button class="orb-btn" id="hOrb" data-act="quests"></button>
+    <section class="cat-hero" aria-label="Điểm hôm nay">
+      <span class="awning" aria-hidden="true"></span>
+      <button class="cat-btn" id="hCat" data-act="quests"></button>
       <button class="stat-row" id="hStats" data-act="quests"></button>
     </section>
     <section class="timer-card" aria-label="Đồng hồ tập trung">
       <button class="t-cap" id="wFocusLabel" data-act="focus-open">Tập trung</button>
-      <button class="lcd" id="wFocus" data-act="focus-open" aria-label="Mở màn tập trung"><span class="lcd-screen" id="wLcd"></span><span class="vh" id="wFocusState"></span><span class="vh" data-left></span></button>
+      <button class="lcd" id="wFocus" data-act="focus-open" aria-label="Mở màn tập trung"><svg class="lcd-ear l" viewBox="0 0 50 28" aria-hidden="true"><path class="e1" d="M3 29C5 15 11 5 18 2c2.6-1.1 5.4-.4 7.2 1.8C32 12 41 21 47 29"/><path class="e2" d="M11.5 27c1.5-8 4.5-14 8.5-17 5 5 9.5 10.5 13.5 17z"/></svg><svg class="lcd-ear r" viewBox="0 0 50 28" aria-hidden="true"><path class="e1" d="M3 29C5 15 11 5 18 2c2.6-1.1 5.4-.4 7.2 1.8C32 12 41 21 47 29"/><path class="e2" d="M11.5 27c1.5-8 4.5-14 8.5-17 5 5 9.5 10.5 13.5 17z"/></svg><span class="lcd-screen" id="wLcd"></span><span class="vh" id="wFocusState"></span><span class="vh" data-left></span></button>
       <div class="t-ctrl"><div class="stepper" id="hStepper"><button class="step" id="hMinus" aria-label="Bớt 5 phút">−</button><span id="hDur" aria-live="polite"></span><button class="step" id="hPlus" aria-label="Thêm 5 phút">+</button></div>
       <button class="pill-start" id="hStart"><svg class="i"><use href="#i-play"></use></svg><span id="hStartTxt">Bắt đầu</span></button></div>
       <button class="pill-strict" id="hStrict"><svg class="i"><use href="#i-lock"></use></svg><span>Tập trung nghiêm</span></button>
@@ -85,7 +90,7 @@
   <!-- HỌC -->
   <section id="v-study" class="view" hidden>
     <header class="page-h">
-      <div><h1>Học</h1><p class="muted">Gia sư Feynman và luyện đề thi</p></div>
+      <div><h1>Học</h1><p class="muted">Hóng drama bài học và luyện đề thi</p></div>
       <button class="icon-btn solid" id="sdAdd" data-act="add-course" aria-label="Thêm tài liệu"><svg class="i"><use href="#i-plus"></use></svg></button>
     </header>
     <div class="segmented" id="sdSeg" role="tablist" aria-label="Học">
@@ -179,16 +184,16 @@
   <header class="topbar"><div class="bar-in">
     <button class="icon-btn" data-go="study" aria-label="Quay lại"><svg class="i"><use href="#i-back"></use></svg></button>
     <div class="tb-title"><strong id="cTitle"></strong><button class="tb-sub" data-act="c-range" id="cRange"></button></div>
-    <div class="seg" id="cLang" role="group" aria-label="Ngôn ngữ giảng"><button data-lang="fr" aria-pressed="true">FR</button><button data-lang="vi" aria-pressed="false">VI</button></div>
+    <div class="seg" id="cLang" role="group" aria-label="Ngôn ngữ kể chuyện"><button data-lang="fr" aria-pressed="true">FR</button><button data-lang="vi" aria-pressed="false">VI</button></div>
     <button class="icon-btn" data-act="c-menu" aria-label="Tuỳ chọn"><svg class="i"><use href="#i-more"></use></svg></button>
   </div></header>
   <div class="thread-wrap"><div class="bar-in"><div class="thread" id="thread"></div></div></div>
   <footer class="composer"><div class="bar-in">
     <div class="suggest" id="suggest" aria-label="Gợi ý"></div>
-    <div class="mode-banner" id="feynBanner" hidden><svg class="i"><use href="#i-speak"></use></svg><span>Tự giảng lại: viết theo cách bạn hiểu, gia sư chấm /10</span><button class="icon-btn" id="feynOff" aria-label="Tắt chế độ tự giảng"><svg class="i"><use href="#i-x"></use></svg></button></div>
+    <div class="mode-banner" id="feynBanner" hidden><svg class="i"><use href="#i-speak"></use></svg><span>Kể lại drama theo cách bạn hiểu: Mèo Tám soi chỗ tam sao thất bản và chấm /10</span><button class="icon-btn" id="feynOff" aria-label="Tắt chế độ kể lại"><svg class="i"><use href="#i-x"></use></svg></button></div>
     <div class="input-row" id="inputRow">
-      <button class="icon-btn" id="feynBtn" aria-pressed="false" aria-label="Tự giảng lại (chấm điểm Feynman)" title="Tự giảng lại (chấm điểm)"><svg class="i"><use href="#i-speak"></use></svg></button>
-      <textarea id="chatIn" rows="1" placeholder="Hỏi gia sư…" aria-label="Tin nhắn"></textarea>
+      <button class="icon-btn" id="feynBtn" aria-pressed="false" aria-label="Kể lại drama (Mèo Tám chấm điểm)" title="Kể lại drama (chấm điểm)"><svg class="i"><use href="#i-speak"></use></svg></button>
+      <textarea id="chatIn" rows="1" placeholder="Hỏi Mèo Tám…" aria-label="Tin nhắn"></textarea>
       <button class="send" id="sendBtn" aria-label="Gửi" disabled><svg class="i"><use href="#i-send"></use></svg></button>
       <button class="send" id="stopBtn" aria-label="Dừng" hidden><svg class="i"><use href="#i-stop"></use></svg></button>
     </div>
@@ -232,7 +237,7 @@
     <span class="w-sub" id="fLevel"></span><span class="strict-badge" id="fBadge" hidden><svg class="i"><use href="#i-lock"></use></svg>Nghiêm</span>
   </div>
   <div class="bar-in focus-in">
-    <div class="f-orb" id="fOrb" aria-hidden="true"></div>
+    <div class="f-cat" id="fCat" aria-hidden="true"></div>
     <p class="f-cap" id="fElem"></p>
     <div id="fSetup" class="stack" style="gap:14px">
       <div><p class="w-sub" style="margin-bottom:8px">Môn học</p><div class="f-pick" id="fSubj"></div></div>
@@ -243,7 +248,7 @@
       <p class="f-hint" id="fHint"></p>
     </div>
     <div id="fRun" class="stack" style="gap:12px" hidden>
-      <div class="f-clock"><div class="lcd big"><span class="lcd-screen" id="fTime"></span></div><div class="f-prog" id="fRing"></div></div>
+      <div class="f-clock"><div class="lcd big"><svg class="lcd-ear l" viewBox="0 0 50 28" aria-hidden="true"><path class="e1" d="M3 29C5 15 11 5 18 2c2.6-1.1 5.4-.4 7.2 1.8C32 12 41 21 47 29"/><path class="e2" d="M11.5 27c1.5-8 4.5-14 8.5-17 5 5 9.5 10.5 13.5 17z"/></svg><svg class="lcd-ear r" viewBox="0 0 50 28" aria-hidden="true"><path class="e1" d="M3 29C5 15 11 5 18 2c2.6-1.1 5.4-.4 7.2 1.8C32 12 41 21 47 29"/><path class="e2" d="M11.5 27c1.5-8 4.5-14 8.5-17 5 5 9.5 10.5 13.5 17z"/></svg><span class="lcd-screen" id="fTime"></span></div><div class="f-prog" id="fRing"></div></div>
       <p class="f-goal-show" id="fGoalShow" hidden></p>
       <details class="f-notes"><summary id="fNotesSum">Chợt nhớ việc khác? Ghi lại để sau</summary>
         <div class="row" style="flex-wrap:nowrap"><input type="text" id="fNoteIn" maxlength="140" autocomplete="off" placeholder="vd: nhắn nhóm TP về lịch nộp" aria-label="Việc chợt nhớ"><button class="btn sm" id="fNoteAdd">Ghi</button></div>
@@ -276,7 +281,7 @@
 <div id="toast" role="status" hidden></div>
 <div class="sleep-gate" id="sleepGate" role="dialog" aria-modal="true" aria-labelledby="sgTitle" hidden>
   <div class="sg-in">
-    <div class="sg-orb" id="sgOrb" aria-hidden="true"></div>
+    <div class="sg-cat" id="sgCat" aria-hidden="true"></div>
     <h2 id="sgTitle">Đến giờ ngủ rồi</h2>
     <p id="sgTime"></p>
     <p>Ngủ đủ giấc giúp não cất bài đã học vào trí nhớ dài hạn. Đặt điện thoại xuống, mai học tiếp nhé.</p>

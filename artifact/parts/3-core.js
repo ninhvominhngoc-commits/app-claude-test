@@ -76,12 +76,15 @@ function toast(msg, ms = 3000) {
 }
 function showNotice(msg) { const n = $("#notice"); n.textContent = msg; n.hidden = !msg; }
 const sheetRoot = $("#sheetRoot");
-function openSheet({ title, html, onMount }) {
+let sheetOnClose = null; // gọi một lần khi tấm này đóng (kể cả khi bị tấm khác thay thế)
+function openSheet({ title, html, onMount, onClose }) {
+  const prev = sheetOnClose; sheetOnClose = null; prev?.();
   sheetRoot.innerHTML = `<div class="backdrop" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><header class="sheet-h"><h3>${esc(title)}</h3><button class="icon-btn" data-close aria-label="Đóng">${icon("x")}</button></header><div class="sheet-b">${html}</div></div>`;
   sheetRoot.hidden = false;
   sheetRoot.classList.remove("open");
   document.body.classList.add("noscroll");
   const el = sheetRoot.querySelector(".sheet");
+  sheetOnClose = onClose || null;
   onMount?.(el);
   requestAnimationFrame(() => requestAnimationFrame(() => sheetRoot.classList.add("open")));
   if (finePointer) el.querySelector("input[type=text], textarea")?.focus();
@@ -91,6 +94,7 @@ function closeSheet() {
   if (sheetRoot.hidden) return;
   sheetRoot.classList.remove("open"); sheetRoot.hidden = true; sheetRoot.innerHTML = "";
   document.body.classList.remove("noscroll");
+  const cb = sheetOnClose; sheetOnClose = null; cb?.();
 }
 sheetRoot.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeSheet(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
@@ -127,10 +131,10 @@ const saveDeck = (id) => save("deck-" + id, { cards: state.decks[id] || [] });
 const saveMail = () => save("mail", state.mail);
 const saveStatus = () => save("status", state.status || {});
 const saveStats = () => save("stats", state.stats);
-// ghi lại hoạt động trong ngày: r = thẻ đã ôn, m = tin nhắn với gia sư
-function bump(kind, n = 1) {
-  const t = todayISO(), days = state.stats.days;
-  (days[t] ||= { r: 0, m: 0 })[kind] = (days[t][kind] || 0) + n;
+// ghi lại hoạt động trong ngày: r = thẻ đã ôn, m = tin nhắn với Mèo Tám, f = phút tập trung, fe = lần kể lại, p = bài luyện đề, x = phiên nghiêm bỏ dở
+function bump(kind, n = 1, day = "") {
+  const t = todayISO(), d = day || t, days = state.stats.days;
+  (days[d] ||= { r: 0, m: 0 })[kind] = (days[d][kind] || 0) + n;
   const keep = addDays(t, -120);
   for (const d of Object.keys(days)) if (d < keep) delete days[d];
   saveStats();
@@ -183,7 +187,8 @@ async function loadData() {
     dataReady = true;
     const cur = lsGet("cur");
     if (cur && state.courses.some((c) => c.id === cur)) state.cur = cur;
-    if (state.focus?.endAt && state.focus.endAt <= Date.now()) finishFocus(true);
+    // phiên đang dở lúc mở lại app: phiên nghiêm mà trang bị đóng hay tải lại trong lúc vắng mặt thì vẫn phải trả lời "bạn vừa đi đâu" rồi mới tính
+    if (state.focus?.endAt) { if (state.focus.endAt <= Date.now()) { if (!strictHold()) finishFocus(true); } else checkAway(); }
     if (START === "course" && state.cur && state.view !== "course") show("course"); else render();
     checkRules("load");
   }

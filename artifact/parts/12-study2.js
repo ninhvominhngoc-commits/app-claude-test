@@ -124,6 +124,9 @@ Réponds UNIQUEMENT avec un JSON : {"statement": "énoncé Markdown + LaTeX entr
   } catch (err) { dr.phase = "err"; dr.err = sampleErr(err); }
   if (state.view === "drill") renderDrill();
 }
+// ảnh xem trước bài làm: thu hồi địa chỉ cũ mỗi lần vẽ lại để không giữ ảnh trong bộ nhớ
+let drUrls = [];
+function drThumbs() { drUrls.forEach((u) => URL.revokeObjectURL(u)); drUrls = dr.photos.map((f) => URL.createObjectURL(f)); return drUrls.map((u) => `<img alt="" src="${u}">`).join(""); }
 function renderDrill() {
   const e = examOf(dr.examId), body = $("#drBody");
   if (!e) { body.innerHTML = `<div class="empty"><p>Chọn một đề trong tab Học → Luyện đề.</p></div>`; return; }
@@ -141,7 +144,7 @@ function renderDrill() {
     const busy = dr.phase === "grading";
     body.innerHTML = prob + `<div class="card"><label class="field"><span>Bài làm của bạn</span><textarea id="drAns" rows="9" placeholder="Viết như trong phòng thi: định luật dùng, biểu thức chữ, thay số, đơn vị, kết luận…" ${busy ? "disabled" : ""}></textarea></label>
       <label class="drop" id="drDrop">${icon("image")}<span id="drPhText">Hoặc chụp bài làm viết tay (tối đa 4 ảnh)</span><input type="file" id="drPhotos" class="vh" accept="image/*" multiple ${busy ? "disabled" : ""}></label>
-      <div class="thumbs" id="drThumbs">${dr.photos.map((f) => `<img alt="" src="${URL.createObjectURL(f)}">`).join("")}</div>
+      <div class="thumbs" id="drThumbs">${drThumbs()}</div>
       <button class="btn primary block" id="drSubmit" ${busy ? "disabled" : ""}>${busy ? "Đang chấm…" : "Nộp bài để chấm"}</button>
       ${busy ? `<div>${thinking("Claude đang chấm như giám khảo…")}</div>` : ""}</div>`;
     $("#drAns").value = state.drill.cur?.answer || "";
@@ -206,7 +209,7 @@ $("#drBody").addEventListener("click", (e) => {
 $("#drBody").addEventListener("change", (e) => {
   if (e.target.id !== "drPhotos") return;
   dr.photos = [...e.target.files].slice(0, 4);
-  $("#drThumbs").innerHTML = dr.photos.map((f) => `<img alt="" src="${URL.createObjectURL(f)}">`).join("");
+  $("#drThumbs").innerHTML = drThumbs();
   $("#drPhText").textContent = dr.photos.length ? `${dr.photos.length} ảnh bài làm` : "Hoặc chụp bài làm viết tay (tối đa 4 ảnh)";
 });
 let drSaveT = 0;
@@ -260,7 +263,7 @@ function openMoodle() {
 async function openGuide(id) {
   const a = state.agenda.find((x) => x.id === id); if (!a) return;
   const el = openSheet({ title: "Hướng dẫn làm việc này", html: `<p class="small muted">${esc(a.title)}${a.date ? ` · ${esc(longDate(a.date))}${a.time ? " " + esc(a.time) : ""} (${esc(countdown(a.date))})` : ""}</p><div class="md" id="gdOut">${a.guide ? md(a.guide) : thinking("Claude đang chia nhỏ công việc…")}</div>
-    <div class="two"><button class="btn" data-act="focus-open">${icon("play")} Tập trung làm luôn</button><button class="btn primary" data-act="ev-done" data-id="${esc(id)}">${icon("check")} Đã xong</button></div>` });
+    <div class="two"><button class="btn" data-act="focus-open">${icon("play")} Tập trung làm luôn</button><button class="btn primary" data-act="ev-done" data-id="${esc(id)}">${a.done ? `${icon("x")} Đánh dấu chưa xong` : `${icon("check")} Đã xong`}</button></div>` });
   const out = $("#gdOut", el);
   if (a.guide) { typeset(out); return; }
   const sample = await getSample(); if (!sample) { out.innerHTML = `<p class="err">${esc(NEED_CLAUDE)}</p>`; return; }

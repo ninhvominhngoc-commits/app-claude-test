@@ -17,7 +17,7 @@
     get: async () => { if (cfg.slowDb) await new Promise((r) => setTimeout(r, cfg.slowDb)); if (cfg.dbFail) throw { code: "unavailable" }; return { docs: [...store.keys()].filter((k) => k.startsWith(p + "/") && !k.slice(p.length + 1).includes("/")).map((k) => ({ id: k.slice(p.length + 1), data: () => clone(store.get(k)) })) }; } }) };
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
   const plus = (n) => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-  const answer = cfg.answer || "## La diode, un clapet anti-retour\nImagine une **porte de métro** qui ne tourne que dans un sens [p. 2]. Le courant passe si $V_D > 0{,}6\\,V$.\n\n$$I = I_s\\left(e^{V/V_T}-1\\right)$$\n\n- Sens passant : ça conduit\n- Sens bloqué : presque rien\n\n> Astuce : pense au clapet d'une pompe à vélo.\n\nÀ toi : explique-moi avec tes mots ?";
+  const answer = cfg.answer || "## SCANDALE : la diode ne laisse passer que dans UN sens\n**Le thé** : Madame Diode joue la **videuse** du circuit [p. 2]. Le courant n'entre que si $V_D > 0{,}6\\,V$.\n\n**Les preuves** :\n\n$$I = I_s\\left(e^{V/V_T}-1\\right)$$\n\n- Sens passant : ça conduit\n- Sens bloqué : presque rien\n\n> **À retenir** : un seul sens, seuil $0{,}6\\,V$.\n\nÀ toi : re-raconte-moi ce potin ?";
   const wait = (ms, signal) => new Promise((res, rej) => { const t = setTimeout(res, ms); signal?.addEventListener("abort", () => { clearTimeout(t); rej({ code: "cancelled" }); }); });
   async function sample(input, opts = {}) {
     window.__calls.push({ kind: "sample", input: clone(input), opts: { cache: opts.cache, modelTier: opts.modelTier } });

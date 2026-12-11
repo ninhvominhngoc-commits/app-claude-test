@@ -1,4 +1,4 @@
-// ================= hướng Opal: điểm trong ngày, quả cầu lửa, khung giờ học / giờ ngủ, phân tích tuần =================
+// ================= điểm trong ngày, khung giờ học / giờ ngủ, phân tích tuần =================
 // Trang web không chặn được app khác trên điện thoại. Thay vào đó: khung giờ học tự bắt đầu phiên khi bạn mở app trong giờ,
 // giờ ngủ che app lại và nhắc đi ngủ, còn phiên nghiêm thì không có nút dừng sớm.
 
@@ -8,32 +8,6 @@ function dayScore(d = todayISO()) {
   const pR = r >= 10 || (d === todayISO() && r > 0 && totalDue() === 0) ? 1 : Math.min(1, r / 10);
   const parts = [Math.round(60 * Math.min(1, f / 25)), Math.round(25 * pR), 15 * pr], pen = Math.min(30, 10 * br);
   return { score: clamp(parts[0] + parts[1] + parts[2] - pen, 0, 100), parts, pen, br, f, r, pr };
-}
-
-// --- quả cầu lửa: càng nhiều điểm càng sáng, lửa bên trong càng cao ---
-const mixHex = (a, b, t) => "#" + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, "0")).join("");
-const ORB_LO = ["#fff4ee", "#ffd9ca", "#f2b2a3", "#d99aa3"], ORB_HI = ["#fffbe8", "#ffb347", "#ff6a4d", "#e0386f"];
-const ORB_NIGHT = ["#fbf5ff", "#dcc8ff", "#a77bf0", "#6f43c0"];
-let orbN = 0;
-function orbSvg(level = 0.5, o = {}) {
-  const t = clamp(level, 0, 1), n = ++orbN, night = !!o.night;
-  const [c0, c1, c2, c3] = night ? ORB_NIGHT : ORB_LO.map((c, i) => mixHex(c, ORB_HI[i], t));
-  const glow = night ? 0.7 : 0.3 + 0.7 * t, grow = night ? 1 : 0.6 + 0.4 * t;
-  const core = night
-    ? `<path d="M112 70a34 34 0 1 0 26 54 28 28 0 1 1-26-54z" fill="#fff8ee" opacity=".9"/>`
-    : `<g class="orb-grow" transform="translate(100 142) scale(${grow.toFixed(3)}) translate(-100 -142)"><g class="orb-flame">
-<path d="M100 142c-24 0-35-18-29-36 4-12 14-18 16-32 8 8 10 16 9 24 7-10 11-22 9-36 16 12 28 32 24 52-3 18-14 28-29 28z" fill="url(#ofl${n})" opacity="${(0.45 + 0.4 * t).toFixed(2)}"/>
-<path d="M100 138c-12 0-18-10-14-22 3-8 9-12 10-20 6 8 8 14 7 20 5-4 9-10 9-16 8 10 8 24 2 32-4 4-8 6-14 6z" fill="#fffdf2" opacity="${(0.55 + 0.35 * t).toFixed(2)}"/></g></g>`;
-  return `<svg class="orb ${o.cls || ""}" viewBox="0 0 200 200" aria-hidden="true"><defs>
-<radialGradient id="oh${n}"><stop offset=".42" stop-color="${c2}" stop-opacity=".55"/><stop offset=".68" stop-color="${c1}" stop-opacity=".22"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient>
-<radialGradient id="os${n}" cx=".42" cy=".36" r=".72" fx=".4" fy=".32"><stop offset="0" stop-color="${c0}"/><stop offset=".42" stop-color="${c1}"/><stop offset=".8" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient>
-<linearGradient id="ofl${n}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3c4"/><stop offset=".7" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffd27a" stop-opacity=".2"/></linearGradient>
-<clipPath id="oc${n}"><circle cx="100" cy="100" r="60"/></clipPath></defs>
-<circle class="orb-halo" cx="100" cy="100" r="98" fill="url(#oh${n})" opacity="${glow.toFixed(2)}"/>
-<circle cx="100" cy="100" r="60" fill="url(#os${n})"/>
-<g clip-path="url(#oc${n})">${core}</g>
-<ellipse cx="78" cy="72" rx="17" ry="10" transform="rotate(-32 78 72)" fill="#fff" opacity=".55"/>
-<circle cx="100" cy="100" r="59.2" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/></svg>`;
 }
 
 // --- khung giờ (giống lịch phiên tự động): học = tự bắt đầu phiên khi mở app; ngủ = che app, nhắc đi ngủ ---
@@ -58,8 +32,13 @@ function ruleActive(r, ts = Date.now()) {
   return (r.days.includes(wd) && min >= a) || (r.days.includes((wd + 6) % 7) && min < b); // qua nửa đêm
 }
 function ruleEnd(r, ts = Date.now()) { // thời điểm kết thúc khung đang diễn ra
-  let left = hmOf(r.to) - nowParis(ts).min; if (left <= 0) left += 1440;
-  return Math.floor(ts / 60000) * 60000 + left * 60000;
+  const to = hmOf(r.to);
+  let left = to - nowParis(ts).min; if (left <= 0) left += 1440;
+  let end = Math.floor(ts / 60000) * 60000 + left * 60000;
+  // hai đêm đổi giờ mỗi năm (cuối tháng 3, cuối tháng 10) đồng hồ Paris nhảy một giờ: chỉnh lại để khung kết thúc đúng giờ ghi trên đồng hồ
+  const off = to - nowParis(end).min;
+  if (off) { const fix = end + ((((off + 720) % 1440) + 1440) % 1440 - 720) * 60000; if (fix > ts && nowParis(fix).min === to) end = fix; }
+  return end;
 }
 const blockKey = (r) => `${r.id}@${parisParts(ruleEnd(r)).date}`;
 const liveRule = (kind) => ruleList().find((r) => r.kind === kind && ruleActive(r));
@@ -167,12 +146,14 @@ function checkSleep() {
   if (want) { $("#sgTime").textContent = `${r.name} ${hmTxt(r.from)} – ${hmTxt(r.to)} · còn ${leftTxt(ruleEnd(r) - Date.now())}`; if (gate.hidden) openSleepGate(r); }
   else if (!gate.hidden) closeSleepGate();
 }
+// phần còn lại của trang (trừ màn giờ ngủ, tấm hỏi lại và thông báo): tính theo anh em của màn giờ ngủ, không giả định trang nằm thẳng trong <body>
+const gateSiblings = () => [...$("#sleepGate").parentElement.children].filter((x) => !["sleepGate", "sheetRoot", "toast"].includes(x.id) && !["SCRIPT", "STYLE", "LINK", "TEMPLATE"].includes(x.tagName));
 function openSleepGate(r) {
   const gate = $("#sleepGate");
-  $("#sgOrb").innerHTML = orbSvg(1, { night: true });
+  $("#sgCat").innerHTML = catSvg("sleep", { zz: "#ffe9a8", zzOut: "none" });
   gate.dataset.rule = r.id; gate.hidden = false;
   document.body.classList.add("sleeping");
-  $$("body > *").forEach((x) => { if (!["sleepGate", "sheetRoot", "toast"].includes(x.id) && x.tagName !== "SCRIPT") x.inert = true; });
+  gateSiblings().forEach((x) => { x.inert = true; });
   let n = 5; const b = $("#sgSnooze");
   b.disabled = true; b.textContent = `Vẫn mở app (chờ ${n} giây)`;
   clearInterval(sgTimer);
@@ -183,7 +164,7 @@ function closeSleepGate() {
   clearInterval(sgTimer);
   $("#sleepGate").hidden = true;
   document.body.classList.remove("sleeping");
-  $$("body > *").forEach((x) => { x.inert = false; });
+  gateSiblings().forEach((x) => { x.inert = false; });
 }
 
 // --- phân tích tuần ---
@@ -196,12 +177,12 @@ function weekInsight() {
   const hours = Array(24).fill(0), since = Date.now() - 28 * 864e5, bySubj = {};
   let n = 0, len = 0, goals = 0, goalsDone = 0;
   for (const s of state.sessions) {
-    const d = parisParts(s.s).date;
-    if (s.s >= since) { let ts = s.s, left = s.m; while (left > 0) { const p = parisParts(ts), take = Math.min(left, 60 - p.mi); hours[p.h] += take; left -= take; ts += take * 60000; } }
-    if (d >= ws && d <= t) { n++; len += s.m; bySubj[s.subj] = (bySubj[s.subj] || 0) + s.m; if (s.goal) { goals++; if (s.done) goalsDone++; } }
+    if (s.s >= since) for (const x of spanParts(s)) hours[x.h] += x.m;
+    const m = minIn(s, ws, t);
+    if (m > 0) { n++; len += m; bySubj[s.subj] = (bySubj[s.subj] || 0) + m; if (s.goal) { goals++; if (s.done) goalsDone++; } }
   }
-  let best = -1, bestV = 0;
-  for (let h = 5; h < 24; h++) { const v = hours[h] + (hours[h + 1] || 0); if (v > bestV) { bestV = v; best = h; } }
+  let best = -1, bestV = 0; // khung 2 giờ học nhiều nhất, từ 5–7h tới 22–24h
+  for (let h = 5; h <= 22; h++) { const v = hours[h] + hours[h + 1]; if (v > bestV) { bestV = v; best = h; } }
   const top = Object.entries(bySubj).sort((a, b) => b[1] - a[1])[0];
   const broken = days.reduce((k, d) => k + (state.stats.days[d]?.x || 0), 0);
   const bestDay = days.reduce((b, d, i) => ((dm[d] || 0) > (b ? dm[b.d] || 0 : 0) ? { d, i } : b), null);
@@ -209,11 +190,11 @@ function weekInsight() {
 }
 const trendTxt = (w) => (w.prev ? `${w.total >= w.prev ? "↑" : "↓"} ${Math.abs(Math.round(((w.total - w.prev) / w.prev) * 100))}% so với tuần trước` : w.total ? "Tuần trước chưa có phiên nào" : "Chưa có phiên nào tuần này");
 const winTxt = (h) => `${h}–${h + 2}h ${h < 11 ? "sáng" : h < 13 ? "trưa" : h < 18 ? "chiều" : "tối"}`;
-function weekDots(w) {
+// cuộn phim tuần: 7 khung, mỗi khung một trái tim tô theo điểm ngày đó
+function weekFilm(w) {
   return w.days.map((d, i) => {
-    const s = w.scores[i], g = s === null ? 0 : s / 100;
-    const st = s ? ` style="--wc:${mixHex(ORB_LO[2], ORB_HI[2], g)};--wd:${mixHex(ORB_LO[3], ORB_HI[3], g)};--wg:${g.toFixed(2)}"` : "";
-    return `<span class="wk ${i === w.idx ? "today" : ""} ${s === null ? "fut" : ""}"><small>${WD2[i]}</small><i${st}></i></span>`;
+    const s = w.scores[i];
+    return `<span class="wk ${i === w.idx ? "today" : ""} ${s === null ? "fut" : ""}"><small>${WD2[i]}</small>${heartOne(s === null ? 0 : s / 100)}</span>`;
   }).join("");
 }
 function renderHomeInsight() {
@@ -221,12 +202,13 @@ function renderHomeInsight() {
   const w = weekInsight();
   el.setAttribute("aria-label", `Tuần này: ${fmtMin(w.total)} tập trung, ${trendTxt(w)}, điểm trung bình ${w.avg}. Xem phân tích`);
   el.innerHTML = `<span class="ins-h"><span class="label">Tuần này</span>${icon("chevron", "xs")}</span>
-    <span class="wk-dots" aria-hidden="true">${weekDots(w)}</span>
+    <span class="film" aria-hidden="true">${weekFilm(w)}</span>
     <span class="ins-line"><b>${esc(fmtMin(w.total))}</b> · ${esc(trendTxt(w))}</span>`;
 }
 function suggestion(w) {
-  const covered = w.best >= 0 && ruleList().some((r) => r.on && r.kind === "study" && hmOf(r.from) <= w.best * 60 + 60 && hmOf(r.to) >= w.best * 60 + 60);
-  if (w.best >= 0 && !covered) return { t: `Bạn tập trung nhiều nhất vào khoảng ${winTxt(w.best)}. Đặt khung giờ học lúc này để thành thói quen?`, b: `<button class="btn sm primary" data-act="rule-new" data-from="${String(w.best).padStart(2, "0")}:00" data-to="${String(w.best + 2).padStart(2, "0")}:00">${icon("plus")} Tạo khung giờ</button>` };
+  const mid = w.best * 60 + 60, hh = (h) => String(h % 24).padStart(2, "0") + ":00";
+  const covered = w.best >= 0 && ruleList().some((r) => { if (!r.on || r.kind !== "study") return false; const a = hmOf(r.from), b = hmOf(r.to); return a < b ? a <= mid && b >= mid : a <= mid || b >= mid; });
+  if (w.best >= 0 && !covered) return { t: `Bạn tập trung nhiều nhất vào khoảng ${winTxt(w.best)}. Đặt khung giờ học lúc này để thành thói quen?`, b: `<button class="btn sm primary" data-act="rule-new" data-from="${hh(w.best)}" data-to="${hh(w.best + 2)}">${icon("plus")} Tạo khung giờ</button>` };
   if (w.broken) return { t: `Tuần này có ${w.broken} phiên bỏ dở. Thử phiên ngắn 15 phút ở chế độ nghiêm: ngắn mà trọn vẹn vẫn tốt hơn.`, b: "" };
   if (w.prev && w.total < w.prev) return { t: "Tuần này đang ít hơn tuần trước. Một phiên 25 phút hôm nay là đủ để giữ nhịp.", b: `<button class="btn sm primary" data-act="focus-open">${icon("play")} Tập trung</button>` };
   if (w.total) return { t: `Giữ nhịp này nhé!${w.bestDay ? ` Ngày tốt nhất tuần: ${WD2[w.bestDay.i]} (${fmtMin(dayMinutes()[w.bestDay.d] || 0)}).` : ""}`, b: "" };
@@ -238,7 +220,7 @@ function renderStatsInsight(on) {
   const w = weekInsight(), s = suggestion(w);
   el.innerHTML = `<span class="label">Phân tích tuần này</span>
     <div class="ins-top"><b>${esc(fmtMin(w.total))}</b><span class="muted small">${esc(trendTxt(w))}</span></div>
-    <div class="wk-dots">${weekDots(w)}</div>
+    <div class="film" aria-hidden="true">${weekFilm(w)}</div>
     <div class="ins-grid">
       <div><small>Điểm TB</small><b>${w.avg}</b></div>
       <div><small>Giờ học tốt</small><b>${w.best >= 0 ? esc(winTxt(w.best)) : "—"}</b></div>

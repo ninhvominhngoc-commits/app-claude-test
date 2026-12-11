@@ -111,7 +111,7 @@ $$("#cLang button").forEach((b) => b.addEventListener("click", () => {
   const c = curCourse(); if (!c) return;
   lsSet("lang:" + c.id, b.dataset.lang); lsSet("lang", b.dataset.lang);
   $$("#cLang button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  toast(b.dataset.lang === "vi" ? "Gia sư sẽ giảng bằng tiếng Việt" : "Gia sư giảng bằng tiếng Pháp");
+  toast(b.dataset.lang === "vi" ? "Mèo Tám sẽ kể bằng tiếng Việt" : "Mèo Tám kể bằng tiếng Pháp");
 }));
 // ôn
 $("#flash").addEventListener("click", flipCard);

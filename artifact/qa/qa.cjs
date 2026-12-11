@@ -11,19 +11,46 @@ const LIBMAP = {
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js": "pdfjs-dist/build/pdf.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js": "pdfjs-dist/build/pdf.worker.min.js",
 };
+// phông chữ: Google Fonts không tới được trong môi trường thử, nên nếu có gói @fontsource cài sẵn thì phục vụ từ đó (không có thì trang dùng phông dự phòng)
+const FONT_PKGS = [["baloo-2", [600, 700, 800]], ["nunito", [500, 600, 700, 800, 900]]];
+let FONT_CSS = null;
+function fontCss() {
+  if (FONT_CSS !== null) return FONT_CSS;
+  FONT_CSS = "";
+  for (const [pkg, ws] of FONT_PKGS) for (const w of ws) {
+    const f = path.join(LIB, "@fontsource", pkg, `${w}.css`);
+    if (fs.existsSync(f)) FONT_CSS += fs.readFileSync(f, "utf8").replace(/url\(\.\/files\//g, `url(https://fonts.gstatic.com/fs/${pkg}/files/`);
+  }
+  return FONT_CSS;
+}
+// Giờ chạy: mặc định cả bộ dùng đồng hồ giả bắt đầu lúc 14:00 thứ Năm (giờ Paris) để kết quả không phụ thuộc lúc chạy.
+// CLOCK=real: chạy theo giờ thật; CLOCK=<ISO>: bắt đầu từ giờ khác (vd 2026-12-10T22:20:00Z để thử ban đêm).
+const CLOCK = process.env.CLOCK === "real" ? null : process.env.CLOCK || "2026-12-10T13:00:00Z";
+// (Không sửa Date của Node: Playwright dùng giờ thật của Node để đồng bộ đồng hồ giả trong trang.) Bài thử lấy "giờ của trang" qua NOW() / NOWD().
+const SHIFT = CLOCK ? new Date(CLOCK).getTime() - Date.now() : 0;
+const NOW = () => Date.now() + SHIFT, NOWD = () => new Date(NOW());
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? "  → " + detail : ""}`); };
 let browser;
 const errors = [];
 
-async function open({ scheme = "light", cfg = {}, width = 390, height = 844, seed = false, hash = "", mobile = true, reduce = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile, colorScheme: scheme, reducedMotion: reduce ? "reduce" : "no-preference", userAgent: devices["iPhone 13"].userAgent });
+async function open({ scheme = "light", cfg = {}, width = 390, height = 844, seed = false, hash = "", mobile = true, reduce = false, clock = null } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(process.env.DSF || 1), isMobile: mobile, hasTouch: mobile, colorScheme: scheme, reducedMotion: reduce ? "reduce" : "no-preference", userAgent: devices["iPhone 13"].userAgent });
+  const t0 = clock ? new Date(clock) : SHIFT ? NOWD() : null; // đồng hồ giả trong trang (giờ vẫn trôi tự nhiên): theo giờ của cả bộ, hoặc giờ riêng của bài thử
+  if (t0) await ctx.clock.install({ time: t0 });
   await ctx.addInitScript((c) => { sessionStorage.setItem("__cfg", JSON.stringify(c)); }, cfg);
   await ctx.addInitScript({ path: path.join(__dirname, "mock.js") });
+  // ở chế độ tối, trình xem artifact đặt data-theme="dark" và color-scheme: dark ngay trên thẻ gốc: bài thử "dark" làm y như vậy
+  if (scheme === "dark") await ctx.addInitScript(() => {
+    const apply = () => { const r = document.documentElement; if (!r) return false; r.setAttribute("data-theme", "dark"); r.style.colorScheme = "dark"; return true; };
+    if (!apply()) new MutationObserver((_, o) => { if (apply()) o.disconnect(); }).observe(document, { childList: true }); // thẻ gốc chưa có lúc script này chạy
+  });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`[${scheme}] pageerror: ${e.message}`));
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|ERR_|fonts\.g/.test(m.text())) errors.push(`[${scheme}] console: ${m.text()}`); });
   await p.route("https://app.test/**", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: DOC }));
+  await p.route("https://fonts.googleapis.com/**", (r) => r.fulfill({ contentType: "text/css; charset=utf-8", body: fontCss() }));
+  await p.route("https://fonts.gstatic.com/**", (r) => { const m = r.request().url().match(/\/fs\/([\w-]+)\/files\/([\w.-]+)$/), f = m && path.join(LIB, "@fontsource", m[1], "files", m[2]); return f && fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith("woff2") ? "font/woff2" : "font/woff", headers: { "access-control-allow-origin": "*" } }) : r.abort(); });
   await p.route("https://cdnjs.cloudflare.com/**", (r) => { const f = LIBMAP[r.request().url()]; return f ? r.fulfill({ path: path.join(LIB, f), contentType: "text/javascript" }) : r.abort(); });
   await p.route("https://cdn.jsdelivr.net/npm/mathjax@3.2.2/**", (r) => { const rel = r.request().url().split("mathjax@3.2.2/")[1]; const f = path.join(LIB, "mathjax", rel); return fs.existsSync(f) ? r.fulfill({ path: f, contentType: "text/javascript" }) : r.abort(); });
   await p.goto("https://app.test/" + hash, { waitUntil: "load" });
@@ -46,6 +73,82 @@ async function axe(p, label) {
   return r;
 }
 
+// Chữ không được tràn khỏi khung chứa nó (phần tử gần nhất có viền hoặc nền), cũng không bị cắt cụt mà không có dấu "…".
+const spill = (p) => p.evaluate(() => {
+  const out = [];
+  const name = (el) => (el.id ? "#" + el.id : el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""));
+  const seen = (c) => c && c !== "transparent" && !/,\s*0\)$/.test(c);
+  const boxed = (cs) => (parseFloat(cs.borderLeftWidth) > 0 && cs.borderLeftStyle !== "none" && seen(cs.borderLeftColor)) || seen(cs.backgroundColor) || cs.backgroundImage !== "none";
+  for (const el of document.querySelectorAll("#main *, .tabbar *, .topbar *, #sheetRoot *, #sleepGate *, #toast")) {
+    if (el.closest("svg, [hidden], mjx-container, .sr-only")) continue;
+    const texts = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!texts.length || !el.getClientRects().length) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
+    let box = el, hs = false, vs = false, clip = null;
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a); box = a;
+      if (/auto|scroll/.test(s.overflowX)) hs = true;
+      if (/auto|scroll/.test(s.overflowY)) vs = true;
+      if (!clip && /hidden|clip/.test(s.overflowX)) clip = a;
+      if (boxed(s)) break;
+    }
+    const rg = document.createRange(); let L = Infinity, R = -Infinity, T = Infinity, B = -Infinity;
+    for (const t of texts) { rg.selectNodeContents(t); for (const q of rg.getClientRects()) { if (!q.width) continue; L = Math.min(L, q.left); R = Math.max(R, q.right); T = Math.min(T, q.top); B = Math.max(B, q.bottom); } }
+    if (L === Infinity) continue;
+    const b = box.getBoundingClientRect(), said = `“${el.textContent.trim().replace(/\s+/g, " ").slice(0, 28)}”`, em = parseFloat(cs.fontSize) || 14;
+    if (clip) {
+      const cut = clip.scrollWidth > clip.clientWidth + 1, ell = [el, clip].some((x) => getComputedStyle(x).textOverflow === "ellipsis");
+      if (cut && !ell && !hs) out.push(`${name(el)} bị cắt chữ trong ${name(clip)} ${said}`);
+    } else if (!hs && (L < b.left - 1 || R > b.right + 1)) out.push(`${name(el)} tràn ngang ${Math.round(Math.max(b.left - L, R - b.right))}px khỏi ${name(box)} ${said}`);
+    // chiều dọc: vùng chữ (ascent + descent) của phông tròn cao hơn nét chữ thật, nên chỉ báo khi vượt quá 0,4 cỡ chữ
+    if (!vs && (T < b.top - em * 0.4 || B > b.bottom + em * 0.4)) out.push(`${name(el)} tràn dọc ${Math.round(Math.max(b.top - T, B - b.bottom))}px khỏi ${name(box)} ${said}`);
+  }
+  return [...new Set(out)].slice(0, 12);
+});
+// Bảng màu mệnh Hỏa: không dùng màu đen, không dùng xanh nước biển (chữ, nền, viền, nét vẽ SVG, dải màu).
+const palette = (p) => p.evaluate(() => {
+  const bad = new Map();
+  const name = (el) => (el.id ? "#" + el.id : el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : el.className?.baseVal ? "." + el.className.baseVal.trim().split(/\s+/).slice(0, 2).join(".") : ""));
+  const parse = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s || ""); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[,\s/]+/).filter(Boolean).map(Number); return { r, g, b, a }; };
+  const judge = (c) => {
+    if (!c || c.a < 0.35) return "";
+    const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), l = (mx + mn) / 510, sat = mx === mn ? 0 : (mx - mn) / (l > 0.5 ? 510 - mx - mn : mx + mn);
+    if (mx < 56) return "đen";
+    let h = 0; if (mx !== mn) { h = mx === c.r ? ((c.g - c.b) / (mx - mn)) % 6 : mx === c.g ? (c.b - c.r) / (mx - mn) + 2 : (c.r - c.g) / (mx - mn) + 4; h = (h * 60 + 360) % 360; }
+    return sat > 0.25 && l < 0.82 && h >= 170 && h <= 262 ? "xanh biển" : "";
+  };
+  for (const el of document.querySelectorAll("body, body *")) {
+    if (["SCRIPT", "STYLE", "LINK", "META", "TITLE", "TEMPLATE"].includes(el.tagName) || el.closest("symbol, defs, [hidden], mjx-container")) continue;
+    if (!el.getClientRects().length) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
+    const props = [];
+    const hasText = [...el.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim());
+    if (hasText || el.tagName === "svg" || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) props.push(["color", cs.color]);
+    props.push(["background-color", cs.backgroundColor]);
+    for (const side of ["Top", "Right", "Bottom", "Left"]) if (parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== "none") props.push([`border-${side.toLowerCase()}-color`, cs[`border${side}Color`]]);
+    if (el instanceof SVGGeometryElement || el.tagName === "text") {
+      if (cs.fill !== "none" && +cs.fillOpacity > 0 && !(el instanceof SVGLineElement)) props.push(["fill", cs.fill]);
+      if (cs.stroke !== "none" && +cs.strokeOpacity > 0 && parseFloat(cs.strokeWidth) > 0) props.push(["stroke", cs.stroke]);
+    }
+    for (const mm of (cs.backgroundImage || "").matchAll(/rgba?\([^)]+\)/g)) props.push(["background-image", mm[0]]);
+    for (const [prop, val] of props) { const why = judge(parse(val)); if (why) { const k = `${why} ${val} (${prop})`; if (!bad.has(k)) bad.set(k, name(el)); } }
+  }
+  return [...bad].map(([k, v]) => `${k} @ ${v}`).slice(0, 12);
+});
+
+// Soát một màn / một bảng đang mở: lỗi truy cập (axe), chữ tràn khung, bảng màu.
+// chờ các hiệu ứng mở bảng / chuyển màn chạy xong (bỏ qua hoạt hình lặp vô hạn như đuôi mèo), để không đo màu lúc đang mờ dần
+const settle = (p) => p.evaluate(() => Promise.race([
+  Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
+  new Promise((r) => setTimeout(r, 1500)),
+]));
+const lookAt = async (p, label) => {
+  await settle(p);
+  await axe(p, label);
+  const sp = await spill(p); check(`Chữ ${label}: không tràn khỏi khung, không bị cắt`, !sp.length, sp.join(" ; "));
+  const pl = await palette(p); check(`Màu ${label}: không đen, không xanh nước biển`, !pl.length, pl.join(" ; "));
+};
+
 (async () => {
   browser = await chromium.launch();
 
@@ -55,19 +158,19 @@ async function axe(p, label) {
     check("Mới: lời chào hiển thị", /Chào buổi|Khuya rồi/.test(await txt(p, "#hHello")), await txt(p, "#hHello"));
     check("Mới: ô campus ở trạng thái chưa rõ", (await p.getAttribute("#hStatus", "class")).includes("v-unknown"));
     check("Mới: việc nên làm bây giờ là một phiên tập trung", /Tập trung 25 phút/.test(await txt(p, "#hNow")) && (await vis(p, '#hNow [data-act="focus-open"]')), await txt(p, "#hNow"));
-    check("Mới: quả cầu lửa + hàng ĐIỂM / TẬP TRUNG / MỤC TIÊU, điểm 0", (await vis(p, "#hOrb svg.orb")) && /Điểm0/.test(await txt(p, "#hStats")) && /Mục tiêu0\/3/.test(await txt(p, "#hStats")), await txt(p, "#hStats"));
+    check("Mới: mèo Tám + hàng ĐIỂM / TẬP TRUNG / MỤC TIÊU, điểm 0", (await vis(p, "#hCat svg.cat")) && /Điểm0/.test(await txt(p, "#hStats")) && /Mục tiêu0\/3/.test(await txt(p, "#hStats")), await txt(p, "#hStats"));
     check("Mới: không còn trò chơi (phiêu lưu, ví ✦, căn phòng)", !(await p.$("#v-adv")) && !(await p.$("#hGems")) && !(await p.$("#hRoom")) && !/✦/.test(await p.innerText("#main")));
     await p.click("#hStreak");
     check("Mới: 3 nhiệm vụ hôm nay", (await p.$$("#sheetRoot .quests li")).length === 3);
     check("Mới: chuỗi ngày = 0", /0 ngày liên tiếp/.test(await txt(p, "#sheetRoot .flame")));
     await p.keyboard.press("Escape");
     check("Mới: mail 'Chưa đọc lần nào'", /Chưa đọc lần nào/.test(await txt(p, "#hMail")));
-    for (const v of ["study", "review", "agenda", "inbox"]) { await tab(p, v); check(`Mới: tab ${v} có màn trống thân thiện (biểu tượng, không có mèo)`, (await vis(p, `#v-${v} .empty .empty-ic`)) && !(await p.$(`#v-${v} .kitten`))); }
+    for (const v of ["study", "review", "agenda", "inbox"]) { await tab(p, v); check(`Mới: tab ${v} có màn trống thân thiện (hình minh hoạ + lời hướng dẫn)`, (await vis(p, `#v-${v} .empty .empty-ic, #v-${v} .empty svg.cat`)) && (await txt(p, `#v-${v} .empty`)).trim().length > 20); }
     await tab(p, "home");
     await p.click('[data-act="add-event"]').catch(() => {});
     await tab(p, "agenda"); await p.click('#v-agenda [data-act="add-event"]');
     await p.click("#aeGo"); check("Lịch: thiếu tiêu đề thì nhắc", /Nhập tiêu đề/.test(await txt(p, "#toast")));
-    await p.fill("#aeTitle", "TP noté"); await p.fill("#aeDate", new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10)); await p.click("#aeGo");
+    await p.fill("#aeTitle", "TP noté"); await p.fill("#aeDate", new Date(NOW() + 2 * 864e5).toISOString().slice(0, 10)); await p.click("#aeGo");
     check("Lịch: thêm thủ công xuất hiện", /TP noté/.test(await txt(p, "#aList")));
     await p.close();
   }
@@ -78,7 +181,7 @@ async function axe(p, label) {
     const dates = await p.$$eval("#hUpcoming .ev", (els) => els.map((e) => e.dataset.date));
     check("Hôm nay: 'Sắp tới' xếp đúng thứ tự ngày", dates.length === 2 && dates[0] < dates[1], dates.join(","));
     check("Hôm nay: không hiện mốc đã qua", !(await txt(p, "#hUpcoming")).includes("Toussaint"));
-    await p.click("#hOrb"); await p.waitForTimeout(250);
+    await p.click("#hCat"); await p.waitForTimeout(250);
     check("Hôm nay: bảng điểm có nút 'Ôn' cho mục tiêu ôn thẻ", await vis(p, '#sheetRoot [data-act="review-all"]'));
     await p.keyboard.press("Escape"); await p.waitForTimeout(250);
     check("Hôm nay: hạn nộp ngày mai thành việc nên làm ngay", /Hạn nộp ngày mai: Compte rendu TP 2/.test(await txt(p, "#hNow")), await txt(p, "#hNow"));
@@ -107,6 +210,7 @@ async function axe(p, label) {
     check("Lịch: xoá có xác nhận", !(await p.$('#aList .ev[data-id="e2"]')));
     await p.click('[data-act="plan"]'); await p.waitForTimeout(1200);
     check("Lịch: kế hoạch ôn thi hiện markdown thật", await p.$eval("#planOut", (e) => !!e.querySelector("h2, strong")));
+    await lookAt(p, "kế hoạch ôn thi");
     await p.keyboard.press("Escape"); check("Sheet: phím Esc đóng", !(await sheetOpen(p)));
     await p.reload({ waitUntil: "load" }); await p.waitForTimeout(600);
     const st = await store(p);
@@ -202,6 +306,7 @@ async function axe(p, label) {
     await p.click('[data-act="c-menu"]'); await p.click('[data-act="c-cards"]'); await p.click("#fcGo");
     await p.waitForFunction(() => /Đã tạo/.test(document.querySelector("#fcStatus")?.textContent || ""), null, { timeout: 5000 });
     check("Flashcards: lọc thẻ hỏng, tạo đúng 2 thẻ", /Đã tạo 2 thẻ/.test(await txt(p, "#fcStatus")));
+    await lookAt(p, "bảng tạo flashcards");
     await p.click("#fcGo");
     check("Flashcards: 'Ôn ngay' mở phiên ôn", await vis(p, "#v-session"));
     check("Phiên ôn: đếm 1/2", (await txt(p, "#sCount")).trim() === "1/2");
@@ -209,14 +314,16 @@ async function axe(p, label) {
     await p.click("#flash"); await p.waitForTimeout(150);
     const labels = await p.$$eval("#sGrades .grade span", (e) => e.map((x) => x.textContent));
     check("Phiên ôn: mỗi nút ghi khoảng ôn lại", labels.join("|") === "ngay|1 ngày|1 ngày|2 ngày", labels.join("|"));
+    await lookAt(p, "thẻ ôn đã lật");
     await p.click(".grade.g0"); check("Phiên ôn: 'Quên' đưa thẻ về cuối phiên", (await txt(p, "#sCount")).trim() === "1/2");
     await p.keyboard.press("Space"); await p.keyboard.press("3");
     await p.keyboard.press("Space"); await p.keyboard.press("3");
     await p.waitForTimeout(200);
     check("Phiên ôn: hoàn thành → màn chúc mừng", await vis(p, "#sDone"));
+    await lookAt(p, "màn ôn xong");
     const st = await store(p);
     const deck = st["data/users/u1/deck-c1"].cards;
-    check("Phiên ôn: thẻ được hẹn ngày ôn tiếp", deck.every((k) => k.reps >= 1 && k.due > new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date())), JSON.stringify(deck.map((k) => [k.reps, k.due])));
+    check("Phiên ôn: thẻ được hẹn ngày ôn tiếp", deck.every((k) => k.reps >= 1 && k.due > new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(NOWD())), JSON.stringify(deck.map((k) => [k.reps, k.due])));
     check("Thống kê: ghi nhận lượt ôn", Object.values(st["data/users/u1/stats"].days)[0].r === 3);
     await p.click('#sDone [data-go="review"]');
     check("Ôn tập: bộ thẻ môn đã ôn xong", /đã ôn xong/.test(await txt(p, "#rList")));
@@ -242,13 +349,16 @@ async function axe(p, label) {
     await p.waitForSelector("#evAdd", { timeout: 6000 }).catch(async () => { console.log("DEBUG mail:", await txt(p, "#hMail"), JSON.stringify(await calls(p)).slice(0, 600), errors.join("|")); throw new Error("mail sheet"); });
     const rows = await p.$$eval(".pick-row", (e) => e.map((x) => x.textContent));
     check("Mail: bỏ mốc không có tiêu đề, giữ mốc ngày sai dưới dạng 'chưa rõ ngày'", rows.length === 3 && rows.some((r) => /Ngày sai/.test(r) && /chưa rõ ngày/.test(r)), rows.join(" / "));
+    await lookAt(p, "bảng chọn mốc từ mail");
     await p.click("#evAdd"); await p.waitForTimeout(100);
     check("Mail: thêm vào lịch", /Đã thêm 3 mốc/.test(await txt(p, "#toast")));
     check("Mail: ô Hôm nay hiện mail quan trọng", /Manifestation/.test(await txt(p, "#hMail")));
+    await lookAt(p, "Hôm nay sau khi đọc mail");
     await tab(p, "inbox");
     const mails = await p.$$eval("#mList .mail", (e) => e.map((x) => ({ t: x.querySelector("strong").innerHTML, link: !!x.querySelector("a") })));
     check("Mail: tiêu đề có thẻ HTML được hiển thị an toàn", mails[0] && mails[0].t.includes("&lt;b&gt;"), JSON.stringify(mails));
     check("Mail: link lạ (javascript:) không được hiện", mails.length === 2 && mails[0].link && !mails[1].link, JSON.stringify(mails));
+    await lookAt(p, "hộp thư sau khi đọc mail");
     const c = (await calls(p)).find((x) => x.kind === "mcp" && x.tool === "search_threads");
     check("Mail: tìm cả danh sách chung của trường", /list:sorbonne-universite\.fr/.test(c.input.query) && /newer_than:7d/.test(c.input.query));
     await p.click('#mDays button[data-d="30"]'); await p.click('#iMail [data-act="read-mail"]'); await p.waitForTimeout(800);
@@ -272,6 +382,7 @@ async function axe(p, label) {
     await p.fill("#pbText", "🏠 KHÔNG cần lên trường. Blocus toute la journée."); await p.click("#pbGo");
     await p.waitForSelector("#evAdd", { timeout: 5000 });
     check("Briefing: ô campus chuyển màu 'ở nhà'", (await p.getAttribute("#hStatus", "class")).includes("v-stay"));
+    await lookAt(p, "Hôm nay khi nên ở nhà, bảng mốc từ bản tin");
     await p.click("#evAdd");
     await tab(p, "inbox"); await p.click('#iSeg button[data-seg="check"]');
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -281,6 +392,7 @@ async function axe(p, label) {
     const j = (await calls(p)).filter((x) => x.kind === "json").pop();
     check("Kiểm tra: ảnh được gửi cho Claude", j.images === 1);
     check("Kiểm tra: hiện mức tin cậy 'Tin đồn'", /Tin đồn/.test(await txt(p, "#ckOut")));
+    await lookAt(p, "kết quả kiểm tra tin");
     await p.click('[data-act="copy-check"]');
     check("Kiểm tra: chép lệnh kiểm chứng", /Vérifie avec la recherche web/.test(await p.evaluate(() => window.__clip)));
     await p.click('[data-act="add-found"]'); check("Kiểm tra: thêm mốc tìm được", await sheetOpen(p));
@@ -304,6 +416,7 @@ async function axe(p, label) {
     await p.click("#acGo"); check("Tải lên: chưa chọn file thì nhắc", /Chọn ít nhất/.test(await txt(p, "#toast")));
     await p.setInputFiles("#acFiles", [{ name: "cours-ohm.pdf", mimeType: "application/pdf", buffer: pdf }]);
     check("Tải lên: tự điền tên từ file", (await p.inputValue("#acTitle")) === "cours-ohm");
+    await lookAt(p, "bảng thêm tài liệu");
     await p.click("#acGo");
     await p.waitForSelector("#v-course:not([hidden])", { timeout: 20000 }).catch(() => {});
     check("PDF: tạo xong và mở màn học", await vis(p, "#v-course"), await txt(p, "#acStatus"));
@@ -354,7 +467,7 @@ async function axe(p, label) {
 
   // ---------- 11. Tiến độ học: tập trung có mục tiêu, 3 vòng, tiến độ môn ----------
   {
-    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(NOWD());
     const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
     const p = await open({ seed: true });
     await p.click("#wFocus");
@@ -366,6 +479,7 @@ async function axe(p, label) {
     await p.click("#fStart"); await p.waitForTimeout(1200);
     check("Tập trung: đồng hồ đếm ngược chạy", /^1[45]:\d\d$/.test((await txt(p, "#fTime")).trim()), await txt(p, "#fTime"));
     check("Tập trung: hiện mục tiêu phiên và vòng thời gian", /Làm xong bài 2 TD/.test(await txt(p, "#fGoalShow")) && (await vis(p, "#fRing svg")));
+    await lookAt(p, "phiên tập trung đang chạy");
     await p.click("#fNotesSum"); await p.fill("#fNoteIn", "Nhắn nhóm TP"); await p.press("#fNoteIn", "Enter");
     let st = await store(p);
     check("Tập trung: phiên đang chạy được lưu kèm mục tiêu và việc chợt nhớ", st["data/users/u1/focus"]?.subject === "free" && st["data/users/u1/focus"].dur === 15 && st["data/users/u1/focus"].goal === "Làm xong bài 2 TD" && st["data/users/u1/focus"].notes?.[0] === "Nhắn nhóm TP", JSON.stringify(st["data/users/u1/focus"]));
@@ -378,7 +492,7 @@ async function axe(p, label) {
     await p.click("#cfYes"); await p.waitForTimeout(200);
     st = await store(p);
     check("Dừng sớm: xoá phiên đang chạy", !st["data/users/u1/focus"]?.endAt);
-    const now = Date.now();
+    const now = NOW();
     await setStore(p, { "data/users/u1/focus": { subject: "free", start: now - 26 * 60000, endAt: now - 60000, dur: 25, goal: "Ôn chương 2", notes: ["Mua pin máy tính"] } });
     await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900);
     const sh = await txt(p, "#sheetRoot");
@@ -410,7 +524,7 @@ async function axe(p, label) {
     const cards = Array.from({ length: 10 }, (_, i) => ({ id: "x" + i, front: "Q" + i, back: "A" + i, mnemonic: "", ef: 2.5, interval: 0, reps: 0, lapses: 0, due: today() }));
     await setStore(q, { "data/users/u1/deck-francais": { cards }, "data/users/u1/stats": { days: { [today()]: { r: 0, m: 0, f: 25 } } } });
     await q.reload({ waitUntil: "load" }); await q.waitForTimeout(700);
-    await q.click("#hOrb"); await q.click('#sheetRoot [data-act="review-all"]');
+    await q.click("#hCat"); await q.click('#sheetRoot [data-act="review-all"]');
     for (let i = 0; i < 10; i++) { await q.keyboard.press("Space"); await q.keyboard.press("3"); }
     await q.waitForTimeout(200);
     let s2 = await store(q);
@@ -421,7 +535,9 @@ async function axe(p, label) {
     s2 = await store(q);
     check("Đủ 3 vòng: được đánh dấu vàng", s2["data/users/u1/stats"].days[today()].gold === 1 && s2["data/users/u1/stats"].days[today()].fe === 1);
     await q.click('#v-course [data-go="study"]'); await tab(q, "home");
-    check("Mục tiêu: 3/3, điểm 100, quả cầu sáng nhất", /Mục tiêu3\/3/.test(await txt(q, "#hStats")) && /Điểm100/.test(await txt(q, "#hStats")) && (await q.getAttribute("#hOrb", "data-lvl")) === "100", await txt(q, "#hStats"));
+    // từ 23h đến 5h (giờ Paris) mèo ngủ dù đủ điểm, nên nét mặt mong đợi phụ thuộc giờ của trang
+    const late = await q.evaluate(() => { const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Paris" }).format(new Date())); return h >= 23 || h < 5; });
+    check(`Mục tiêu: 3/3, điểm 100, đủ 5 trái tim, mèo ${late ? "ngủ vì đã khuya" : "vui"}`, /Mục tiêu3\/3/.test(await txt(q, "#hStats")) && /Điểm100/.test(await txt(q, "#hStats")) && (await q.getAttribute("#hCat", "data-lvl")) === "100" && (await q.$$eval("#hCat .heart-on", (l) => l.length === 5 && l.every((x) => x.style.width === "100%"))) && (await vis(q, late ? "#hCat svg.cat-sleep" : "#hCat svg.cat-happy")), await txt(q, "#hStats"));
     check("Đủ 3 mục tiêu: hạn nộp ngày mai vẫn được nhắc trước", /Hạn nộp ngày mai/.test(await txt(q, "#hNow")), await txt(q, "#hNow"));
     await q.evaluate(() => { const k = "data/users/u1/agenda", a = window.__store.get(k); a.items.forEach((x) => (x.done = true)); window.__store.set(k, a); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); });
     await q.reload({ waitUntil: "load" }); await q.waitForTimeout(700);
@@ -461,10 +577,10 @@ async function axe(p, label) {
 
   // ---------- 12. Cài đặt, thống kê, tập trung nghiêm ----------
   {
-    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(NOWD());
     const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
     const p = await open({ seed: true });
-    check("Hôm nay: không còn mèo, có nút Tập trung nghiêm", !(await p.$(".cat-chair")) && (await vis(p, "#hStrict")));
+    check("Hôm nay: có mèo Tám và nút Tập trung nghiêm", (await vis(p, "#hCat svg.cat")) && (await vis(p, "#hStrict")));
     check("Hôm nay: đồng hồ giờ Paris", /^\d\d:\d\d · /.test(await txt(p, "#hClock")));
     await p.click(".home .gear");
     check("Cài đặt: không còn ô đặt tên bé mèo", !(await p.$("#stName")));
@@ -492,7 +608,7 @@ async function axe(p, label) {
     await p.evaluate(() => { if (window.__realNow) { Date.now = window.__realNow; window.__shift = 0; } });
     await p.keyboard.press("Escape");
     // thống kê sau một phiên đã hoàn thành
-    const now = Date.now();
+    const now = NOW();
     await setStore(p, { "data/users/u1/focus": { subject: "c1", start: now - 26 * 60000, endAt: now - 60000, dur: 25 } });
     await p.goto("https://app.test/#home", { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900);
     await p.keyboard.press("Escape");
@@ -540,11 +656,11 @@ async function axe(p, label) {
     await w.close();
     // tập trung: vòng thời gian theo thời gian đã chạy; Hôm nay không lặp lại
     const p = await open({ seed: true, reduce: true });
-    const now = Date.now();
+    const now = NOW();
     await setStore(p, { "data/users/u1/focus": { subject: "free", start: now - 10 * 60000, endAt: now + 15 * 60000, dur: 25 } });
     await reopen(p, "#focus"); await p.waitForTimeout(1200);
     check("Tập trung: đồng hồ LCD lớn và lời nhắc ghi việc chợt nhớ", (await vis(p, "#fTime svg.lcd-svg")) && /ghi vào sổ/.test(await txt(p, "#fElem")));
-    check("Tập trung: quả cầu lửa lớn dần theo phiên (khoảng 40%)", (await vis(p, "#fOrb svg.orb")) && (await p.$eval("#fOrb", (e) => { const v = +getComputedStyle(e).getPropertyValue("--p"); return v > 0.35 && v < 0.45; })));
+    check("Tập trung: mèo đeo kính ôm sách học cùng khi phiên đang chạy", await vis(p, "#fCat svg.cat-study"));
     check("Tập trung: vòng thời gian đã chạy khoảng 40%", await p.$eval("#fRing .fr-on", (c) => { const [on, all] = c.getAttribute("stroke-dasharray").split(" ").map(Number); return on / all > 0.35 && on / all < 0.45; }));
     await p.click('#v-focus [data-go="home"]'); await p.waitForTimeout(300);
     check("Hôm nay khi đang tập trung: ẩn thẻ việc nên làm, nút lớn hiện giờ còn lại", !(await vis(p, "#hNow")) && /Đang tập trung/.test(await txt(p, "#wFocus")));
@@ -554,19 +670,19 @@ async function axe(p, label) {
 
   // ---------- 16. Hướng Opal: điểm, phiên nghiêm, khung giờ, giờ ngủ, phân tích tuần ----------
   {
-    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
-    const hm = (off) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(Date.now() + off * 60000));
+    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(NOWD());
+    const hm = (off) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(NOW() + off * 60000));
     const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
     const reopen = async (p, hash = "#home") => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900); };
     const ALL = [0, 1, 2, 3, 4, 5, 6];
     // phiên nghiêm: không có nút dừng sớm; thoát khẩn cấp vẫn ghi phút đã học nhưng trừ 10 điểm
     const p = await open({ seed: true });
-    check("Opal: quả cầu lửa ở Hôm nay, điểm 0 khi chưa học", (await vis(p, "#hOrb svg.orb")) && (await p.getAttribute("#hOrb", "data-lvl")) === "0");
+    check("Điểm: mèo Tám ở Hôm nay, 0 điểm và 5 tim rỗng khi chưa học", (await vis(p, "#hCat svg.cat")) && (await p.getAttribute("#hCat", "data-lvl")) === "0" && (await p.$$("#hCat .heart")).length === 5 && (await p.$$("#hCat .heart-on")).length === 0);
     await p.click("#hStrict"); await p.waitForTimeout(300);
     let st = await store(p);
     check("Phiên nghiêm: chạm Tập trung nghiêm là chạy ngay, lưu strict", (await vis(p, "#v-focus")) && st["data/users/u1/focus"]?.strict === true, JSON.stringify(st["data/users/u1/focus"]));
     check("Phiên nghiêm: có nhãn NGHIÊM, không có nút Dừng sớm, chỉ có Thoát khẩn cấp", (await vis(p, "#fBadge")) && !(await vis(p, "#fStop")) && (await vis(p, "#fExit")));
-    const now = Date.now();
+    const now = NOW();
     await setStore(p, { "data/users/u1/focus": { subject: "free", start: now - 12 * 60000 - 5000, endAt: now + 13 * 60000, dur: 25, strict: true, notes: [] } });
     await reopen(p, "#focus");
     check("Phiên nghiêm: tải lại vẫn là phiên nghiêm", (await vis(p, "#fBadge")) && !(await vis(p, "#fStop")));
@@ -580,7 +696,7 @@ async function axe(p, label) {
     await p.keyboard.press("Escape"); await p.waitForTimeout(250);
     if (await vis(p, "#v-focus")) await p.click('#v-focus [data-go="home"]');
     check("Điểm: 12 phút tập trung (+29) trừ 10 vì bỏ dở = 19", /Điểm19/.test(await txt(p, "#hStats")), await txt(p, "#hStats"));
-    await p.click("#hOrb"); await p.waitForTimeout(250);
+    await p.click("#hCat"); await p.waitForTimeout(250);
     check("Bảng điểm: số điểm, 3 mục tiêu kèm điểm từng phần, dòng trừ điểm", /19/.test(await txt(p, "#sheetRoot .sc-num")) && (await p.$$("#sheetRoot .quests li")).length === 3 && /\+29\/60 điểm/.test(await txt(p, "#sheetRoot .quests")) && /1 phiên bỏ dở/.test(await txt(p, "#sheetRoot .pen")), await txt(p, "#sheetRoot .qpanel"));
     await p.keyboard.press("Escape"); await p.waitForTimeout(250);
     // khung giờ: 2 khung mẫu đang tắt; bật / tắt; thêm, sửa, xoá
@@ -650,12 +766,12 @@ async function axe(p, label) {
     // phân tích tuần
     const w = await open({ seed: true });
     const t0 = today(), add = (n) => { const x = new Date(t0 + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-    const n2 = Date.now();
+    const n2 = NOW();
     await setStore(w, { "data/users/u1/stats": { days: { [t0]: { f: 50, r: 10, m: 0 }, [add(-7)]: { f: 25, r: 0, m: 0 } } },
       "data/users/u1/sessions": { list: [{ s: n2 - 7 * 864e5, m: 25, subj: "free" }, { s: n2 - 5 * 60000, m: 25, subj: "francais", goal: "x", done: true }, { s: n2 - 4 * 60000, m: 25, subj: "francais" }] } });
     await reopen(w);
     check("Hôm nay: thẻ Tuần này báo tăng so với tuần trước", /50 phút · ↑ 100% so với tuần trước/.test(await txt(w, "#hInsight")), await txt(w, "#hInsight"));
-    check("Hôm nay: chấm hôm nay sáng theo điểm (85)", await w.$eval("#hInsight .wk.today i", (i) => i.style.getPropertyValue("--wg") === "0.85"));
+    check("Hôm nay: cuộn phim tuần có 7 khung, tim hôm nay tô theo điểm (85%)", (await w.$$("#hInsight .film .wk")).length === 7 && (await w.$eval("#hInsight .wk.today .heart-on", (i) => i.style.width === "85%")));
     await w.click("#hInsight"); await w.waitForTimeout(300);
     check("Phân tích tuần: mở Thống kê, thẻ phân tích ở đầu tab Tổng", (await vis(w, "#v-stats")) && (await vis(w, "#stInsight")) && /Phân tích tuần này/.test(await txt(w, "#stInsight")));
     check("Phân tích tuần: điểm TB, giờ học tốt, môn nhiều nhất, số phiên", (await w.$$("#stInsight .ins-grid > div")).length === 4 && /Tiếng Pháp/.test(await txt(w, "#stInsight .ins-grid")) && /Đạt mục tiêu phiên 1\/1/.test(await txt(w, "#stInsight")), await txt(w, "#stInsight"));
@@ -667,7 +783,7 @@ async function axe(p, label) {
 
   // ---------- 15. Luyện đề, nhập Moodle, hướng dẫn từng việc ----------
   {
-    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(NOWD());
     const plus = (n) => { const d = new Date(today() + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
     const p = await open({ seed: true });
     await tab(p, "study");
@@ -682,16 +798,19 @@ async function axe(p, label) {
     const ex = st["data/users/u1/exams"]?.list?.[0];
     check("Luyện đề: lưu đề với 2 bài (bỏ bài trống)", ex?.count === 2 && st[`data/users/u1/exam-${ex.id}`]?.exercises?.length === 2, JSON.stringify(ex));
     check("Luyện đề: danh sách hiện đề vừa thêm", /partiel-2024/.test(await txt(p, "#sList")) && /2 bài/.test(await txt(p, "#sList")));
+    await lookAt(p, "danh sách đề thi");
     await p.click('#sList [data-act="ex-pick"]');
     check("Luyện đề: chọn bài hoặc ngẫu nhiên", (await p.$$('#sheetRoot [data-act="ex-go"]')).length === 3);
     await p.click('#sheetRoot [data-act="ex-go"][data-n="0"]'); await p.waitForTimeout(500);
     check("Luyện đề: Claude soạn bài tương tự kèm barème", (await vis(p, "#v-drill")) && /Exprimer puis calculer/.test(await txt(p, "#drStatement")) && (await p.$$("#drBody .dr-list li")).length === 4);
+    await lookAt(p, "bài luyện đề");
     check("Luyện đề: gửi bài gốc cho Claude", (await calls(p)).some((c) => c.kind === "json" && /Voici un exercice/.test(c.head)));
     await p.click("#drSubmit");
     check("Luyện đề: bài trống thì nhắc viết hoặc chụp ảnh", /Viết bài làm hoặc chụp ảnh/.test(await txt(p, "#toast")));
     await p.fill("#drAns", "U2 = E R2/(R1+R2) = 6"); await p.click("#drSubmit"); await p.waitForTimeout(600);
     check("Luyện đề: chấm 13.5/20 theo từng tiêu chí", /13\.5\/20/.test(await txt(p, ".dr-score")) && (await p.$$(".dr-score tr")).length === 2);
     check("Luyện đề: chỉ ra lỗi trình bày và corrigé type", (await p.$$(".dr-errs li")).length === 2 && /diviseur de tension/.test(await txt(p, "#drModel")));
+    await lookAt(p, "kết quả chấm bài luyện");
     st = await store(p);
     const att = st["data/users/u1/drill"]?.list?.slice(-1)[0];
     check("Luyện đề: lưu lần luyện (điểm, môn)", att?.score === 13.5 && att.total === 20 && att.subj === ex.subj, JSON.stringify(att));
@@ -711,7 +830,11 @@ async function axe(p, label) {
     await p.waitForTimeout(300);
     const rows = await p.$$eval(".pick-row", (e) => e.map((x) => x.textContent));
     check("Moodle: đọc file .ics, bỏ việc đã qua", rows.length === 2, rows.join(" | "));
-    check("Moodle: nhận ra hạn nộp và đổi giờ UTC sang giờ Paris", rows.some((r) => /compte rendu/.test(r) && /Hạn nộp/.test(r) && /23:59/.test(r)), rows.join(" | "));
+    // 22:59 UTC là 23:59 giờ Paris vào mùa đông, nhưng là 00:59 hôm sau vào mùa hè: tính giờ mong đợi theo đúng mùa của ngày đó
+    const due = new Date(`${plus(4)}T22:59:00Z`), pf = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hourCycle: "h23", ...o }).format(due);
+    const dueHm = pf({ hour: "2-digit", minute: "2-digit" }), dueDay = `${+pf({ day: "numeric" })} tháng ${+pf({ month: "numeric" })}`;
+    check(`Moodle: nhận ra hạn nộp và đổi giờ UTC sang giờ Paris (${dueDay} · ${dueHm})`, /^(23|00):59$/.test(dueHm) && rows.some((r) => /compte rendu/.test(r) && /Hạn nộp/.test(r) && r.includes(dueHm) && r.includes(dueDay)), rows.join(" | "));
+    await lookAt(p, "bảng nhập lịch Moodle");
     await p.click("#evAdd"); await p.waitForTimeout(200);
     st = await store(p);
     const mItem = st["data/users/u1/agenda"].items.find((x) => /compte rendu/.test(x.title));
@@ -728,10 +851,259 @@ async function axe(p, label) {
     await p.close();
   }
 
+  // ---------- 17. Sổ tay mèo: phiên vắt qua nửa đêm, phiên nghiêm khi vắng mặt, Mèo Tám kể drama, nét vẽ ----------
+  {
+    const DAY = "2026-12-10T13:00:00Z", NIGHT = "2026-12-10T22:30:00Z"; // 14:00 và 23:30 thứ Năm (giờ Paris): các bài ở đây tự đặt giờ, không phụ thuộc giờ của cả bộ
+    const ALL = [0, 1, 2, 3, 4, 5, 6];
+    const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
+    const reopen = async (p, hash = "#home") => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900); };
+    // giả lập rời app / quay lại (trang web chỉ biết qua visibilitychange)
+    const setVis = (p, v) => p.evaluate((v) => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => v }); document.dispatchEvent(new Event("visibilitychange")); }, v);
+    const dayStats = async (p) => (await store(p))["data/users/u1/stats"]?.days || {};
+    const home = async (p) => { await p.keyboard.press("Escape"); await p.waitForTimeout(250); if (await vis(p, "#v-focus")) await p.click('#v-focus [data-go="home"]'); await p.waitForTimeout(150); };
+    const look = lookAt;
+
+    // --- phiên 25 phút bắt đầu lúc 23:50: 10 phút thuộc hôm trước, 15 phút thuộc hôm sau; ngày, tuần và điểm phải khớp nhau ---
+    const m = await open({ seed: true, clock: "2026-12-10T22:50:00Z" });
+    await m.click("#hStart"); await m.waitForTimeout(300);
+    await m.clock.fastForward("25:05"); await m.waitForTimeout(500);
+    let dz = await dayStats(m), sh = await txt(m, "#sheetRoot");
+    check("Qua nửa đêm: 25 phút chia đúng ngày (10 phút hôm trước, 15 phút hôm sau), không tính hai lần", dz["2026-12-10"]?.f === 10 && dz["2026-12-11"]?.f === 15, JSON.stringify(dz));
+    check("Qua nửa đêm: bảng kết quả ghi 25 phút, nói rõ 10 phút thuộc ngày 10/12, điểm hôm nay 36", /25 phút/.test(sh) && /Phiên bắt đầu từ 10\/12: 10 phút được ghi vào ngày đó/.test(sh) && /\+36 điểm · điểm hôm nay 36\/100/.test(sh), sh);
+    check("Bảng kết quả: mèo vui chúc mừng", await vis(m, "#sheetRoot .sc-cat svg.cat-happy"));
+    await look(m, "bảng kết quả phiên");
+    await home(m);
+    check("Qua nửa đêm: Hôm nay (ngày mới) ghi 15 phút, 36 điểm", /Điểm36Tập trung15phút/.test(await txt(m, "#hStats")), await txt(m, "#hStats"));
+    await m.click('.home [data-go="stats"]'); await m.click('#stTabs [data-st="day"]');
+    const d1 = await txt(m, "#stMain .big-stat");
+    await m.click('#stTabs [data-st="week"]'); const wk = await txt(m, "#stMain .big-stat");
+    await m.click('#stTabs [data-st="day"]'); await m.click("#stPrev"); const d0 = await txt(m, "#stMain .big-stat");
+    check("Qua nửa đêm: Thống kê hôm nay 15 phút, hôm qua 10 phút, cả tuần 25 phút", /15 phút/.test(d1) && /10 phút/.test(d0) && /25 phút/.test(wk), [d1, d0, wk].join(" | "));
+    await m.close();
+
+    // --- phiên đã hết giờ từ tối hôm qua, sáng nay mới mở lại app: phút ghi cho hôm qua, hôm nay vẫn 0 ---
+    const y = await open({ seed: true, clock: "2026-12-11T07:00:00Z" });
+    const s0 = Date.parse("2026-12-10T21:00:00Z"); // 22:00 thứ Năm
+    await setStore(y, { "data/users/u1/focus": { subject: "c1", start: s0, endAt: s0 + 25 * 60000, dur: 25, notes: [] } });
+    await reopen(y);
+    dz = await dayStats(y); sh = await txt(y, "#sheetRoot");
+    check("Mở lại hôm sau: 25 phút ghi cho hôm qua, hôm nay không bị cộng nhầm", dz["2026-12-10"]?.f === 25 && !dz["2026-12-11"]?.f, JSON.stringify(dz));
+    check("Mở lại hôm sau: bảng kết quả nói rõ phút thuộc ngày 10/12, điểm hôm nay vẫn 0", /Phiên bắt đầu từ 10\/12: 25 phút được ghi vào ngày đó/.test(sh) && /điểm hôm nay 0\/100/.test(sh), sh);
+    await home(y);
+    await y.click('.home [data-go="stats"]'); await y.click('#stTabs [data-st="day"]'); await y.click("#stPrev"); await y.waitForTimeout(150);
+    const cols = await y.$$eval("#stChart .bar", (bs) => bs.map((b, i) => (b.classList.contains("zero") ? "" : String(i))).filter(Boolean).join());
+    check("Thống kê hôm qua: 25 phút nằm đúng cột 22 giờ", /25 phút/.test(await txt(y, "#stMain .big-stat")) && cols === "22", cols + " | " + (await txt(y, "#stMain .big-stat")));
+    const bar = await y.$("#stChart .bar:not(.zero)"); await bar.scrollIntoViewIfNeeded();
+    const bb = await bar.boundingBox();
+    await y.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); await y.waitForTimeout(200);
+    check("Thống kê: chạm thẳng vào cột cao nhất vẫn hiện số phút", /25 phút/.test(await txt(y, "#stTip")), await txt(y, "#stTip"));
+    await look(y, "thống kê ngày có chú thích cột");
+    await y.close();
+
+    // --- phiên nghiêm hết giờ trong lúc bạn không ở trong app: chưa tính vội, quay lại thì hỏi ---
+    const s = await open({ seed: true, clock: DAY });
+    await s.click("#hStrict"); await s.waitForTimeout(300);
+    await setVis(s, "hidden");
+    await s.clock.fastForward("26:00"); await s.waitForTimeout(400);
+    let fo = (await store(s))["data/users/u1/focus"];
+    check("Phiên nghiêm hết giờ khi vắng mặt: chưa tính xong, chưa ghi phút nào", !!fo?.endAt && !Object.values(await dayStats(s)).some((x) => x.f), JSON.stringify(fo));
+    await setVis(s, "visible"); await s.waitForTimeout(300);
+    sh = await txt(s, "#sheetRoot");
+    check("Phiên nghiêm hết giờ khi vắng mặt: quay lại thì hỏi bạn vừa đi đâu, có nói phiên đã hết giờ", /Bạn vừa đi đâu thế/.test(sh) && /Bạn rời app 26 phút, phiên đã hết giờ trong lúc đó/.test(sh), sh);
+    check("Bảng hỏi 'đi đâu thế': mèo cầm tách trà hóng chuyện", await vis(s, "#sheetRoot .sc-cat svg.cat-gossip"));
+    await look(s, "bảng hỏi vừa đi đâu");
+    await s.click("#awLock"); await s.waitForTimeout(400);
+    dz = await dayStats(s);
+    check("Trả lời 'chỉ khoá màn hình': phiên được tính trọn 25 phút, không bị trừ điểm", dz["2026-12-10"]?.f === 25 && !dz["2026-12-10"]?.x && /Hoàn thành phiên tập trung/.test(await txt(s, "#sheetRoot")), JSON.stringify(dz));
+    await s.close();
+
+    // --- hết giờ khi vắng mặt rồi nhận là đã mở app khác: chỉ ghi phần trước lúc rời app ---
+    const o2 = await open({ seed: true, clock: DAY });
+    await o2.click("#hStrict"); await o2.waitForTimeout(300);
+    await o2.clock.fastForward("10:00"); await o2.waitForTimeout(200);
+    await setVis(o2, "hidden");
+    await o2.clock.fastForward("20:00"); await o2.waitForTimeout(300);
+    await setVis(o2, "visible"); await o2.waitForTimeout(300);
+    await o2.click("#awOther"); await o2.waitForTimeout(400);
+    dz = await dayStats(o2); sh = await txt(o2, "#sheetRoot");
+    check("Trả lời 'mở app khác' sau khi hết giờ: chỉ ghi 10 phút trước lúc rời app, 1 phiên bỏ dở", dz["2026-12-10"]?.f === 10 && dz["2026-12-10"]?.x === 1 && /Phiên tập trung đã dừng/.test(sh) && /10 phút trước lúc rời app vẫn được ghi lại/.test(sh), JSON.stringify(dz) + " | " + sh);
+    check("Bảng phiên đã dừng: mèo buồn", await vis(o2, "#sheetRoot .sc-cat svg.cat-sad"));
+    await look(o2, "bảng phiên đã dừng");
+    await home(o2);
+    check("Mở app khác: điểm hôm nay 24 − 10 = 14", /Điểm14/.test(await txt(o2, "#hStats")), await txt(o2, "#hStats"));
+    await o2.close();
+
+    // --- tải lại trang trong lúc vắng mặt cũng không lách được câu hỏi ---
+    const r2 = await open({ seed: true, clock: DAY });
+    await r2.click("#hStrict"); await r2.waitForTimeout(300);
+    await r2.clock.fastForward("05:00"); await r2.waitForTimeout(200);
+    await setVis(r2, "hidden");
+    await r2.clock.fastForward("30:00");
+    await r2.reload({ waitUntil: "load" }); await r2.waitForTimeout(900);
+    fo = (await store(r2))["data/users/u1/focus"]; sh = await txt(r2, "#sheetRoot");
+    check("Tải lại trang khi đang vắng mặt: phiên nghiêm đã hết giờ vẫn hỏi, chưa tự tính xong", !!fo?.endAt && /Bạn vừa đi đâu thế/.test(sh) && !Object.values(await dayStats(r2)).some((x) => x.f), JSON.stringify(fo) + " | " + sh.slice(0, 160));
+    await r2.click("#awOther"); await r2.waitForTimeout(400);
+    dz = await dayStats(r2);
+    check("Tải lại rồi nhận 'mở app khác': chỉ ghi 5 phút, 1 phiên bỏ dở", dz["2026-12-10"]?.f === 5 && dz["2026-12-10"]?.x === 1, JSON.stringify(dz));
+    await r2.close();
+
+    // --- giờ ngủ: khoá mọi phần khác của trang ---
+    const z = await open({ seed: true, clock: DAY });
+    await setStore(z, { "data/users/u1/prefs": { rules: [{ id: "ngu", name: "Giờ ngủ", kind: "sleep", from: "13:00", to: "15:00", days: ALL, on: true }] } });
+    await reopen(z);
+    const sib = await z.evaluate(() => [...document.querySelector("#sleepGate").parentElement.children].filter((x) => x instanceof HTMLElement && !["SCRIPT", "STYLE", "LINK", "TEMPLATE", "TITLE", "META"].includes(x.tagName)).map((x) => [x.id || x.className || x.tagName, !!x.inert]));
+    check("Giờ ngủ: mọi phần khác của trang đều bị khoá, trừ màn giờ ngủ, bảng hỏi lại và thông báo", (await vis(z, "#sleepGate")) && sib.length >= 4 && sib.every(([id, on]) => (["sleepGate", "sheetRoot", "toast"].includes(id) ? !on : on)), JSON.stringify(sib));
+    check("Giờ ngủ: mèo ngủ trên màn che", await vis(z, "#sgCat svg.cat-sleep"));
+    const sz = await spill(z); check("Chữ màn giờ ngủ: không tràn khỏi khung", !sz.length, sz.join(" ; "));
+    const pz = await palette(z); check("Màu màn giờ ngủ: không đen, không xanh nước biển", !pz.length, pz.join(" ; "));
+    await z.close();
+
+    // --- hai đêm đổi giờ mỗi năm: khung giờ phải kết thúc đúng giờ ghi trên đồng hồ, không lệch một tiếng ---
+    // 29/3/2026 lúc 2h giờ Paris nhảy thành 3h; 25/10/2026 lúc 3h lùi về 2h
+    const SLEEP = { "data/users/u1/prefs": { rules: [{ id: "ngu", name: "Giờ ngủ", kind: "sleep", from: "23:00", to: "06:30", days: ALL, on: true }] } };
+    const ds = await open({ seed: true, clock: "2026-03-29T00:45:00Z" }); // 01:45 giờ Paris, 15 phút trước lúc nhảy giờ
+    await setStore(ds, { "data/users/u1/prefs": { rules: [{ id: "dst1", name: "Học khuya", kind: "study", from: "01:15", to: "03:45", days: ALL, on: true, auto: true, strict: false, subj: "francais" }] } });
+    await reopen(ds);
+    const fds = (await store(ds))["data/users/u1/focus"];
+    check("Đêm đổi giờ mùa hè: khung 01:15 – 03:45 mở lúc 01:45 thì phiên dài 60 phút, không phải 120", fds?.rule === "dst1" && fds.dur >= 58 && fds.dur <= 60, JSON.stringify(fds));
+    await ds.close();
+    const dz2 = await open({ seed: true, clock: "2026-03-28T22:30:00Z" }); // 23:30 tối trước khi đổi sang giờ mùa hè
+    await setStore(dz2, SLEEP); await reopen(dz2);
+    check("Đêm đổi giờ mùa hè: giờ ngủ 23:00 – 6:30 mở lúc 23:30 còn 6 giờ (đêm ngắn đi một tiếng)", (await vis(dz2, "#sleepGate")) && /còn (6 giờ|5 giờ 59 phút)$/.test((await txt(dz2, "#sgTime")).trim()), await txt(dz2, "#sgTime"));
+    await dz2.close();
+    const dw = await open({ seed: true, clock: "2026-10-24T21:30:00Z" }); // 23:30 tối trước khi lùi về giờ mùa đông
+    await setStore(dw, SLEEP); await reopen(dw);
+    check("Đêm đổi giờ mùa đông: giờ ngủ 23:00 – 6:30 mở lúc 23:30 còn 8 giờ (đêm dài thêm một tiếng)", (await vis(dw, "#sleepGate")) && /còn (8 giờ|7 giờ 59 phút)$/.test((await txt(dw, "#sgTime")).trim()), await txt(dw, "#sgTime"));
+    await dw.close();
+    const dn = await open({ seed: true, clock: "2026-12-10T22:30:00Z" }); // đêm thường để đối chiếu
+    await setStore(dn, SLEEP); await reopen(dn);
+    check("Đêm thường: giờ ngủ 23:00 – 6:30 mở lúc 23:30 còn 7 giờ", (await vis(dn, "#sleepGate")) && /còn (7 giờ|6 giờ 59 phút)$/.test((await txt(dn, "#sgTime")).trim()), await txt(dn, "#sgTime"));
+    await dn.close();
+
+    // --- phân tích tuần: giờ học tốt nhất nằm cuối ngày thì gợi ý 22:00 → 00:00 (trước đây ra "23–25h") ---
+    const w2 = await open({ seed: true, clock: DAY });
+    await setStore(w2, { "data/users/u1/sessions": { list: [{ s: Date.parse("2026-12-08T21:10:00Z"), m: 45, subj: "free" }, { s: Date.parse("2026-12-09T21:30:00Z"), m: 50, subj: "free" }] },
+      "data/users/u1/stats": { days: { "2026-12-08": { f: 45 }, "2026-12-09": { f: 50 } } } });
+    await reopen(w2); await w2.click("#hInsight"); await w2.waitForTimeout(300);
+    const tipSel = '#stInsight .ins-tip [data-act="rule-new"]';
+    check("Phân tích tuần: giờ học tốt 22–24h tối, gợi ý khung giờ 22:00 → 00:00", /22–24h tối/.test(await txt(w2, "#stInsight .ins-grid")) && (await w2.getAttribute(tipSel, "data-from").catch(() => "")) === "22:00" && (await w2.getAttribute(tipSel, "data-to").catch(() => "")) === "00:00", await txt(w2, "#stInsight"));
+    await look(w2, "thống kê tổng có phân tích tuần");
+    await w2.click(tipSel); await w2.waitForTimeout(250);
+    check("Gợi ý khung giờ: biểu mẫu điền sẵn 22:00 – 00:00", (await w2.inputValue("#rkFrom")) === "22:00" && (await w2.inputValue("#rkTo")) === "00:00");
+    await look(w2, "biểu mẫu khung giờ");
+    await w2.fill("#rkName", "Học đêm"); await w2.click("#rkSave"); await w2.waitForTimeout(300);
+    const nr2 = (await store(w2))["data/users/u1/prefs"]?.rules?.find((r) => r.name === "Học đêm");
+    check("Gợi ý khung giờ: lưu khung 22:00 – 00:00 (qua nửa đêm), sau đó không gợi ý lại nữa", !!nr2 && nr2.from === "22:00" && nr2.to === "00:00" && nr2.on === true && !(await w2.$(tipSel)), JSON.stringify(nr2) + " | " + (await txt(w2, "#stInsight .ins-tip")));
+    await w2.close();
+
+    // --- hướng dẫn từng việc: nhãn nút theo đúng trạng thái đã xong / chưa xong ---
+    const g = await open({ seed: true, clock: DAY });
+    await tab(g, "agenda");
+    const openGuide = async () => { await g.evaluate(() => document.querySelector('[data-act="ev-menu"][data-id="e2"]')?.click()); await g.waitForTimeout(150); await g.click('#sheetRoot [data-act="ev-guide"]'); };
+    await g.evaluate(() => document.querySelector('[data-act="ev-menu"][data-id="e2"]')?.click()); await g.waitForTimeout(250);
+    await look(g, "bảng tuỳ chọn của một mốc lịch");
+    await g.keyboard.press("Escape"); await g.waitForTimeout(250);
+    await g.click('#v-agenda [data-act="add-event"]'); await g.waitForTimeout(250);
+    await look(g, "bảng thêm mốc lịch");
+    await g.keyboard.press("Escape"); await g.waitForTimeout(250);
+    await openGuide(); await g.waitForTimeout(900);
+    const lb1 = (await txt(g, '#sheetRoot [data-act="ev-done"]')).trim();
+    check("Hướng dẫn: việc chưa xong thì nút ghi 'Đã xong'", lb1 === "Đã xong", lb1);
+    await look(g, "bảng hướng dẫn làm việc");
+    await g.click('#sheetRoot [data-act="ev-done"]'); await g.waitForTimeout(250);
+    check("Hướng dẫn: bấm 'Đã xong' thì việc được đánh dấu xong", (await store(g))["data/users/u1/agenda"].items.find((x) => x.id === "e2")?.done === true);
+    await openGuide(); await g.waitForTimeout(300);
+    const lb2 = (await txt(g, '#sheetRoot [data-act="ev-done"]')).trim();
+    check("Hướng dẫn: việc đã xong thì nút đổi thành 'Đánh dấu chưa xong'", lb2 === "Đánh dấu chưa xong", lb2);
+    await g.close();
+
+    // --- Mèo Tám kể bài học như drama hóng hớt (trước đây là gia sư) ---
+    const c = await open({ seed: true, clock: DAY });
+    await tab(c, "study"); await c.click(".course-card");
+    await c.click('[data-act="c-menu"]'); await c.click('[data-act="c-reset"]'); await c.click("#cfYes"); await c.waitForTimeout(150);
+    check("Mèo Tám: màn bắt đầu có mèo cầm tách trà và lời mời hóng drama", (await vis(c, "#thread .starter svg.cat-gossip")) && /Hóng drama “Électronique/.test(await txt(c, "#thread .starter h2")), await txt(c, "#thread .starter h2"));
+    const st4 = await c.$$eval("#thread .starter-grid button strong", (b) => b.map((x) => x.textContent).join("|"));
+    check("Mèo Tám: 4 gợi ý mở đầu kiểu hóng hớt", st4 === "Có biến gì?|Kể tập 1|Dàn nhân vật|Quiz hóng hớt", st4);
+    check("Mèo Tám: ô nhập ghi 'Hỏi Mèo Tám…'", (await c.getAttribute("#chatIn", "placeholder")) === "Hỏi Mèo Tám…");
+    await look(c, "màn bắt đầu hóng drama");
+    await c.click('#thread [data-act="starter"][data-i="1"]');
+    await c.waitForSelector("#sendBtn:not([hidden])", { timeout: 6000 }); await c.waitForTimeout(500);
+    const g1 = (await calls(c)).filter((x) => x.kind === "sample").pop().input[0].content;
+    check("Mèo Tám: chỉ dẫn gửi Claude là kể bài học như chuyện hóng hớt, nhân vật là các khái niệm", /Tu es « Mèo Tám »/.test(g1) && /potins ultra croustillants/.test(g1) && /Les personnages du drama sont les NOTIONS du cours/.test(g1));
+    check("Mèo Tám: mỗi tập có 3 phần (Le thé, Les preuves, À retenir) kèm công thức và số trang", /« Le thé »/.test(g1) && /« Les preuves »/.test(g1) && /« À retenir »/.test(g1) && /\(\[p\. N\]\)/.test(g1) && /formules en LaTeX/.test(g1));
+    check("Mèo Tám: kiến thức phải đúng theo tài liệu, không bịa, không buôn chuyện về người thật", /Exactitude absolue/.test(g1) && /N'invente ni chiffres, ni formules/.test(g1) && /Aucun ragot sur des personnes réelles/.test(g1));
+    check("Mèo Tám: 'Kể tập 1' gửi yêu cầu kể khái niệm đầu tiên kèm bằng chứng, có tài liệu và số trang", /Mon message : Épisode 1 : raconte-moi la première notion/.test(g1) && /=== DOCUMENT DE COURS ===/.test(g1) && /\[p\. 1\]/.test(g1));
+    check("Mèo Tám: câu trả lời hiện tên và mặt mèo, không còn chữ 'gia sư'", (await vis(c, ".msg.a .who svg.cat-face")) && /Mèo Tám/.test(await txt(c, ".msg.a .who")) && !/gia sư/i.test(await c.innerText("#v-course")));
+    check("Mèo Tám: tập drama dựng đủ tiêu đề giật gân, phần in đậm, công thức, khung 'À retenir'", (await vis(c, ".msg.a .md h2")) && /SCANDALE/.test(await txt(c, ".msg.a .md h2")) && (await c.$$(".msg.a .md strong")).length >= 2 && (await c.$$(".msg.a .md mjx-container")).length > 0 && /À retenir/.test(await txt(c, ".msg.a .md blockquote")));
+    const chips = await c.$$eval('#suggest [data-act="suggest"]', (b) => b.map((x) => x.textContent.trim()).join("|"));
+    check("Mèo Tám: 6 gợi ý nhanh kiểu hóng hớt", chips === "Tập tiếp|Chưa hiểu|Bằng chứng?|Bẫy đề thi|Bài tập|Chốt drama", chips);
+    await look(c, "cuộc trò chuyện với Mèo Tám");
+    // kể lại drama theo cách bạn hiểu (Mèo Tám chấm /10)
+    await c.click("#feynBtn");
+    check("Kể lại drama: dải báo và lời nhắc trong ô nhập", (await vis(c, "#feynBanner")) && /Kể lại drama theo cách bạn hiểu/.test(await txt(c, "#feynBanner")) && (await c.getAttribute("#chatIn", "placeholder")) === "Kể lại drama theo cách bạn hiểu…");
+    await c.fill("#chatIn", "La diode est une videuse : le courant passe dans un seul sens.");
+    await c.click("#sendBtn"); await c.waitForSelector("#sendBtn:not([hidden])", { timeout: 6000 }); await c.waitForTimeout(400);
+    const g2 = (await calls(c)).filter((x) => x.kind === "sample").pop().input;
+    check("Kể lại drama: tin gửi đi có nhãn để Mèo Tám chấm độ đúng /10", /^\[EXPLICATION FEYNMAN\] La diode est une videuse/.test(g2[g2.length - 1].content) && /note sa fidélité \/10/.test(g2[0].content));
+    check("Kể lại drama: tin của bạn có nhãn 'Kể lại drama'", /Kể lại drama/.test(await c.$$eval(".msg.u .mode", (els) => els.map((e) => e.textContent).join("|"))));
+    const ub = await c.$$eval(".msg.u .bubble", (els) => { const b = els[els.length - 1], r = b.getBoundingClientRect(), t = document.querySelector("#thread").getBoundingClientRect(); return { right: Math.round(t.right - r.right), left: Math.round(r.left - t.left), tail: getComputedStyle(b, "::after").content }; });
+    check("Bong bóng của bạn: nằm sát lề phải, không còn mẩu đuôi thừa", ub.right <= 24 && ub.left >= 30 && (ub.tail === "none" || ub.tail === "normal"), JSON.stringify(ub));
+    // tiếng Việt: giọng bà tám
+    await c.click('#cLang button[data-lang="vi"]');
+    await c.click('#suggest [data-act="suggest"][data-i="0"]'); await c.waitForSelector("#sendBtn:not([hidden])", { timeout: 6000 });
+    const g3 = (await calls(c)).filter((x) => x.kind === "sample").pop().input;
+    check("Mèo Tám tiếng Việt: giọng 'bà tám', ba phần Hóng nè / Bằng chứng / Chốt hạ", /« Hóng nè »/.test(g3[0].content) && /« Bằng chứng »/.test(g3[0].content) && /« Chốt hạ »/.test(g3[0].content) && /ton « bà tám »/.test(g3[0].content) && /Épisode suivant/.test(g3[g3.length - 1].content));
+    await c.close();
+
+    // --- nét vẽ sổ tay mèo ---
+    const d = await open({ seed: true, clock: DAY });
+    if (fontCss()) {
+      const loaded = await d.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, "") + " " + f.weight); });
+      check("Nét vẽ: phông Baloo 2 (tiêu đề) và Nunito (chữ thường) được tải", loaded.some((f) => /^Baloo 2 800/.test(f)) && loaded.some((f) => /^Nunito (700|800)/.test(f)), [...new Set(loaded)].join(", "));
+    }
+    const lk = await d.evaluate(() => { const cs = (sel, ps) => getComputedStyle(document.querySelector(sel), ps), tb = document.querySelector(".tabbar .in").getBoundingClientRect();
+      return { bg: cs("body").backgroundColor, ink: cs("body").color, body: cs("body").fontFamily, hello: cs("#hHello").fontFamily, title: cs("#hHello").color, halo: cs("#hHello").textShadow, scheme: cs("html").colorScheme,
+        awning: cs(".cat-hero .awning").backgroundImage, ears: document.querySelectorAll("#wFocus .lcd-ear").length, tabGap: Math.round(innerHeight - tb.bottom), lace: cs(".tabbar .in", "::before").backgroundImage, film: cs("#hInsight .film").backgroundColor, tail: cs("#hCat .cat-tail").animationName, doily: !!document.querySelector("#hCat .cat-stage .doily") }; });
+    check("Nét vẽ: nền vàng bơ, chữ nâu ấm (không đen), một giao diện sáng duy nhất", lk.bg === "rgb(255, 244, 207)" && lk.ink === "rgb(91, 59, 46)" && lk.scheme === "light", JSON.stringify(lk));
+    check("Nét vẽ: tiêu đề chữ tròn màu dâu viền trắng, chữ thường Nunito", /^"?Baloo 2/.test(lk.hello) && /^"?Nunito/.test(lk.body) && lk.title === "rgb(207, 63, 105)" && /rgb\(255, 255, 255\)/.test(lk.halo), JSON.stringify(lk));
+    check("Nét vẽ: thẻ mèo có mái hiên tim, tấm lót ren; đồng hồ có 2 tai mèo; cuộn phim tuần màu vàng", /url\(/.test(lk.awning) && lk.doily && lk.ears === 2 && lk.film === "rgb(255, 212, 94)", JSON.stringify(lk));
+    check("Nét vẽ: thanh điều hướng nằm dưới đáy màn hình, có viền ren", lk.tabGap >= 0 && lk.tabGap <= 40 && /gradient/.test(lk.lace), JSON.stringify({ gap: lk.tabGap, lace: lk.lace.slice(0, 60) }));
+    check("Mèo: chưa học thì ngồi chờ, 5 tim rỗng, lời thoại mời học, đuôi ve vẩy", (await d.getAttribute("#hCat", "data-mood")) === "idle" && (await vis(d, "#hCat svg.cat-idle")) && /Hôm nay học gì nè/.test(await txt(d, "#hCat .cat-say")) && lk.tail === "cat-tail", (await txt(d, "#hCat .cat-say")) + " | " + lk.tail);
+    await d.click("#hCat"); await d.waitForTimeout(250);
+    check("Bảng điểm: mèo, 5 tim và lời giải thích mỗi tim 20 điểm", (await vis(d, "#sheetRoot .sc-cat svg.cat")) && (await d.$$("#sheetRoot .hearts .heart")).length === 5 && /Mỗi trái tim là 20 điểm/.test(await txt(d, "#sheetRoot")));
+    await look(d, "bảng điểm hôm nay");
+    await d.keyboard.press("Escape"); await d.waitForTimeout(250);
+    await d.click(".home .gear"); await d.waitForTimeout(250);
+    await look(d, "bảng cài đặt");
+    await d.keyboard.press("Escape"); await d.waitForTimeout(250);
+    await setStore(d, { "data/users/u1/stats": { days: { "2026-12-10": { f: 12, x: 1 } } } }); await reopen(d);
+    const h19 = await d.$$eval("#hCat .heart-on", (h) => h.map((x) => x.style.width).join());
+    check("Mèo: 19 điểm thì tim đầu tô 95%, mèo nhắc thêm chút nữa", h19 === "95%" && (await d.getAttribute("#hCat", "data-mood")) === "idle" && /19 điểm rồi, thêm chút nữa nha/.test(await txt(d, "#hCat .cat-say")), h19 + " | " + (await txt(d, "#hCat .cat-say")));
+    await setStore(d, { "data/users/u1/stats": { days: { "2026-12-10": { f: 25 } } } }); await reopen(d);
+    const h60 = await d.$$eval("#hCat .heart-on", (h) => h.map((x) => x.style.width).join());
+    check("Mèo: 60 điểm thì mèo vui (thả tim), 3 tim đầy", (await vis(d, "#hCat svg.cat-happy")) && h60 === "100%,100%,100%" && /60 điểm rồi, giỏi ghê/.test(await txt(d, "#hCat .cat-say")), h60 + " | " + (await txt(d, "#hCat .cat-say")));
+    await d.click("#hStart"); await d.waitForTimeout(300); await d.click('#v-focus [data-go="home"]'); await d.waitForTimeout(1200);
+    check("Mèo: đang tập trung thì mèo đeo kính ôm sách", (await vis(d, "#hCat svg.cat-study")) && /Đang tập trung nè/.test(await txt(d, "#hCat .cat-say")), await txt(d, "#hCat .cat-say"));
+    await d.close();
+    const n = await open({ seed: true, clock: NIGHT });
+    check("Mèo: khuya thì mèo ngủ và nhắc đi ngủ", (await vis(n, "#hCat svg.cat-sleep")) && /Khuya rồi, ngủ thôi/.test(await txt(n, "#hCat .cat-say")) && /Khuya rồi/.test(await txt(n, "#hHello")), (await txt(n, "#hHello")) + " | " + (await txt(n, "#hCat .cat-say")));
+    await look(n, "Hôm nay lúc khuya");
+    await n.close();
+    const rm = await open({ seed: true, clock: DAY, reduce: true });
+    const still = await rm.evaluate(() => ["cat-tail", "cat-eye"].map((k) => getComputedStyle(document.querySelector("#hCat ." + k)).animationName).join());
+    check("Giảm chuyển động: mèo đứng yên (đuôi và mắt không chạy hoạt hình)", still === "none,none", still);
+    await rm.close();
+  }
+
   // ---------- 10. Bố cục ở nhiều cỡ màn hình, sáng/tối, truy cập ----------
+  const ink = async (p, scheme, width, v) => {
+    const sp = await spill(p); check(`Chữ ${scheme} ${width}px ${v}: không tràn khỏi khung, không bị cắt`, !sp.length, sp.join(" ; "));
+    if (width === 390) { const pl = await palette(p); check(`Màu ${scheme} ${v}: không đen, không xanh nước biển`, !pl.length, pl.join(" ; ")); }
+  };
   for (const scheme of ["light", "dark"]) {
     for (const width of [320, 390, 820]) {
       const p = await open({ seed: true, scheme, width, mobile: width < 700 });
+      if (width === 390) { const cs = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme + "|" + getComputedStyle(document.querySelector("#chatIn")).colorScheme); check(`Giao diện ${scheme}: app giữ một giao diện sáng (thanh cuộn, ô nhập không bị tối theo trình xem)`, cs === "light|light", cs); }
       for (const v of ["home", "study", "review", "agenda", "inbox", "stats", "prog"]) {
         if (v === "stats") { await tab(p, "home"); await p.click('.home [data-go="stats"]'); }
         else if (v === "prog") { await p.click('#v-stats [data-go="prog"]'); }
@@ -739,20 +1111,24 @@ async function axe(p, label) {
         await p.waitForTimeout(80);
         const o = await overflow(p);
         check(`Bố cục ${scheme} ${width}px ${v}: không tràn ngang`, o <= 0, `tràn ${o}px`);
+        await ink(p, scheme, width, v);
         if (width === 390) await axe(p, `${scheme} ${v}`);
         if (width === 320) await p.screenshot({ path: `${SHOTS}/${scheme}-${width}-${v}.png`, fullPage: true });
       }
       await p.click('#v-prog [data-go="stats"]'); await p.click('#v-stats [data-go="home"]'); await p.click("#wFocus"); await p.waitForTimeout(300);
       check(`Bố cục ${scheme} ${width}px focus: không tràn ngang`, (await overflow(p)) <= 0);
+      await ink(p, scheme, width, "focus");
       if (width === 390) await axe(p, `${scheme} focus`);
       if (width === 320) await p.screenshot({ path: `${SHOTS}/${scheme}-${width}-focus.png` });
       await p.click('#v-focus [data-go="home"]');
       await tab(p, "study"); await p.click(".course-card"); await p.waitForTimeout(300);
       check(`Bố cục ${scheme} ${width}px course: không tràn ngang`, (await overflow(p)) <= 0);
+      await ink(p, scheme, width, "course");
       if (width === 390) await axe(p, `${scheme} course`);
       if (width === 320) await p.screenshot({ path: `${SHOTS}/${scheme}-${width}-course.png` });
       await p.click('#v-course [data-go="study"]'); await tab(p, "review"); await p.click('#rList [data-act="review-all"]'); await p.click("#flash"); await p.waitForTimeout(600);
       check(`Bố cục ${scheme} ${width}px session: không tràn ngang`, (await overflow(p)) <= 0);
+      await ink(p, scheme, width, "session");
       if (width === 390) await axe(p, `${scheme} session`);
       if (width === 320) await p.screenshot({ path: `${SHOTS}/${scheme}-${width}-session.png` });
       await p.close();
