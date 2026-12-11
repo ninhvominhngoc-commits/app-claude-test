@@ -12,7 +12,7 @@ const LIBMAP = {
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js": "pdfjs-dist/build/pdf.worker.min.js",
 };
 // phông chữ: Google Fonts không tới được trong môi trường thử, nên nếu có gói @fontsource cài sẵn thì phục vụ từ đó (không có thì trang dùng phông dự phòng)
-const FONT_PKGS = [["baloo-2", [600, 700, 800]], ["nunito", [500, 600, 700, 800, 900]]];
+const FONT_PKGS = [["baloo-2", [600, 700, 800]], ["nunito", [500, 600, 700, 800, 900, "900-italic"]]];
 let FONT_CSS = null;
 function fontCss() {
   if (FONT_CSS !== null) return FONT_CSS;
@@ -150,7 +150,7 @@ const lookAt = async (p, label) => {
 };
 
 (async () => {
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: (process.env.LARGS || "").split(" ").filter(Boolean) }); // vd LARGS="--force-device-scale-factor=3" DSF=3: viền lẻ px làm tròn theo điểm ảnh thiết bị như máy thật
 
   // ---------- 1. Người dùng mới (chưa có dữ liệu) ----------
   {
@@ -158,7 +158,7 @@ const lookAt = async (p, label) => {
     check("Mới: lời chào hiển thị", /Chào buổi|Khuya rồi/.test(await txt(p, "#hHello")), await txt(p, "#hHello"));
     check("Mới: ô campus ở trạng thái chưa rõ", (await p.getAttribute("#hStatus", "class")).includes("v-unknown"));
     check("Mới: việc nên làm bây giờ là một phiên tập trung", /Tập trung 25 phút/.test(await txt(p, "#hNow")) && (await vis(p, '#hNow [data-act="focus-open"]')), await txt(p, "#hNow"));
-    check("Mới: mèo Tám + hàng ĐIỂM / TẬP TRUNG / MỤC TIÊU, điểm 0", (await vis(p, "#hCat svg.cat")) && /Điểm0/.test(await txt(p, "#hStats")) && /Mục tiêu0\/3/.test(await txt(p, "#hStats")), await txt(p, "#hStats"));
+    check("Mới: mèo Tám + hàng ĐIỂM / TẬP TRUNG / MỤC TIÊU, điểm 0", (await vis(p, "#hCat svg.scene")) && /Điểm0/.test(await txt(p, "#hStats")) && /Mục tiêu0\/3/.test(await txt(p, "#hStats")), await txt(p, "#hStats"));
     check("Mới: không còn trò chơi (phiêu lưu, ví ✦, căn phòng)", !(await p.$("#v-adv")) && !(await p.$("#hGems")) && !(await p.$("#hRoom")) && !/✦/.test(await p.innerText("#main")));
     await p.click("#hStreak");
     check("Mới: 3 nhiệm vụ hôm nay", (await p.$$("#sheetRoot .quests li")).length === 3);
@@ -580,7 +580,7 @@ const lookAt = async (p, label) => {
     const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(NOWD());
     const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
     const p = await open({ seed: true });
-    check("Hôm nay: có mèo Tám và nút Tập trung nghiêm", (await vis(p, "#hCat svg.cat")) && (await vis(p, "#hStrict")));
+    check("Hôm nay: có mèo Tám và nút Tập trung nghiêm", (await vis(p, "#hCat svg.scene")) && (await vis(p, "#hStrict")));
     check("Hôm nay: đồng hồ giờ Paris", /^\d\d:\d\d · /.test(await txt(p, "#hClock")));
     await p.click(".home .gear");
     check("Cài đặt: không còn ô đặt tên bé mèo", !(await p.$("#stName")));
@@ -677,7 +677,7 @@ const lookAt = async (p, label) => {
     const ALL = [0, 1, 2, 3, 4, 5, 6];
     // phiên nghiêm: không có nút dừng sớm; thoát khẩn cấp vẫn ghi phút đã học nhưng trừ 10 điểm
     const p = await open({ seed: true });
-    check("Điểm: mèo Tám ở Hôm nay, 0 điểm và 5 tim rỗng khi chưa học", (await vis(p, "#hCat svg.cat")) && (await p.getAttribute("#hCat", "data-lvl")) === "0" && (await p.$$("#hCat .heart")).length === 5 && (await p.$$("#hCat .heart-on")).length === 0);
+    check("Điểm: mèo Tám ở Hôm nay, 0 điểm và 5 tim rỗng khi chưa học", (await vis(p, "#hCat svg.scene")) && (await p.getAttribute("#hCat", "data-lvl")) === "0" && (await p.$$("#hCat .heart")).length === 5 && (await p.$$("#hCat .heart-on")).length === 0);
     await p.click("#hStrict"); await p.waitForTimeout(300);
     let st = await store(p);
     check("Phiên nghiêm: chạm Tập trung nghiêm là chạy ngay, lưu strict", (await vis(p, "#v-focus")) && st["data/users/u1/focus"]?.strict === true, JSON.stringify(st["data/users/u1/focus"]));
@@ -1055,18 +1055,24 @@ const lookAt = async (p, label) => {
     check("Mèo Tám tiếng Việt: giọng 'bà tám', ba phần Hóng nè / Bằng chứng / Chốt hạ", /« Hóng nè »/.test(g3[0].content) && /« Bằng chứng »/.test(g3[0].content) && /« Chốt hạ »/.test(g3[0].content) && /ton « bà tám »/.test(g3[0].content) && /Épisode suivant/.test(g3[g3.length - 1].content));
     await c.close();
 
-    // --- nét vẽ sổ tay mèo ---
+    // --- nét vẽ hiên nhà mèo ---
     const d = await open({ seed: true, clock: DAY });
     if (fontCss()) {
-      const loaded = await d.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, "") + " " + f.weight); });
-      check("Nét vẽ: phông Baloo 2 (tiêu đề) và Nunito (chữ thường) được tải", loaded.some((f) => /^Baloo 2 800/.test(f)) && loaded.some((f) => /^Nunito (700|800)/.test(f)), [...new Set(loaded)].join(", "));
+      const loaded = await d.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, "") + " " + f.weight + (f.style === "italic" ? "i" : "")); });
+      check("Nét vẽ: phông Nunito nghiêng đậm (tiêu đề), Nunito (chữ thường) và Baloo 2 (con số) được tải", loaded.some((f) => /^Nunito 900i/.test(f)) && loaded.some((f) => /^Nunito (700|800)$/.test(f)) && loaded.some((f) => /^Baloo 2 800/.test(f)), [...new Set(loaded)].join(", "));
     }
     const lk = await d.evaluate(() => { const cs = (sel, ps) => getComputedStyle(document.querySelector(sel), ps), tb = document.querySelector(".tabbar .in").getBoundingClientRect();
-      return { bg: cs("body").backgroundColor, ink: cs("body").color, body: cs("body").fontFamily, hello: cs("#hHello").fontFamily, title: cs("#hHello").color, halo: cs("#hHello").textShadow, scheme: cs("html").colorScheme,
-        awning: cs(".cat-hero .awning").backgroundImage, ears: document.querySelectorAll("#wFocus .lcd-ear").length, tabGap: Math.round(innerHeight - tb.bottom), lace: cs(".tabbar .in", "::before").backgroundImage, film: cs("#hInsight .film").backgroundColor, tail: cs("#hCat .cat-tail").animationName, doily: !!document.querySelector("#hCat .cat-stage .doily") }; });
-    check("Nét vẽ: nền vàng bơ, chữ nâu ấm (không đen), một giao diện sáng duy nhất", lk.bg === "rgb(255, 244, 207)" && lk.ink === "rgb(91, 59, 46)" && lk.scheme === "light", JSON.stringify(lk));
-    check("Nét vẽ: tiêu đề chữ tròn màu dâu viền trắng, chữ thường Nunito", /^"?Baloo 2/.test(lk.hello) && /^"?Nunito/.test(lk.body) && lk.title === "rgb(207, 63, 105)" && /rgb\(255, 255, 255\)/.test(lk.halo), JSON.stringify(lk));
-    check("Nét vẽ: thẻ mèo có mái hiên tim, tấm lót ren; đồng hồ có 2 tai mèo; cuộn phim tuần màu vàng", /url\(/.test(lk.awning) && lk.doily && lk.ears === 2 && lk.film === "rgb(255, 212, 94)", JSON.stringify(lk));
+      const sc = document.querySelector("#hCat svg.scene"), r = sc.getBoundingClientRect(), say = document.querySelector("#hCat .cat-say").getBoundingClientRect(), hero = document.querySelector(".cat-hero").getBoundingClientRect();
+      return { bg: cs("body").backgroundColor, ink: cs("body").color, body: cs("body").fontFamily, hello: cs("#hHello").fontFamily, helloStyle: cs("#hHello").fontStyle, helloW: cs("#hHello").fontWeight, title: cs("#hHello").color, halo: cs("#hHello").textShadow, scheme: cs("html").colorScheme,
+        day: sc.classList.contains("scene-day"), paths: sc.querySelectorAll("path").length, wob: [...sc.querySelectorAll("path")].filter((p) => /^M[-\d. ]+C[-\d. ]*\.\d/.test(p.getAttribute("d"))).length, ratio: +(r.width / r.height).toFixed(2), sceneW: Math.round(r.width), heroW: Math.round(hero.width),
+        ribbon: cs("#hCat .cat-say", "::before").backgroundColor, tails: (cs("#hCat .cat-say", "::after").backgroundImage.match(/url\(/g) || []).length, sayIn: say.left - 15 >= hero.left + 2 && say.right + 15 <= hero.right - 2, sayOver: Math.round(r.bottom - say.top), sayStyle: cs("#hCat .cat-say").fontStyle,
+        ears: document.querySelectorAll("#wFocus .lcd-ear").length, tabGap: Math.round(innerHeight - tb.bottom), lace: cs(".tabbar .in", "::before").backgroundImage, film: cs("#hInsight .film").backgroundColor, tail: cs("#hCat .cat-tail").animationName }; });
+    check("Nét vẽ: nền kem, chữ nâu ấm (không đen), một giao diện sáng duy nhất", lk.bg === "rgb(255, 246, 222)" && lk.ink === "rgb(91, 59, 46)" && lk.scheme === "light", JSON.stringify(lk));
+    check("Nét vẽ: tiêu đề chữ nghiêng đậm màu cam đất viền kem, chữ thường Nunito", /^"?Nunito/.test(lk.hello) && lk.helloStyle === "italic" && lk.helloW === "900" && /^"?Nunito/.test(lk.body) && lk.title === "rgb(196, 97, 28)" && /rgb\(255, 253, 246\)/.test(lk.halo), JSON.stringify(lk));
+    check("Nét vẽ: Hôm nay mở đầu bằng bức tranh hiên gỗ ban ngày, phủ hết chiều ngang thẻ, tỉ lệ 9:5", lk.day && lk.paths > 80 && Math.abs(lk.ratio - 1.8) < .05 && lk.heroW - lk.sceneW <= 6, JSON.stringify({ day: lk.day, paths: lk.paths, ratio: lk.ratio, sceneW: lk.sceneW, heroW: lk.heroW }));
+    check("Nét vẽ: nét trong tranh là nét run tay (đường thẳng đã được uốn thành đường cong nhỏ)", lk.wob > 60, `${lk.wob}/${lk.paths}`);
+    check("Nét vẽ: lời mèo nằm trên dải ruy băng kem có hai đuôi, đè lên mép dưới bức tranh, không chạm viền thẻ", lk.ribbon === "rgb(255, 248, 227)" && lk.tails === 2 && lk.sayIn && lk.sayOver >= 10 && lk.sayOver <= 34 && lk.sayStyle === "italic", JSON.stringify({ ribbon: lk.ribbon, tails: lk.tails, sayIn: lk.sayIn, sayOver: lk.sayOver }));
+    check("Nét vẽ: đồng hồ có 2 tai mèo; cuộn phim tuần màu vàng bơ", lk.ears === 2 && lk.film === "rgb(249, 220, 140)", JSON.stringify({ ears: lk.ears, film: lk.film }));
     check("Nét vẽ: thanh điều hướng nằm dưới đáy màn hình, có viền ren", lk.tabGap >= 0 && lk.tabGap <= 40 && /gradient/.test(lk.lace), JSON.stringify({ gap: lk.tabGap, lace: lk.lace.slice(0, 60) }));
     check("Mèo: chưa học thì ngồi chờ, 5 tim rỗng, lời thoại mời học, đuôi ve vẩy", (await d.getAttribute("#hCat", "data-mood")) === "idle" && (await vis(d, "#hCat svg.cat-idle")) && /Hôm nay học gì nè/.test(await txt(d, "#hCat .cat-say")) && lk.tail === "cat-tail", (await txt(d, "#hCat .cat-say")) + " | " + lk.tail);
     await d.click("#hCat"); await d.waitForTimeout(250);
@@ -1087,6 +1093,7 @@ const lookAt = async (p, label) => {
     await d.close();
     const n = await open({ seed: true, clock: NIGHT });
     check("Mèo: khuya thì mèo ngủ và nhắc đi ngủ", (await vis(n, "#hCat svg.cat-sleep")) && /Khuya rồi, ngủ thôi/.test(await txt(n, "#hCat .cat-say")) && /Khuya rồi/.test(await txt(n, "#hHello")), (await txt(n, "#hHello")) + " | " + (await txt(n, "#hCat .cat-say")));
+    check("Nét vẽ: khuya thì bức tranh chuyển sang cảnh đêm (không còn cảnh ngày)", (await vis(n, "#hCat svg.scene-night")) && !(await n.$("#hCat svg.scene-day")));
     await look(n, "Hôm nay lúc khuya");
     await n.close();
     const rm = await open({ seed: true, clock: DAY, reduce: true });
@@ -1100,6 +1107,14 @@ const lookAt = async (p, label) => {
     const sp = await spill(p); check(`Chữ ${scheme} ${width}px ${v}: không tràn khỏi khung, không bị cắt`, !sp.length, sp.join(" ; "));
     if (width === 390) { const pl = await palette(p); check(`Màu ${scheme} ${v}: không đen, không xanh nước biển`, !pl.length, pl.join(" ; ")); }
   };
+  // hàng nút đồng hồ (− 25 phút + | Bắt đầu): từ 375px trở lên nằm một hàng, hẹp hơn thì nút Bắt đầu xuống dòng; không được nằm sát ngưỡng nhảy dòng
+  for (const [width, one] of [[360, false], [375, true], [390, true]]) {
+    const p = await open({ seed: true, width });
+    const r = await p.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), c = q(".timer-card .t-ctrl"), st = q("#hStepper"), go = q("#hStart"), basis = parseFloat(getComputedStyle(document.querySelector("#hStart")).flexBasis) || 0;
+      return { oneRow: Math.abs(go.top - st.top) < 20, slack: +(c.width - st.width - 10 - basis).toFixed(1), go: Math.round(go.width), ctrl: Math.round(c.width), dur: Math.round(q("#hDur").width) }; });
+    check(`Hôm nay ${width}px: hàng nút đồng hồ ${one ? "nằm một hàng" : "tách hai hàng, nút Bắt đầu rộng hết hàng"}, cách ngưỡng nhảy dòng ít nhất 5px`, r.oneRow === one && Math.abs(r.slack) >= 5 && (one ? r.go >= 100 : r.go >= r.ctrl - 1) && r.dur === 96, JSON.stringify(r));
+    await p.close();
+  }
   for (const scheme of ["light", "dark"]) {
     for (const width of [320, 390, 820]) {
       const p = await open({ seed: true, scheme, width, mobile: width < 700 });
