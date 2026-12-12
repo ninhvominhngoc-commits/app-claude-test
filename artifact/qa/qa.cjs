@@ -231,10 +231,17 @@ const palette = (p) => p.evaluate(() => {
 
 // Soát một màn / một bảng đang mở: lỗi truy cập (axe), chữ tràn khung, bảng màu.
 // chờ các hiệu ứng mở bảng / chuyển màn chạy xong (bỏ qua hoạt hình lặp vô hạn như đuôi mèo), để không đo màu lúc đang mờ dần
-const settle = (p) => p.evaluate(() => Promise.race([
-  Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
-  new Promise((r) => setTimeout(r, 1500)),
-]));
+// chờ mọi chuyển động có hồi kết (bảng trượt lên, thông báo mờ dần…) chạy xong. Bảng chỉ được thêm lớp "open" sau 2 khung hình,
+// nên mỗi vòng chờ 3 khung hình cho chuyển động kịp bắt đầu rồi mới xem còn gì đang chạy; tối đa 1,5 giây.
+const settle = (p) => p.evaluate(async () => {
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r())), t0 = performance.now();
+  for (let i = 0; i < 6 && performance.now() - t0 < 1500; i++) {
+    await frame(); await frame(); await frame();
+    const run = document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity && a.playState !== "finished");
+    if (!run.length) break;
+    await Promise.race([Promise.all(run.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);
+  }
+});
 const lookAt = async (p, label) => {
   await settle(p);
   await axe(p, label);
