@@ -1,5 +1,5 @@
 """Chi tiết trang trí kiểu văn phòng phẩm dán sổ (bản 30), tự vẽ bằng SVG theo gợi ý của bộ ảnh mẫu (không cắt ảnh):
-sao bốn cánh vẽ kiểu pixel cạnh tiêu đề trang, kẹp bướm tím phấn, kẹp giấy hồng, đinh ghim hồng, ruy băng khuông nhạc có nơ ở cuối trang.
+sao bốn cánh vẽ kiểu pixel cạnh tiêu đề trang, kẹp tài liệu tím phấn có khoen tròn, kẹp giấy hồng, đinh ghim hồng, ruy băng khuông nhạc có nơ ở cuối trang.
 
 Chạy: python3 ui-tools/deco.py        -> in JSON {tên: chuỗi SVG}
       python3 ui-tools/deco.py --css  -> in các giá trị url("data:image/svg+xml,...") để dán vào parts/1g-cozy.html
@@ -52,17 +52,28 @@ def title_star():
     VW = W + 3
     return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {VW} {W}' shape-rendering='crispEdges'>" + inner + tw1 + tw2 + "</svg>"), VW, W
 
-def binder(body="#d9c4f6", roll="#c3a8ee", hi="#f6f0ff", wire="#f4f0f6"):
-    # kẹp bướm kẹp ngang mép trên tờ giấy, nhìn thẳng: thân kẹp (nửa trên nằm ngoài mép giấy), mép cuộn ở miệng kẹp,
-    # tay cầm bằng dây kim loại bạc gập xuống nằm áp lên mặt giấy (hình chữ U hơi thu hẹp ở đáy, có khoen ở chỗ cắm)
-    loop = "M8.2 15.6C6.9 15.8 6.4 16.9 6.8 18.1L9.2 30.6C9.5 32.1 10.6 33 12.1 33H17.9C19.4 33 20.5 32.1 20.8 30.6L23.2 18.1C23.6 16.9 23.1 15.8 21.8 15.6"
-    return ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 35'>"
-            f"<path d='M6.2 1.6H23.8Q25.9 1.6 26.2 3.7L27.4 13.2H2.6L3.8 3.7Q4.1 1.6 6.2 1.6Z' fill='{body}' stroke='{INK}' stroke-width='1.3' stroke-linejoin='round'/>"
-            f"<path d='M6.4 5H23.6' stroke='{hi}' stroke-width='1.5' stroke-linecap='round'/>"
-            f"<path d='M3.6 12.4H26.4Q28.2 12.4 28.2 14.2 28.2 16 26.4 16H3.6Q1.8 16 1.8 14.2 1.8 12.4 3.6 12.4Z' fill='{roll}' stroke='{INK}' stroke-width='1.2'/>"
-            f"<path d='{loop}' fill='none' stroke='{INK}' stroke-width='3.1' stroke-linecap='round' stroke-linejoin='round'/>"
-            f"<path d='{loop}' fill='none' stroke='{wire}' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/>"
-            f"<circle cx='8.4' cy='14.4' r='1.9' fill='{wire}' stroke='{INK}' stroke-width='1'/><circle cx='21.6' cy='14.4' r='1.9' fill='{wire}' stroke='{INK}' stroke-width='1'/>"
+def ringclip(body="#d9c4f6", hinge="#c3a8ee", hi="#f6f0ff"):
+    # kẹp tài liệu có khoen tròn (kiểu kẹp trên các tờ ghi chú trong ảnh mẫu), nhìn thẳng, kẹp giữa mép trên tờ giấy:
+    # khoen tròn có lỗ nhô lên trên mép giấy, bản lề cuộn ngang, má kẹp rộng nằm áp lên giấy với mép dưới gợn vỏ sò
+    cx, cy, R, r = 20, 7.2, 6.1, 2.25
+    nx = 3.8
+    jy = cy + math.sqrt(R * R - nx * nx)
+    tab = (f"M{cx-nx:.2f} {jy:.2f}A{R} {R} 0 1 1 {cx+nx:.2f} {jy:.2f}L{cx+4.6:.2f} 13.6H{cx-4.6:.2f}Z"
+           f"M{cx+r:.2f} {cy}A{r} {r} 0 1 0 {cx-r:.2f} {cy}A{r} {r} 0 1 0 {cx+r:.2f} {cy}Z")
+    x0, x1, top, bot = 2.4, 37.6, 12.6, 22
+    n = 8
+    w = (x1 - x0) / n
+    scal = "".join(f"Q{x1 - w * (i + .5):.2f} {bot + 2.3:.2f} {x1 - w * (i + 1):.2f} {bot}" for i in range(n))
+    jaw = f"M{x0+2.2:.1f} {top}H{x1-2.2:.1f}Q{x1} {top} {x1} {top+2.2:.1f}V{bot}{scal}V{top+2.2:.1f}Q{x0} {top} {x0+2.2:.1f} {top}Z"
+    a1, a2, rm = math.radians(200), math.radians(250), (R + r) / 2
+    shine = f"M{cx + rm * math.cos(a1):.2f} {cy + rm * math.sin(a1):.2f}A{rm:.2f} {rm:.2f} 0 0 1 {cx + rm * math.cos(a2):.2f} {cy + rm * math.sin(a2):.2f}"
+    return ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'>"
+            f"<path d='{jaw}' transform='translate(.8 1.5)' fill='{INK}' opacity='.16'/>"
+            f"<path d='{tab}' fill='{body}' fill-rule='evenodd' stroke='{INK}' stroke-width='1.25' stroke-linejoin='round'/>"
+            f"<path d='{jaw}' fill='{body}' stroke='{INK}' stroke-width='1.25' stroke-linejoin='round'/>"
+            f"<path d='M5.6 15.6H34.4' stroke='{hi}' stroke-width='1.5' stroke-linecap='round'/>"
+            f"<rect x='{cx-5.9:.1f}' y='11.3' width='11.8' height='3.4' rx='1.7' fill='{hinge}' stroke='{INK}' stroke-width='1.05'/>"
+            f"<path d='{shine}' fill='none' stroke='#fff' stroke-width='1.1' stroke-linecap='round'/>"
             "</svg>")
 
 def paperclip(col="#ff9db6"):
@@ -134,9 +145,9 @@ def enc(s):
 
 if __name__ == "__main__":
     ts, tw, th = title_star()
-    out = {"star": ts, "star_wh": [tw, th], "binder": binder(), "clip": paperclip(), "pin": pushpin(), "staff": staff()}
+    out = {"star": ts, "star_wh": [tw, th], "ring": ringclip(), "clip": paperclip(), "pin": pushpin(), "staff": staff()}
     if "--css" in sys.argv:
-        names = {"star": "sao pixel cạnh tiêu đề (.page-h h1::after)", "binder": "--clip-binder", "clip": "--clip-paper", "pin": "--pin", "staff": "ruy băng cuối trang (:is(#v-home…)::after)"}
+        names = {"star": "sao pixel cạnh tiêu đề (.page-h h1::after)", "ring": "--clip-ring", "clip": "--clip-paper", "pin": "--pin", "staff": "ruy băng cuối trang (:is(#v-home…)::after)"}
         for k, label in names.items():
             print(f"/* {label} */ url(\"data:image/svg+xml,{enc(out[k])}\")")
     else:

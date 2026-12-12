@@ -55,7 +55,7 @@ chụp màn hình độ phân giải thấp, có chữ ký và dòng "không đ�
 - `deco.py` vẽ các chi tiết nhỏ và in ra SVG (`python3 ui-tools/deco.py`) hoặc giá trị `url("data:image/svg+xml,…")` để dán vào CSS
   (`python3 ui-tools/deco.py --css`). Nét cùng màu nâu hồng `#7a5560` với viền khung. Kết quả cố định.
   - sao bốn cánh vẽ kiểu pixel (vàng bơ, viền nâu, đốm sáng trắng) cạnh tiêu đề trang;
-  - kẹp bướm tím phấn kẹp mép thẻ "Tuần này" ở Hôm nay và thẻ "Phân tích tuần này" ở Thống kê (`--clip-binder`);
+  - kẹp tài liệu tím phấn có khoen tròn và mép dưới gợn vỏ sò, kẹp giữa mép trên thẻ "Tuần này" ở Hôm nay (góc phải thẻ có mũi tên nên kẹp không đặt ở đó) và lệch phải trên thẻ "Phân tích tuần này" ở Thống kê (`--clip-ring`). Bản đầu là kẹp bướm nhưng thu nhỏ thì nhìn giống cái cốc nên đã vẽ lại theo kiểu kẹp của các tờ ghi chú trong ảnh mẫu;
   - kẹp giấy hồng trên ô mail ở Hôm nay và trên thẻ tài liệu ở Học (`--clip-paper`);
   - đinh ghim hồng trên tờ ghi chú gợi ý và mẹo nhớ (`--pin`);
   - ruy băng khuông nhạc có nơ, nốt nhạc và hai lấp lánh ở cuối các trang chính.
