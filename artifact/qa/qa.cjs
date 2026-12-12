@@ -14,7 +14,7 @@ const LIBMAP = {
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js": "pdfjs-dist/build/pdf.worker.min.js",
 };
 // phông chữ: Google Fonts không tới được trong môi trường thử, nên nếu có gói @fontsource cài sẵn thì phục vụ từ đó (không có thì trang dùng phông dự phòng)
-const FONT_PKGS = [["baloo-2", [600, 700, 800]], ["nunito", [500, 600, 700, 800, 900, "900-italic"]], ["league-gothic", [400]]];
+const FONT_PKGS = [["baloo-2", [600, 700, 800]], ["nunito", [500, 600, 700, 800, 900, "900-italic"]], ["yeseva-one", [400]]];
 let FONT_CSS = null;
 function fontCss() {
   if (FONT_CSS !== null) return FONT_CSS;
@@ -156,8 +156,6 @@ const tucked = (h, name) => !!h && !h.err && h.name === name && h.imgs === 1 && 
 const store = (p) => p.evaluate(() => Object.fromEntries([...window.__store]));
 const calls = (p) => p.evaluate(() => window.__calls);
 const tab = (p, v) => p.click(`.tab[data-v="${v}"]`);
-// hàm tách chữ tiêu đề áp phích, lấy nguyên văn từ trang đã dựng để thử riêng (mã app nằm trong một hàm bao nên không gọi thẳng được)
-const POSTER_SRC = (/\nfunction posterText\(el, text\) \{[\s\S]*?\n\}\n/.exec(HTML) || [""])[0].trim();
 const sheetOpen = (p) => p.evaluate(() => !document.querySelector("#sheetRoot").hidden);
 async function overflow(p) { return p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); }
 async function axe(p, label) {
@@ -1679,7 +1677,7 @@ async function sec18() {
     const d = await open({ seed: true, clock: DAY });
     if (fontCss()) {
       const loaded = await d.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, "") + " " + f.weight + (f.style === "italic" ? "i" : "")); });
-      check("Giao diện: phông League Gothic (chữ tiêu đề áp phích), Nunito (chữ thường, lời thoại nghiêng đậm) và Baloo 2 (con số) được tải", loaded.some((f) => /^League Gothic 400$/.test(f)) && loaded.some((f) => /^Nunito 900i/.test(f)) && loaded.some((f) => /^Nunito (700|800)$/.test(f)) && loaded.some((f) => /^Baloo 2 800/.test(f)), [...new Set(loaded)].join(", "));
+      check("Giao diện: phông Yeseva One (chữ tiêu đề có chân), Nunito (chữ thường, lời thoại nghiêng đậm) và Baloo 2 (con số) được tải", loaded.some((f) => /^Yeseva One 400$/.test(f)) && loaded.some((f) => /^Nunito 900i/.test(f)) && loaded.some((f) => /^Nunito (700|800)$/.test(f)) && loaded.some((f) => /^Baloo 2 800/.test(f)), [...new Set(loaded)].join(", "));
     }
     const lk = await d.evaluate(() => { const cs = (sel, ps) => getComputedStyle(document.querySelector(sel), ps), tb = document.querySelector(".tabbar .in").getBoundingClientRect(), at = (el, k) => (el && el.getAttribute(k)) || "";
       const sc = document.querySelector("#hCat svg.scene"), r = sc.getBoundingClientRect(), say = document.querySelector("#hCat .cat-say").getBoundingClientRect(), hero = document.querySelector(".cat-hero").getBoundingClientRect();
@@ -1693,63 +1691,7 @@ async function sec18() {
         ribbon: cs("#hCat .cat-say", "::before").backgroundColor, tails: (cs("#hCat .cat-say", "::after").backgroundImage.match(/url\(/g) || []).length, sayIn: say.left - 15 >= hero.left + 2 && say.right + 15 <= hero.right - 2, sayOver: Math.round(r.bottom - say.top), sayStyle: cs("#hCat .cat-say").fontStyle,
         ears: document.querySelectorAll("#wFocus .lcd-ear").length, lcd: cs(".lcd").backgroundColor, tabGap: Math.round(innerHeight - tb.bottom), lace: cs(".tabbar .in", "::before").backgroundImage, film: cs("#hInsight .film").backgroundColor, tail: document.querySelector("#hCat .cat-tail") ? cs("#hCat .cat-tail").animationName : "" }; });
     check("Giao diện: nền hồng phấn chấm bi trắng, chữ nâu ca cao (không đen), một giao diện sáng duy nhất", lk.bg === "rgb(255, 217, 227)" && lk.dots === 2 && lk.ink === "rgb(92, 58, 61)" && lk.scheme === "light", JSON.stringify(lk));
-    { // tiêu đề kiểu nhãn áp phích in lụa (bản 32)
-      const pl = await d.evaluate(() => {
-        const el = document.querySelector("#hHello"), h = getComputedStyle(el), cs = [...el.querySelectorAll(".ttl-c")], c = cs[0] && getComputedStyle(cs[0]);
-        const sp = (e, ps) => { if (!e) return null; const k = getComputedStyle(e, ps); return /^url\("data:image\/svg\+xml/.test(k.backgroundImage) && k.pointerEvents === "none" && k.position === "absolute" ? (/viewBox='([^']+)'/.exec(decodeURIComponent(k.backgroundImage)) || [])[1] || "?" : null; };
-        const seg = new Intl.Segmenter("vi", { granularity: "grapheme" }), want = [...seg.segment(el.getAttribute("aria-label") || "")].filter((x) => x.segment.trim()).length;
-        const rots = cs.map((x) => parseFloat(x.style.getPropertyValue("--r")));
-        return { font: h.fontFamily, upper: h.textTransform, ink: h.color, urls: (h.backgroundImage.match(/url\("data:/g) || []).length, radial: /radial-gradient/.test(h.backgroundImage), ring: h.boxShadow, tf: h.transform, weight: h.fontWeight,
-          n: cs.length, want, text: el.textContent, aria: el.getAttribute("aria-label"), hidden: el.firstElementChild && el.firstElementChild.getAttribute("aria-hidden"), clip: c && (c.webkitBackgroundClip || c.backgroundClip), fill: c && c.webkitTextFillColor, grain: c && (c.backgroundImage.match(/url\("data:/g) || []).length,
-          tilt: new Set(rots).size, both: rots.some((r) => r < 0) && rots.some((r) => r > 0), big: rots.every((r) => Math.abs(r) >= 1.5 && Math.abs(r) <= 6),
-          sA: sp(el, "::before"), sB: sp(el, "::after"), s1: sp(el.querySelector(".ttl-c.s1"), "::after"), h1: [...document.querySelectorAll(".page-h h1, .pv-title")].every((x) => x.querySelector(".ttl") && getComputedStyle(x).fontFamily === h.fontFamily && getComputedStyle(x).backgroundImage === h.backgroundImage) };
-      });
-      check("Giao diện: tiêu đề kiểu nhãn áp phích in lụa: chữ League Gothic viết hoa màu kem trên nền tím có hạt sần (2 lớp nhiễu SVG trên quầng chuyển màu), viền trắng như hình dán, nhãn nghiêng nhẹ; mỗi chữ là một khối riêng nghiêng lệch qua lại (1,5–6 độ), ruột chữ kem có hạt mực cắt theo nét chữ; sao lấp lánh nhiều màu ở hai góc nhãn và đậu trên chữ (không nhận chạm); tiêu đề các trang và bảng nổi cùng kiểu",
-        /^"?League Gothic/.test(pl.font) && pl.upper === "uppercase" && pl.ink === "rgb(244, 230, 204)" && pl.weight === "400" && pl.urls === 2 && pl.radial && /^rgb\(255, 255, 255\) 0px 0px 0px 2\.5px/.test(pl.ring) && /^matrix\(/.test(pl.tf)
-        && pl.n === pl.want && pl.n > 0 && pl.text === pl.aria && /^(Chào buổi|Khuya rồi)/.test(pl.aria) && pl.hidden === "true" && /^text(, text)*$/.test(pl.clip) && pl.fill === "rgba(0, 0, 0, 0)" && pl.grain === 1 && pl.tilt >= 3 && pl.both && pl.big
-        && pl.sA === "0 0 36 34" && pl.sB === "0 0 36 34" && pl.s1 === "0 0 12 12" && pl.h1, JSON.stringify(pl));
-      const pt = await d.evaluate((src) => {
-        const posterText = (0, eval)("(" + src + ")"), el = document.createElement("h1"), seg = (x) => [...el.querySelectorAll(x)];
-        document.body.append(el);
-        posterText(el, "Ôn tập".normalize("NFD")); const nfd = seg(".ttl-c").map((c) => c.textContent), first = el.firstElementChild, r1 = seg(".ttl-c").map((c) => c.style.getPropertyValue("--r")).join();
-        posterText(el, "Ôn tập"); const same = el.firstElementChild === first;
-        el.removeAttribute("data-pt"); posterText(el, "Ôn tập"); const det = seg(".ttl-c").map((c) => c.style.getPropertyValue("--r")).join() === r1 && el.firstElementChild !== first;
-        posterText(el, "Khuya rồi, ngủ sớm nha"); const out = { nfd, nfc: nfd.every((t) => t === t.normalize("NFC")), same, det, aria: el.getAttribute("aria-label"), txt: el.textContent, words: seg(".ttl-w").length, n: seg(".ttl-c").length, s1: seg(".ttl-c.s1").map((c) => c.textContent).join(), s2: seg(".ttl-c.s2").map((c) => c.textContent).join() };
-        posterText(el, "Ổ"); out.short = seg(".ttl-c").length === 1 && !el.querySelector(".s1, .s2");
-        posterText(el, ""); out.empty = el.textContent === "" && el.getAttribute("aria-label") === "";
-        el.remove(); return out; }, POSTER_SRC);
-      check("Tiêu đề áp phích: tách chữ theo cụm ký tự tiếng Việt (chữ gõ kiểu tách dấu vẫn giữ dấu đi cùng chữ), nội dung chữ và nhãn đọc màn hình giữ nguyên câu, cùng chữ thì cùng dáng, gọi lại với chữ cũ thì không vẽ lại; sao đậu trên chữ thứ hai và chữ áp chót; chữ một ký tự hay chuỗi rỗng không lỗi",
-        POSTER_SRC.length > 200 && pt.nfd.join("|") === "Ô|n|t|ậ|p" && pt.nfc && pt.same && pt.det && pt.aria === "Khuya rồi, ngủ sớm nha" && pt.txt === "Khuya rồi, ngủ sớm nha" && pt.words === 5 && pt.n === 18 && pt.s1 === "h" && pt.s2 === "h" && pt.short && pt.empty, JSON.stringify(pt));
-    }
-    { // nhãn tiêu đề vừa màn hình hẹp: một dòng, sao ở góc không ra ngoài màn hình, không đè nút bên cạnh, dòng phụ đề hay đồng hồ
-      const measure = (p, sel, src, text) => p.evaluate(([sel, src, text]) => {
-        const el = document.querySelector(sel); if (!el || !el.getClientRects().length) return { sel, missing: true };
-        if (text !== null) (0, eval)("(" + src + ")")(el, text);
-        const r = el.getBoundingClientRect(), a = getComputedStyle(el, "::before"), b = getComputedStyle(el, "::after"), fs = parseFloat(getComputedStyle(el).fontSize);
-        const L = r.left + parseFloat(a.left), T = r.top + parseFloat(a.top), R = r.right - parseFloat(b.right);
-        const lines = new Set([...el.querySelectorAll(".ttl-w")].map((w) => w.offsetTop)).size, out = [...el.querySelectorAll(".ttl-c")].filter((c) => { const q = c.getBoundingClientRect(); return q.left < r.left - 2 || q.right > r.right + 2; }).length;
-        const ph = el.closest(".page-h"), btn = ph ? ph.querySelector(".icon-btn") : el.closest(".pv-card") ? el.closest(".pv-card").querySelector(".x-btn") : null, br = btn && btn.getBoundingClientRect();
-        const sub = el.nextElementSibling && el.nextElementSibling.matches("p") ? el.nextElementSibling.getBoundingClientRect() : null, clk = el.id === "hHello" ? document.querySelector("#hClock").getBoundingClientRect() : null;
-        return { sel, t: el.getAttribute("aria-label"), fs, w: Math.round(r.width), lines, out, L: Math.round(L), R: Math.round(innerWidth - R), btnGap: br ? Math.round(br.left - R) : null, btnV: br ? br.bottom > r.top && br.top < r.bottom : null, subGap: sub ? Math.round(sub.top - r.bottom) : null, clkGap: clk ? Math.round(T - clk.bottom) : null, wide: document.documentElement.scrollWidth - innerWidth };
-      }, [sel, src, text]);
-      const bad = [], all = [];
-      const judge = (m, multi = false) => { all.push(m); if (m.missing || m.out || m.L < 2 || m.R < 2 || m.wide > 0 || (!multi && fontCss() && m.lines !== 1) || (m.btnGap !== null && m.btnV && m.btnGap < 4) || (m.subGap !== null && m.subGap < 0) || (m.clkGap !== null && m.clkGap < 0)) bad.push(m); };
-      for (const W of [320, 360, 390]) {
-        const f = await open({ width: W, seed: true, clock: DAY }); await f.evaluate(() => document.fonts.ready);
-        for (const g of ["Chào buổi sáng!", "Chào buổi trưa!", "Chào buổi chiều!", "Chào buổi tối!", "Khuya rồi, ngủ sớm nha"]) judge(await measure(f, "#hHello", POSTER_SRC, g));
-        for (const v of ["study", "review", "agenda", "inbox"]) { await tab(f, v); await f.waitForTimeout(60); judge(await measure(f, `#v-${v} .page-h h1`, POSTER_SRC, null)); }
-        await tab(f, "home"); await f.click('.home [data-go="stats"]'); await f.waitForTimeout(150); judge(await measure(f, "#v-stats .pv-title", POSTER_SRC, null));
-        await f.click('#v-stats [data-go="prog"]'); await f.waitForTimeout(150); judge(await measure(f, "#v-prog .pv-title", POSTER_SRC, null));
-        await f.click('#v-prog [data-go="stats"]'); await f.click('#v-stats [data-go="home"]');
-        await tab(f, "study"); await f.click(".course-card"); await f.waitForTimeout(200);
-        await f.click('[data-act="c-menu"]'); await f.waitForTimeout(200); await f.click('[data-act="c-reset"]'); await f.waitForTimeout(200); await f.click('button:has-text("Buổi mới")'); await f.waitForTimeout(300);
-        judge(await measure(f, "#thread .starter h2", POSTER_SRC, null), true);
-        judge(await measure(f, "#thread .starter h2", POSTER_SRC, "Hóng drama “Mathématiques pour les sciences de l’ingénieur 1 : analyse et algèbre linéaire”"), true);
-        await f.close();
-      }
-      check("Bố cục: nhãn tiêu đề áp phích vừa màn hình 320, 360 và 390 px với mọi lời chào (sáng, trưa, chiều, tối, khuya), tiêu đề 4 trang, 2 bảng nổi và màn mở đầu trò chuyện (tên môn dài thì xuống dòng trong nhãn): chữ không lọt ra ngoài nhãn, sao ở góc không ra ngoài màn hình, không đè nút bên cạnh, dòng phụ đề hay đồng hồ, trang không tràn ngang",
-        all.length === 3 * 13 && bad.length === 0, JSON.stringify(bad.length ? bad : all.slice(0, 3)).slice(0, 900));
-    }
+    check("Giao diện: chữ tiêu đề có chân Yeseva One kiểu kim loại bóng màu hồng (dải chuyển màu cắt theo nét chữ, nét viền mận đậm, viền trắng như hình dán, không dùng bóng chữ đè lên ruột chữ), chữ thường Nunito", /^"?Yeseva One/.test(lk.hello) && lk.helloStyle === "normal" && /^"?Nunito/.test(lk.body) && lk.title === "rgb(217, 63, 114)" && lk.helloClip === "text" && (lk.helloBg.match(/linear-gradient/g) || []).length === 1 && lk.helloFill === "rgba(0, 0, 0, 0)" && lk.helloEdge === "rgb(110, 29, 64)" && lk.halo === "none" && (lk.helloFx.match(/drop-shadow\(rgb\(255, 255, 255\)/g) || []).length === 4 && lk.h1Fx === lk.helloFx, JSON.stringify({ hello: lk.hello, style: lk.helloStyle, clip: lk.helloClip, fill: lk.helloFill, edge: lk.helloEdge, halo: lk.halo, fx: lk.helloFx.slice(0, 90) }));
     check("Giao diện: thẻ trắng sữa viền nâu hồng dịu (không đen, nhạt hơn nét của hình), nét viền mảnh 1–1,5 px như nét icon, nút chính màu hồng nhạt chữ nâu đỏ đậm", lk.card === "rgb(255, 252, 253)" && lk.edge === "rgb(122, 85, 96)" && parseFloat(lk.edgeW) >= 1 && parseFloat(lk.edgeW) <= 1.5 && lk.btn === "rgb(255, 189, 205)" && lk.btnInk === "rgb(90, 34, 52)", JSON.stringify({ card: lk.card, edge: lk.edge, edgeW: lk.edgeW, btn: lk.btn, btnInk: lk.btnInk }));
     check("Giao diện: thẻ, thanh tab, tranh Hôm nay và đồng hồ có viền nét mực vẽ tay (ảnh SVG, nét vắt lên mép 2 px) như nét của icon hình", lk.hd === "true,true,true,true", lk.hd);
     check("Giao diện: nút viên thuốc (Bắt đầu, chip chuỗi ngày, ô số phút) và nút tròn (đầu trang, nút −) dùng viền liền của trình duyệt cùng màu mực, bo tròn hết cỡ: không ghép từ mảnh ảnh nên không gãy ở chỗ nối, không hiện vạch ngang khi nút cao lên", lk.native === "true,true,true,true,true", lk.native);
@@ -1771,12 +1713,12 @@ async function sec18() {
     check("Giao diện: lời nhân vật nằm trên dải ruy băng trắng có hai đuôi hồng, đè lên mép dưới bức tranh, không chạm viền thẻ", lk.ribbon === "rgb(255, 252, 253)" && lk.tails === 2 && lk.sayIn && lk.sayOver >= 10 && lk.sayOver <= 34 && lk.sayStyle === "italic", JSON.stringify({ ribbon: lk.ribbon, tails: lk.tails, sayIn: lk.sayIn, sayOver: lk.sayOver }));
     check("Giao diện: đồng hồ màu hồng có 2 tai; cuộn phim tuần màu hồng", lk.ears === 2 && lk.lcd === "rgb(255, 189, 205)" && lk.film === "rgb(255, 185, 203)", JSON.stringify({ ears: lk.ears, lcd: lk.lcd, film: lk.film }));
     check("Giao diện: thanh điều hướng nằm dưới đáy màn hình, có viền ren", lk.tabGap >= 0 && lk.tabGap <= 40 && /gradient/.test(lk.lace), JSON.stringify({ gap: lk.tabGap, lace: lk.lace.slice(0, 60) }));
-    { // chi tiết văn phòng phẩm vẽ lại bằng SVG/CSS (không cắt ảnh): sao lấp lánh ở góc nhãn tiêu đề, kẹp tài liệu có khoen, kẹp giấy, đinh ghim, giấy caro, giấy ô li, ruy băng khuông nhạc
+    { // chi tiết văn phòng phẩm vẽ lại bằng SVG/CSS (không cắt ảnh): sao pixel, kẹp tài liệu có khoen, kẹp giấy, đinh ghim, giấy caro, giấy ô li, ruy băng khuông nhạc
       await tab(d, "study"); await tab(d, "home");
       const dc = await d.evaluate(() => { const cs = (q, ps) => { const e = document.querySelector(q); return e ? getComputedStyle(e, ps) : null; }, img = (q, ps) => (cs(q, ps) || {}).backgroundImage || "", pe = (q, ps) => (cs(q, ps) || {}).pointerEvents || "";
         const svg = (q, ps) => /^url\("data:image\/svg\+xml/.test(img(q, ps));
         const ins = document.querySelector("#hInsight").getBoundingClientRect(), mail = document.querySelector("#hMail").getBoundingClientRect();
-        return { star: svg(".page-h h1", "::before") && svg(".page-h h1", "::after") && pe(".page-h h1", "::before") === "none" && pe(".page-h h1", "::after") === "none" && !/crispEdges/.test(img(".page-h h1", "::after")), ring: svg("#hInsight", "::before") && pe("#hInsight", "::before") === "none" && /viewBox=.0 0 40 30/.test(decodeURIComponent(img("#hInsight", "::before"))), ringFit: (() => { // kẹp không đè chữ, mũi tên hay hình nào trong thẻ; khoen nhô lên không chạm khối phía trên
+        return { star: svg(".page-h h1", "::after") && /crispEdges/.test(img(".page-h h1", "::after")), ring: svg("#hInsight", "::before") && pe("#hInsight", "::before") === "none" && /viewBox=.0 0 40 30/.test(decodeURIComponent(img("#hInsight", "::before"))), ringFit: (() => { // kẹp không đè chữ, mũi tên hay hình nào trong thẻ; khoen nhô lên không chạm khối phía trên
             const el = document.querySelector("#hInsight"), r = el.getBoundingClientRect(), c = getComputedStyle(el, "::before"), L = r.left + parseFloat(c.left) + parseFloat(c.marginLeft), T = r.top + parseFloat(c.top), R = L + parseFloat(c.width), B = T + parseFloat(c.height);
             const boxes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); boxes.push(...rg.getClientRects()); }
             el.querySelectorAll("svg, img").forEach((k) => boxes.push(k.getBoundingClientRect()));
@@ -1786,7 +1728,7 @@ async function sec18() {
           staff: ["#v-home", "#v-study", "#v-review", "#v-agenda", "#v-inbox"].every((q) => svg(q, "::after") && /ellipse/.test(decodeURIComponent(img(q, "::after")))), staffW: parseFloat(cs("#v-home", "::after").width),
           pin: (() => { const t = document.createElement("div"); t.className = "ins-tip"; document.body.append(t); const ok = /^url\("data:image\/svg\+xml/.test(getComputedStyle(t, "::before").backgroundImage) && (getComputedStyle(t).backgroundImage.match(/linear-gradient/g) || []).length === 2 && getComputedStyle(t, "::before").pointerEvents === "none"; t.remove(); return ok; })(),
           wide: document.documentElement.scrollWidth - innerWidth, insW: Math.round(ins.width), mailW: Math.round(mail.width) }; });
-      check("Giao diện: chi tiết dán sổ vẽ lại bằng SVG/CSS: sao lấp lánh ở hai góc nhãn tiêu đề trang, kẹp tài liệu có khoen tròn ở giữa mép trên thẻ Tuần này (không đè chữ hay mũi tên, khoen không chạm khối phía trên), kẹp giấy trên ô mail và thẻ tài liệu (không nhận chạm), đinh ghim trên tờ ghi chú giấy caro vàng bơ, giấy caro xanh bạc hà ở đồng hồ, giấy ô li ở mặt thẻ ôn, ruy băng khuông nhạc cuối các trang chính, không làm trang tràn ngang", dc.star && dc.ring && dc.ringFit.hits === 0 && dc.ringFit.room >= 1 && Math.abs(dc.ringFit.mid) <= 1 && dc.clip && dc.pin && dc.gingham && dc.grid && dc.staff && dc.staffW === 190 && dc.wide <= 0, JSON.stringify(dc));
+      check("Giao diện: chi tiết dán sổ vẽ lại bằng SVG/CSS: sao pixel cạnh tiêu đề trang, kẹp tài liệu có khoen tròn ở giữa mép trên thẻ Tuần này (không đè chữ hay mũi tên, khoen không chạm khối phía trên), kẹp giấy trên ô mail và thẻ tài liệu (không nhận chạm), đinh ghim trên tờ ghi chú giấy caro vàng bơ, giấy caro xanh bạc hà ở đồng hồ, giấy ô li ở mặt thẻ ôn, ruy băng khuông nhạc cuối các trang chính, không làm trang tràn ngang", dc.star && dc.ring && dc.ringFit.hits === 0 && dc.ringFit.room >= 1 && Math.abs(dc.ringFit.mid) <= 1 && dc.clip && dc.pin && dc.gingham && dc.grid && dc.staff && dc.staffW === 190 && dc.wide <= 0, JSON.stringify(dc));
     }
     check(PIC ? "Nhân vật: chưa học thì hình dán giơ tay quyết tâm, 5 tim rỗng, lời thoại mời học" : "Mèo: chưa học thì ngồi chờ, 5 tim rỗng, lời thoại mời học, đuôi ve vẩy", (await d.getAttribute("#hCat", "data-mood")) === "idle" && (await vis(d, "#hCat svg.cat-idle")) && /Hôm nay học gì nè/.test(await txt(d, "#hCat .cat-say")) && (PIC || lk.tail === "cat-tail"), (await txt(d, "#hCat .cat-say")) + " | " + lk.tail);
     const aria0 = (await d.getAttribute("#hCat", "aria-label")) || "";

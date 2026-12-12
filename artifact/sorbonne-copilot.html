@@ -1,9 +1,9 @@
 <title>Naoko Arii</title>
-<meta name="claude:search" content="Sổ tay học tập (Sorbonne Copilot) cho sinh viên L1 EEA ở Sorbonne (Jussieu): đồng hồ tập trung, điểm mỗi ngày bằng 5 trái tim, khung giờ học và giờ ngủ, thẻ ôn tập, luyện đề, lịch Moodle và tóm tắt mail trường. Mèo Tám kể bài học thành drama hóng hớt. Giao diện hồng pastel chấm bi, thẻ trắng viền nâu hồng vẽ tay, tiêu đề là nhãn áp phích in lụa (nền tím sần, chữ kem cao nghiêng lệch, sao lấp lánh), trang trí dán sổ với kẹp giấy, đinh ghim, giấy caro và ruy băng nốt nhạc; icon là hình dán dễ thương. Kawaii pink study planner, riso poster lettering, scrapbook stationery, flashcards.">
+<meta name="claude:search" content="Sổ tay học tập (Sorbonne Copilot) cho sinh viên L1 EEA ở Sorbonne (Jussieu): đồng hồ tập trung, điểm mỗi ngày bằng 5 trái tim, khung giờ học và giờ ngủ, thẻ ôn tập, luyện đề, lịch Moodle và tóm tắt mail trường. Mèo Tám kể bài học thành drama hóng hớt. Giao diện hồng pastel chấm bi, thẻ trắng viền nâu hồng vẽ tay, chữ tiêu đề kim loại bóng màu hồng, trang trí dán sổ với kẹp giấy, đinh ghim, giấy caro và ruy băng nốt nhạc; icon là hình dán dễ thương. Kawaii pink study planner, Y2K chrome lettering, scrapbook stationery, flashcards.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,500;0,600;0,700;0,800;0,900;1,900&family=League+Gothic&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,500;0,600;0,700;0,800;0,900;1,900&family=Yeseva+One&display=swap">
 <style>
 /* Layout: tiệm kẹo hồng. Nền hồng chấm bi trắng, thẻ trắng sữa viền nâu ca cao dày; Hôm nay mở đầu bằng bức tranh nền hồng chấm bi có dán hình nhân vật (viền sóng trắng có hàng tim, lời thoại trên dải ruy băng, 5 trái tim điểm), đồng hồ LCD tai mèo màu hồng trên nền xanh bạc hà, việc nên làm ghi trên giấy nhớ, tuần là một cuộn phim; thanh tab ở đáy; Học, Ôn, Tập trung là màn toàn màn hình */
 :root {
@@ -900,7 +900,7 @@ body.immersive #toast { top: calc(env(safe-area-inset-top, 0px) + 16px); bottom:
   --t-lav: #f0e8fb; --k-lav: #6c3a8f; --t-peach: #ffe4d2; --k-peach: #98410f; --t-mint: #dcf3e6; --k-mint: #2c6a48;
   --t-sky: #f9e1f4; --k-sky: #8a2f7a; --t-butter: #fff1bd; --k-butter: #6e4e00; --t-rose: #ffe9ee; --k-rose: #a82a55;
   --sky-1: transparent; --sky-2: transparent; --sky-ink: #5c3a3d; --sky-ink-2: #75494f; --cloud: transparent; --res-body: #f7dccd;
-  --butter: #ffe28a; --butter-chunk: #efcd78; --band: #ffc3d2; --peach: #ffd0b0; --mint: #c9ecd6; --cream: #fffcfd; --film: #ffb9cb; --heart: #ff6f96; --ear: #ffe3ea; --tan: #f7a9bd;
+  --butter: #ffe28a; --butter-chunk: #efcd78; --band: #ffc3d2; --peach: #ffd0b0; --mint: #c9ecd6; --cream: #fffcfd; --film: #ffb9cb; --heart: #ff6f96; --title: #d93f72; --ear: #ffe3ea; --tan: #f7a9bd;
   --pick: #ffd0dc; --pick-chunk: #f0aec0; /* ô đang chọn */
   --shadow-card: 0 2.5px 0 var(--chunk); --shadow-float: 0 2.5px 0 var(--chunk);
   --font: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -911,6 +911,8 @@ body.immersive #toast { top: calc(env(safe-area-inset-top, 0px) + 16px); bottom:
   --glass-blur: none; --gloss: var(--accent-btn);
   --out: #ffffff; /* viền trắng quanh chữ tiêu đề, như chữ trên hình dán */
   --halo: 2px 0 var(--out), -2px 0 var(--out), 0 2px var(--out), 0 -2px var(--out), 1.5px 1.5px var(--out), -1.5px 1.5px var(--out), 1.5px -1.5px var(--out), -1.5px -1.5px var(--out);
+  --title-font: "Yeseva One", "Nunito", Georgia, serif; /* chữ tiêu đề có chân kiểu chữ kim loại bóng */
+  --chrome: linear-gradient(180deg, #f9739f 0%, #ffc4da 18%, #ff8db7 34%, #e8508a 47%, #a8204f 52%, #d9407b 64%, #ff8fba 82%, #f9739f 100%); --chrome-edge: #6e1d40;
   --dots: radial-gradient(circle, var(--grid) 4.2px, transparent 4.9px), radial-gradient(circle, var(--grid) 4.2px, transparent 4.9px); /* chấm bi trắng xếp so le */
   /* một giao diện sáng duy nhất: ở chế độ tối, trình xem đặt color-scheme: dark ngay trên thẻ gốc, nên phải ghi đè để thanh cuộn và ô nhập không bị tối lệch tông */
   color-scheme: light !important;
@@ -924,41 +926,21 @@ body::before { background: var(--bg); }
 
 /* --- chữ --- */
 .label { font: 800 11.5px/1.2 var(--font); letter-spacing: .08em; color: var(--ink-3); }
-/* tiêu đề: nhãn kiểu áp phích in lụa theo phong cách ảnh chữ áp phích gợi ý (tự vẽ lại, không chép chữ hay hình): nền tím có hạt sần và quầng sáng ở giữa,
-   chữ kem cao hẹp viết hoa (phông League Gothic, có dấu tiếng Việt), mỗi chữ nghiêng, nảy và cao thấp một chút (posterText trong 3-core.js; cùng chữ thì cùng dáng),
-   hạt nâu lốm đốm trên chữ như mực in, sao bốn cánh lõm nhiều màu (đỏ san hô, hồng, chanh, vàng bơ) rắc ở hai góc nhãn và đậu trên hai chữ.
-   Nhãn viền trắng như hình dán, bóng nâu hồng nhạt, góc hơi lệch như cắt tay, nghiêng nhẹ. Hạt sần, hạt mực và sao vẽ bằng ui-tools/poster.py (nhiễu SVG, không có ảnh chụp).
-   Mỗi chữ có khoảng đệm trên dưới (bù bằng lề âm) để phần dấu cao hơn dòng chữ vẫn nằm trong vùng tô màu. Nhãn chừa lề cho sao ở góc khỏi chạm khối bên cạnh hay mép màn hình. */
-:root { --poster: "League Gothic", "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", Impact, sans-serif; --pt-cream: #f4e6cc;
-  --pt-field: radial-gradient(ellipse 75% 100% at 48% 58%, #b34bd8 0%, #8e2bc8 55%, #7322b0 100%);
-  --pt-grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.235 0 0 0 0 0.059 0 0 0 0 0.322 -3.2 0 0 0 1.55'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
-  --pt-grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.953 0 0 0 0 0.776 0 0 0 0 1.000 -2.9 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='70' height='70' filter='url(%23n)'/%3E%3C/svg%3E");
-  --pt-grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.490 0 0 0 0 0.290 0 0 0 0 0.180 -3.0 0 0 0 1.45'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23n)'/%3E%3C/svg%3E");
-  --pt-spark-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cfilter id='g' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='3' result='t'/%3E%3CfeColorMatrix in='t' values='0 0 0 0 0.165 0 0 0 0 0.031 0 0 0 0 0.220 -2.6 0 0 0 1.42' result='s'/%3E%3CfeComposite in='s' in2='SourceGraphic' operator='in' result='m'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='m'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Cpath d='M15.96 3.04Q17.19 13.13 26.00 15.88Q16.87 17.19 14.00 27.44Q12.81 16.87 4.23 14.14Q13.13 12.81 15.96 3.04Z' fill='%23ff5d6c'/%3E%3Cpath d='M30.25 1.56Q31.65 5.61 35.94 5.75Q31.89 7.15 31.67 10.95Q30.35 7.39 26.06 7.25Q30.11 5.85 30.25 1.56Z' fill='%23ff86bd'/%3E%3Ccircle cx='4.5' cy='30' r='1.9' fill='%23cfe85a'/%3E%3Ccircle cx='30.5' cy='19' r='1.5' fill='%23ff86bd'/%3E%3C/g%3E%3C/svg%3E");
-  --pt-spark-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cfilter id='g' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='9' result='t'/%3E%3CfeColorMatrix in='t' values='0 0 0 0 0.165 0 0 0 0 0.031 0 0 0 0 0.220 -2.6 0 0 0 1.42' result='s'/%3E%3CfeComposite in='s' in2='SourceGraphic' operator='in' result='m'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='m'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Cpath d='M17.86 5.62Q20.53 15.13 29.29 15.97Q20.87 18.53 20.10 27.95Q17.47 18.87 9.15 17.99Q17.13 15.47 17.86 5.62Z' fill='%23cfe85a'/%3E%3Cpath d='M5.87 24.69Q5.88 28.42 8.88 29.79Q5.58 29.88 4.13 33.31Q4.12 29.58 0.69 28.13Q4.42 28.12 5.87 24.69Z' fill='%23ff86bd'/%3E%3Ccircle cx='32' cy='5' r='1.8' fill='%23ffd65e'/%3E%3Ccircle cx='33.5' cy='27.5' r='1.4' fill='%23ff5d6c'/%3E%3C/g%3E%3C/svg%3E");
-  --pt-spark-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cfilter id='g' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='4' result='t'/%3E%3CfeColorMatrix in='t' values='0 0 0 0 0.165 0 0 0 0 0.031 0 0 0 0 0.220 -2.6 0 0 0 1.42' result='s'/%3E%3CfeComposite in='s' in2='SourceGraphic' operator='in' result='m'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='m'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Cpath d='M6.67 0.44Q7.06 5.17 11.00 6.60Q6.83 7.06 5.33 11.56Q4.94 6.83 0.77 5.37Q5.17 4.94 6.67 0.44Z' fill='%23ff86bd'/%3E%3C/g%3E%3C/svg%3E");
-  --pt-spark-lime: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cfilter id='g' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='6' result='t'/%3E%3CfeColorMatrix in='t' values='0 0 0 0 0.165 0 0 0 0 0.031 0 0 0 0 0.220 -2.6 0 0 0 1.42' result='s'/%3E%3CfeComposite in='s' in2='SourceGraphic' operator='in' result='m'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='m'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Cpath d='M5.00 0.49Q6.70 4.99 11.51 5.00Q7.01 6.70 6.90 10.96Q5.30 7.01 0.77 6.95Q4.99 5.30 5.00 0.49Z' fill='%23cfe85a'/%3E%3C/g%3E%3C/svg%3E");
-  --pt-spark-butter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cfilter id='g' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='8' result='t'/%3E%3CfeColorMatrix in='t' values='0 0 0 0 0.165 0 0 0 0 0.031 0 0 0 0 0.220 -2.6 0 0 0 1.42' result='s'/%3E%3CfeComposite in='s' in2='SourceGraphic' operator='in' result='m'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='m'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Cpath d='M6.26 0.74Q6.96 5.14 11.59 6.28Q6.86 6.96 5.72 11.59Q5.04 6.86 0.97 5.75Q5.14 5.04 6.26 0.74Z' fill='%23ffd65e'/%3E%3C/g%3E%3C/svg%3E");
-}
-#hHello, .page-h h1, .pv-title, .starter h2 { position: relative; display: inline-block; vertical-align: top; max-width: calc(100% - .8em); margin: .36em .5em .12em .3em; padding: .3em .44em .2em;
-  font: 400 30px/1 var(--poster); letter-spacing: .035em; text-transform: uppercase; color: var(--pt-cream); text-shadow: none; filter: none;
-  background: var(--pt-grain-dark) 0 0 / 90px 90px, var(--pt-grain-light) 23px 41px / 70px 70px, var(--pt-field);
-  border: 0; border-radius: 11px 15px 10px 14px / 14px 10px 15px 11px; box-shadow: 0 0 0 2.5px #fff, 0 3.5px 0 2.5px rgba(122, 85, 96, .3); transform: rotate(-1.5deg); }
-#hHello { font-size: 28px; }
-.home-top #hHello { justify-self: start; }
-.pv-title { max-width: calc(100% - 66px); left: auto; top: auto; } /* bảng nổi cũ đặt tiêu đề giữa mép trên bằng left: 50%: bỏ đi, nhãn nằm bên trái, chừa chỗ cho nút đóng */
-.starter h2 { font-size: 25px; transform: rotate(-1deg); }
-.ttl-w { display: inline-block; white-space: nowrap; }
-.ttl-c { display: inline-block; position: relative; padding: .28em .02em .14em; margin: -.28em -.02em -.14em; transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)) scaleY(var(--sy, 1)); transform-origin: 50% 70%; }
+/* tiêu đề: chữ có chân kiểu kim loại bóng màu hồng (chrome) như bộ chữ trong ảnh gợi ý: phông Yeseva One (có dấu tiếng Việt),
+   ruột chữ là dải chuyển màu hồng – hồng sáng – hồng dâu đậm (đường chân trời bóng ở giữa dòng), nét viền mận đậm, viền trắng như chữ hình dán, bóng đổ mận nhạt cho chữ nổi khối.
+   Mỗi dòng chữ một dải bóng (ảnh nền lặp theo chiều cao dòng); phần dấu cao hơn dòng chữ vẫn có màu nhờ khoảng đệm trên (bù lại bằng lề âm). */
+#hHello, .page-h h1, .pv-title, .starter h2 { font-family: var(--title-font); font-style: normal; font-weight: 400; letter-spacing: .01em; color: var(--title); text-shadow: var(--halo), 0 3px 0 rgba(217, 63, 114, .22); }
+.page-h h1, .pv-title { display: inline-block; padding-right: .12em; }
+#hHello { font-size: 24px; line-height: 1.2; }
+.page-h h1, .pv-title { font-size: 28px; line-height: 1.2; }
+.starter h2 { line-height: 1.2; }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .ttl-c { background: var(--pt-grain-ink) 0 0 / 64px 64px, var(--pt-cream); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  #hHello, .page-h h1, .pv-title, .starter h2 {
+    background: var(--chrome) 0 0 / 100% 1.2em repeat-y; background-origin: content-box; -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; text-shadow: none; -webkit-text-stroke: .75px var(--chrome-edge);
+    filter: drop-shadow(1.5px 0 0 var(--out)) drop-shadow(-1.5px 0 0 var(--out)) drop-shadow(0 1.5px 0 var(--out)) drop-shadow(0 -1.5px 0 var(--out)) drop-shadow(0 2px 0 rgba(140, 35, 80, .55)) drop-shadow(0 0 4px rgba(255, 255, 255, .7)); }
+  #hHello, .page-h h1, .starter h2 { padding-top: .16em; margin-top: -.16em; }
 }
-.ttl-c.s1::after, .ttl-c.s2::before { content: ""; position: absolute; width: .3em; height: .3em; background: var(--pt-spark-pink) center / contain no-repeat; pointer-events: none; }
-.ttl-c.s1::after { right: -.2em; top: .16em; }
-.ttl-c.s2::before { left: -.18em; bottom: .08em; background-image: var(--pt-spark-lime); }
-:is(#hHello, .page-h h1, .pv-title, .starter h2)::before, :is(#hHello, .page-h h1, .pv-title, .starter h2)::after { content: ""; position: absolute; pointer-events: none; background: var(--pt-spark-a) center / contain no-repeat; }
-:is(#hHello, .page-h h1, .pv-title, .starter h2)::before { left: -.36em; top: -.42em; width: 1em; height: .94em; }
-:is(#hHello, .page-h h1, .pv-title, .starter h2)::after { right: -.46em; bottom: .02em; width: .9em; height: .85em; background-image: var(--pt-spark-b); }
 .page-h p { font-weight: 700; color: var(--ink-2); }
 .home .clock { color: var(--ink-2); font-weight: 800; }
 .link { color: var(--accent); font-weight: 800; }
@@ -1388,9 +1370,8 @@ details.card:not([open]) { row-gap: 0; }
 @media (prefers-reduced-motion: reduce) { .cat-tail.wag, .cat-eye, .cat-zz, .cat-hearts, .cat-steam, .scene-fx, .cat-img.sway { animation: none; } }
 @media (max-width: 380px) {
   .tab { font-size: 10.5px; }
-  #hHello { font-size: 25px; }
-  .page-h h1, .pv-title { font-size: 27px; }
-  .starter h2 { font-size: 23px; }
+  #hHello { font-size: 20px; }
+  .page-h h1, .pv-title { font-size: 25px; }
   .cat-say { font-size: 13.5px; padding: 6px 13px 7px; margin-top: -21px; }
   .heart { --hs: 20px; }
   .wk .heart { --hs: 17px; }
@@ -1523,9 +1504,11 @@ html:not([data-ic="svg"]) .streak-chip { height: 50px; padding: 0 16px 0 4px; ga
 .flame > svg.i { width: calc(16px + var(--pic, 0) * 16px); height: calc(16px + var(--pic, 0) * 16px); }
 .flame { padding-block: calc(3px - var(--cp, 0) * 2px); padding-inline-start: calc(10px - var(--cp, 0) * 6px); }
 
-/* ---------- Chi tiết nền theo bộ ảnh mẫu: tim và lấp lánh trắng rải thưa giữa chấm bi, ruy băng khuông nhạc có nơ ở cuối trang (sao cạnh tiêu đề trang nay nằm trong nhãn áp phích ở đầu tệp) ---------- */
+/* ---------- Chi tiết nền theo bộ ảnh mẫu: tim và lấp lánh trắng rải thưa giữa chấm bi, sao bốn cánh vẽ kiểu pixel cạnh tiêu đề trang, ruy băng khuông nhạc có nơ ở cuối trang ---------- */
 :root { --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='216' height='216' viewBox='0 0 216 216'%3E%3Cg fill='%23ffffff' fill-opacity='.9'%3E %3Cpath transform='translate(54 72.6) scale(1.15)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z'/%3E %3Cpath transform='translate(162 36) scale(.95)' d='M0-6C.5-2.2 2.2-.5 6 0 2.2.5.5 2.2 0 6-.5 2.2-2.2.5-6 0-2.2-.5-.5-2.2 0-6z'/%3E %3Cpath transform='translate(144 162.5) scale(.95)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z'/%3E %3Cpath transform='translate(36 198) scale(.8)' d='M0-6C.5-2.2 2.2-.5 6 0 2.2.5.5 2.2 0 6-.5 2.2-2.2.5-6 0-2.2-.5-.5-2.2 0-6z'/%3E %3Cpath transform='translate(198 108.5) scale(.85)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z'/%3E%3C/g%3E%3C/svg%3E"); }
 html, body { background-image: var(--dots), var(--paper); background-size: 36px 36px, 36px 36px, 216px 216px; background-position: 0 0, 18px 18px, 0 0; }
+.page-h h1::after, .pv-title::after { content: ""; display: inline-block; width: .98em; height: .82em; margin-left: .14em; vertical-align: .26em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 15' shape-rendering='crispEdges'%3E%3Cpath fill='%237a5560' d='M7 0h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM5 4h1v1h-1zM9 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM1 6h3v1h-3zM11 6h3v1h-3zM0 7h1v1h-1zM14 7h1v1h-1zM1 8h3v1h-3zM11 8h3v1h-3zM4 9h1v1h-1zM10 9h1v1h-1zM5 10h1v1h-1zM9 10h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM6 13h1v1h-1zM8 13h1v1h-1zM7 14h1v1h-1z'/%3E%3Cpath fill='%23ffe28a' d='M7 1h1v1h-1zM7 2h1v1h-1zM7 3h1v1h-1zM6 4h3v1h-3zM5 5h1v1h-1zM7 5h3v1h-3zM4 6h1v1h-1zM7 6h4v1h-4zM1 7h13v1h-13zM4 8h7v1h-7zM5 9h5v1h-5zM6 10h3v1h-3zM7 11h1v1h-1zM7 12h1v1h-1zM7 13h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M6 5h1v1h-1zM5 6h2v1h-2z'/%3E%3Cg transform='translate(15 0)'%3E%3Cpath fill='%23ff8fb1' d='M1 0h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/g%3E%3Cg transform='translate(16 9)'%3E%3Cpath fill='%237a5560' d='M0 0h1v1h-1z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
 :is(#v-home, #v-study, #v-review, #v-agenda, #v-inbox)::after { content: ""; justify-self: center; width: 190px; height: 38px; margin-top: 4px; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40'%3E%3Cpath d='M8 15.0C34 8.0 58 22.0 84 15.0M116 15.0C142 8.0 166 22.0 192 15.0M8 17.6C34 10.6 58 24.6 84 17.6M116 17.6C142 10.6 166 24.6 192 17.6M8 20.2C34 13.2 58 27.2 84 20.2M116 20.2C142 13.2 166 27.2 192 20.2M8 22.8C34 15.8 58 29.8 84 22.8M116 22.8C142 15.8 166 29.8 192 22.8M8 25.4C34 18.4 58 32.4 84 25.4M116 25.4C142 18.4 166 32.4 192 25.4' fill='none' stroke='%23f2a7bd' stroke-width='.9' stroke-linecap='round'/%3E%3Cellipse cx='30.0' cy='17.1' rx='2.5' ry='1.85' transform='rotate(-22 30.0 17.1)' fill='%237a5560'/%3E%3Cpath d='M32.2 16.7V6.1q4 2.6 3.2 6.6' fill='none' stroke='%237a5560' stroke-width='.95' stroke-linecap='round'/%3E%3Cellipse cx='162.0' cy='17.4' rx='2.5' ry='1.85' transform='rotate(-22 162.0 17.4)' fill='%237a5560'/%3E%3Cpath d='M164.2 17.0V6.4q4 2.6 3.2 6.6' fill='none' stroke='%237a5560' stroke-width='.95' stroke-linecap='round'/%3E%3Cellipse cx='52.0' cy='21.0' rx='2.5' ry='1.85' transform='rotate(-22 52.0 21.0)' fill='%237a5560'/%3E%3Cellipse cx='62.0' cy='19.4' rx='2.5' ry='1.85' transform='rotate(-22 62.0 19.4)' fill='%237a5560'/%3E%3Cpath d='M54.2 20.6V9.4M64.2 19.0V8.2' fill='none' stroke='%237a5560' stroke-width='.95' stroke-linecap='round'/%3E%3Cpath d='M54.2 9.4L64.2 8.2' stroke='%237a5560' stroke-width='2.1' stroke-linecap='round'/%3E%3Cellipse cx='136.0' cy='17.0' rx='2.5' ry='1.85' transform='rotate(-22 136.0 17.0)' fill='%237a5560'/%3E%3Cellipse cx='146.0' cy='20.4' rx='2.5' ry='1.85' transform='rotate(-22 146.0 20.4)' fill='%237a5560'/%3E%3Cpath d='M138.2 16.6V7.0M148.2 20.0V5.8' fill='none' stroke='%237a5560' stroke-width='.95' stroke-linecap='round'/%3E%3Cpath d='M138.2 7.0L148.2 5.8' stroke='%237a5560' stroke-width='2.1' stroke-linecap='round'/%3E%3Cg transform='translate(100 20)' stroke='%237a5560' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M-2.5 2 -7 13.5-3.4 12.2-1.6 15.6 0 3.5Z' fill='%23ff9db6'/%3E%3Cpath d='M2.5 2 7 13.5 3.4 12.2 1.6 15.6 0 3.5Z' fill='%23ff9db6'/%3E%3Cpath d='M-2.6-1.6C-7-7.4-14.6-7.8-14.6-1.2-14.6 4.8-7.4 4.8-2.6 1.6Z' fill='%23ffbdcd'/%3E%3Cpath d='M2.6-1.6C7-7.4 14.6-7.8 14.6-1.2 14.6 4.8 7.4 4.8 2.6 1.6Z' fill='%23ffbdcd'/%3E%3Cpath d='M-6.6-3.6Q-10.2-4.2-10.8-1.4M6.6-3.6Q10.2-4.2 10.8-1.4' fill='none' stroke='%23ff8fb1' stroke-width='1' stroke-linecap='round'/%3E%3Crect x='-3.1' y='-3.2' width='6.2' height='6.4' rx='2.2' fill='%23ff8fb1'/%3E%3C/g%3E%3Cpath transform='translate(76 7.5) scale(0.62)' d='M0-6C.5-2.2 2.2-.5 6 0 2.2.5.5 2.2 0 6-.5 2.2-2.2.5-6 0-2.2-.5-.5-2.2 0-6z' fill='%23ffe28a' stroke='%237a5560' stroke-width='1.45' stroke-linejoin='round'/%3E%3Cpath transform='translate(124 33) scale(0.55)' d='M0-6C.5-2.2 2.2-.5 6 0 2.2.5.5 2.2 0 6-.5 2.2-2.2.5-6 0-2.2-.5-.5-2.2 0-6z' fill='%23ffe28a' stroke='%237a5560' stroke-width='1.64' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 
@@ -1670,7 +1653,7 @@ input:focus, textarea:focus, select:focus { border-image: var(--hd-input-on); }
   <section id="v-home" class="view home">
     <div class="home-top">
       <div class="ht-left">
-        <div class="h-hello"><h1 id="hHello"></h1><span class="clock" id="hClock"></span></div>
+        <div class="h-hello"><p id="hHello"></p><span class="clock" id="hClock"></span></div>
       </div>
       <div class="ht-right">
         <button class="streak-chip" id="hStreak" data-act="quests"></button>
@@ -1965,39 +1948,6 @@ function greeting() {
   const h = parisHour();
   if (h >= 23 || h < 5) return { pre: "Khuya rồi,", word: "ngủ sớm nha", mood: "sleep" };
   return { pre: "Chào buổi", word: h < 11 ? "sáng" : h < 14 ? "trưa" : h < 18 ? "chiều" : "tối", mood: "happy" };
-}
-// Tiêu đề kiểu áp phích: tách chữ thành từng cụm ký tự (dấu tiếng Việt luôn đi cùng chữ, kể cả chữ gõ ở dạng tách dấu), mỗi chữ một độ nghiêng,
-// độ nảy và độ cao riêng, cố định theo nội dung (cùng chữ thì cùng dáng). Thẻ giữ chữ gốc (textContent) và có aria-label cho trình đọc màn hình.
-// Chữ thứ hai có sao hồng đậu ở góc trên, chữ áp chót có sao chanh ở góc dưới (chữ ngắn dưới 5 ký tự chỉ có sao hồng).
-function posterText(el, text) {
-  if (!el) return;
-  text = String(text == null ? "" : text).normalize("NFC");
-  if (el.dataset.pt === text && el.firstElementChild?.classList.contains("ttl")) return;
-  el.dataset.pt = text; el.setAttribute("aria-label", text);
-  let seg = null; try { seg = new Intl.Segmenter("vi", { granularity: "grapheme" }); } catch (e) { seg = null; }
-  const parts = (s) => seg ? [...seg.segment(s)].map((x) => x.segment) : Array.from(s).reduce((a, c) => { if (/^[̀-ͯ]$/.test(c) && a.length) a[a.length - 1] += c; else a.push(c); return a; }, []);
-  let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
-  const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const wrap = document.createElement("span"); wrap.className = "ttl"; wrap.setAttribute("aria-hidden", "true");
-  const letters = [], flip = h & 1;
-  for (const w of text.split(/(\s+)/)) {
-    if (!w) continue;
-    if (/^\s+$/.test(w)) { wrap.append(" "); continue; }
-    const ws = document.createElement("span"); ws.className = "ttl-w";
-    for (const g of parts(w)) {
-      const c = document.createElement("span"); c.className = "ttl-c"; c.textContent = g;
-      const sign = (letters.length + flip) % 2 ? 1 : -1;
-      c.style.setProperty("--r", (sign * (1.5 + rnd() * 4.5)).toFixed(1) + "deg");
-      c.style.setProperty("--y", ((rnd() - .5) * .14).toFixed(3) + "em");
-      c.style.setProperty("--sy", (.97 + rnd() * .13).toFixed(3));
-      letters.push(c); ws.append(c);
-    }
-    wrap.append(ws);
-  }
-  const al = letters.filter((c) => /\p{L}/u.test(c.textContent));
-  if (al.length >= 3) al[1].classList.add("s1");
-  if (al.length >= 5) al[al.length - 2].classList.add("s2");
-  el.replaceChildren(wrap);
 }
 
 // ================= Markdown + công thức =================
@@ -2663,7 +2613,6 @@ function renderThread() {
     const [f, t] = rangeOf(c);
     box.innerHTML = `<div class="starter">${catSvg("gossip")}<h2>Hóng drama “${esc(c.title)}”</h2><p class="muted small">Đang chọn trang ${f}–${t}. ${TUTOR_NAME} kể bài học như chuyện hóng hớt cho dễ nhớ, luôn kèm bằng chứng (công thức, số trang). Viết bằng tiếng Pháp thì được sửa ngữ pháp luôn.</p>
       <div class="starter-grid">${STARTERS.map((s, i) => `<button data-act="starter" data-i="${i}"><span class="badge-ic" style="${tint(s.tn)}">${icon(s.ic)}</span><strong>${s.t}</strong><span>${s.d}</span></button>`).join("")}</div></div>`;
-    posterText($("#thread .starter h2"), `Hóng drama “${c.title}”`);
   } else {
     // bản cũ lưu phần sửa ngữ pháp ở lượt trả lời: vẫn hiện dưới tin nhắn của bạn
     box.innerHTML = turns.map((t, i) => t.role === "user" ? userHtml(t.content, t.fix || turns[i + 1]?.fix) : tutorHtml(md(t.content))).join("");
@@ -3720,7 +3669,7 @@ function updateClock() {
 setInterval(updateClock, 20000);
 function renderHero() {
   const g = greeting(), p = prefs();
-  posterText($("#hHello"), g.mood === "sleep" ? "Khuya rồi, ngủ sớm nha" : `${g.pre} ${g.word}!`);
+  $("#hHello").textContent = g.mood === "sleep" ? "Khuya rồi, ngủ sớm nha" : `${g.pre} ${g.word}!`;
   updateClock();
   const n = nowAction(), box = $("#hNow");
   box.hidden = !n;
@@ -4998,7 +4947,6 @@ $("#ckGo").addEventListener("click", (e) => runCheck(e.currentTarget));
 getLimits().then((l) => { if (!l?.images) { $("#ckDrop").hidden = true; } else $("#ckFiles").accept = l.images.mediaTypes.join(","); });
 
 document.documentElement.lang = "vi";
-$$(".page-h h1, .pv-title").forEach((el) => posterText(el, el.textContent.trim()));
 show(START || "home");
 loadData();
 })();

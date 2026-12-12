@@ -171,7 +171,6 @@ $("#ckGo").addEventListener("click", (e) => runCheck(e.currentTarget));
 getLimits().then((l) => { if (!l?.images) { $("#ckDrop").hidden = true; } else $("#ckFiles").accept = l.images.mediaTypes.join(","); });
 
 document.documentElement.lang = "vi";
-$$(".page-h h1, .pv-title").forEach((el) => posterText(el, el.textContent.trim()));
 show(START || "home");
 loadData();
 })();

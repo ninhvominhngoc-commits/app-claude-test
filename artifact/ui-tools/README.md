@@ -51,38 +51,22 @@ python3 ui-tools/khung.py > /tmp/khung.css   # dán khối :root { --hd-… } v�
 bash build.sh
 ```
 
-# Chi tiết văn phòng phẩm (`deco.py`)
+# Chi tiết văn phòng phẩm và chữ tiêu đề (`deco.py`)
 
 Bản 30 lấy gợi ý từ bộ ảnh mẫu về chi tiết và phông chữ, nhưng **vẽ lại từ đầu bằng SVG/CSS chứ không cắt ảnh**. Ảnh mẫu là ảnh
 chụp màn hình độ phân giải thấp, có chữ ký và dòng "không đăng lại". Hình vẽ vector thì nét sắc ở mọi cỡ màn hình.
 
 - `deco.py` vẽ các chi tiết nhỏ và in ra SVG (`python3 ui-tools/deco.py`) hoặc giá trị `url("data:image/svg+xml,…")` để dán vào CSS
   (`python3 ui-tools/deco.py --css`). Nét cùng màu nâu hồng `#7a5560` với viền khung. Kết quả cố định.
-  - sao bốn cánh vẽ kiểu pixel (vàng bơ, viền nâu, đốm sáng trắng): bản 30–31 đặt cạnh tiêu đề trang, từ bản 32 không dùng nữa (nhãn tiêu đề áp phích có sao riêng);
+  - sao bốn cánh vẽ kiểu pixel (vàng bơ, viền nâu, đốm sáng trắng) cạnh tiêu đề trang;
   - kẹp tài liệu tím phấn có khoen tròn và mép dưới gợn vỏ sò, kẹp giữa mép trên thẻ "Tuần này" ở Hôm nay (góc phải thẻ có mũi tên nên kẹp không đặt ở đó) và lệch phải trên thẻ "Phân tích tuần này" ở Thống kê (`--clip-ring`). Bản đầu là kẹp bướm nhưng thu nhỏ thì nhìn giống cái cốc nên đã vẽ lại theo kiểu kẹp của các tờ ghi chú trong ảnh mẫu;
   - kẹp giấy hồng trên ô mail ở Hôm nay và trên thẻ tài liệu ở Học (`--clip-paper`);
   - đinh ghim hồng trên tờ ghi chú gợi ý và mẹo nhớ (`--pin`);
   - ruy băng khuông nhạc có nơ, nốt nhạc và hai lấp lánh ở cuối các trang chính.
 - Phần làm bằng CSS trong `parts/1g-cozy.html`: giấy caro gingham (vàng bơ cho ghi chú, xanh bạc hà cho đồng hồ tập trung),
   giấy ô li cho mặt thẻ ôn tập.
+- Chữ tiêu đề (lời chào, tên trang, tiêu đề bảng Thống kê, tiêu đề màn Hỏi bài): phông **Yeseva One** (Google Fonts, có dấu tiếng Việt),
+  kiểu chữ kim loại bóng màu hồng. Ruột chữ là dải chuyển màu `--chrome` lặp theo từng dòng, nét viền `--chrome-edge`, viền trắng và quầng hồng
+  bằng `filter: drop-shadow` (không dùng `text-shadow`, vì `text-shadow` vẽ đè lên ruột chữ trong suốt). Trình duyệt không hỗ trợ
+  `background-clip: text` thì chữ tiêu đề hiện màu hồng dâu `--title` với viền trắng như cũ.
 - Chi tiết trang trí không nhận chạm (`pointer-events: none`) và nằm ngoài luồng chữ, nên không đổi chỗ bấm hay cách đọc màn hình.
-
-# Nhãn tiêu đề kiểu áp phích (`poster.py`, từ bản 32)
-
-Lời chào ở Hôm nay, tên các trang, tiêu đề hai bảng nổi (Thống kê, Tiến độ môn học) và tiêu đề màn mở đầu Hỏi bài là một nhãn kiểu áp phích
-in lụa, theo phong cách một ảnh chữ áp phích người dùng gửi làm mẫu. Chỉ lấy phong cách, không chép chữ hay hình, ảnh mẫu không nằm trong kho mã.
-Ảnh mẫu nền xanh coban, app đổi sang tím cho hợp bảng màu hồng của app (Bản 31 trở về trước: chữ có chân Yeseva One kiểu kim loại bóng màu hồng).
-
-- Nền nhãn: quầng chuyển màu tím `--pt-field` phủ hai lớp hạt sần (`--pt-grain-dark`, `--pt-grain-light`), viền trắng 2,5 px như hình dán,
-  bóng nâu hồng nhạt, góc bo hơi lệch như cắt tay, nhãn nghiêng −1,5 độ.
-- Chữ: phông **League Gothic** (Google Fonts, có dấu tiếng Việt), viết hoa, màu kem `--pt-cream`. Ruột chữ có hạt mực nâu (`--pt-grain-ink`,
-  cắt theo nét chữ bằng `background-clip: text`); trình duyệt không hỗ trợ thì chữ hiện màu kem trơn.
-- `posterText(el, text)` trong `parts/3-core.js` tách chữ thành từng cụm ký tự bằng `Intl.Segmenter` (dấu tiếng Việt luôn đi cùng chữ, kể cả
-  chữ gõ ở dạng tách dấu), mỗi chữ một độ nghiêng 1,5–6 độ (lần lượt trái, phải), độ nảy và độ cao riêng. Dáng chữ tính từ nội dung, nên cùng chữ
-  thì cùng dáng ở mọi lần mở. Thẻ giữ nguyên chữ (`textContent`) và có `aria-label` cho trình đọc màn hình, phần chữ tách ra có `aria-hidden`.
-  Lớp chữ tên là `ttl`, `ttl-w`, `ttl-c` (tên `pt` đã là bảng tuần hoàn trong `parts/1c-game.html`).
-- Sao bốn cánh cạnh lõm nhiều màu (đỏ san hô, hồng, chanh, vàng bơ, có hạt tối như in lụa): một chùm ở góc trên bên trái nhãn (`--pt-spark-a`),
-  một chùm ở cạnh phải (`--pt-spark-b`), một sao hồng đậu trên chữ thứ hai và một sao chanh ở chữ áp chót (chữ từ 5 ký tự). Sao không nhận chạm.
-- Nhãn chừa lề cho sao ở góc: không ra ngoài màn hình 320 px, không đè đồng hồ, nút bên cạnh hay dòng phụ đề (có bài kiểm thử đo ở 320, 360 và 390 px).
-- `poster.py` vẽ hạt sần và sao bằng SVG (nhiễu `feTurbulence`, không có ảnh chụp, mỗi ảnh vài trăm byte) rồi in khối biến CSS
-  (`python3 ui-tools/poster.py --css`) để dán vào khối tiêu đề ở đầu `parts/1g-cozy.html`. Kết quả cố định.
