@@ -1413,38 +1413,80 @@ html:not([data-ic="svg"]) svg.i:has(> use[href="#i-half"]) { --pc: 4; --pr: 2; }
 html:not([data-ic="svg"]) svg.i:has(> use[href="#i-sparkle"]) { --pc: 6; --pr: 2; }
 html:not([data-ic="svg"]) .now-ic > svg.i:has(> use[href="#i-play"]) { --pb: url(st/ic.webp); --pv: hidden; --pic: 1; --pc: 0; --pr: 2; }
 html:not([data-ic="svg"]) .now-ic > svg.i:has(> use[href="#i-check"]) { --pb: url(st/ic.webp); --pv: hidden; --pic: 1; --pc: 5; --pr: 2; }
-html:not([data-ic="svg"]) :is(.badge-ic, .ex-ic, .now-ic, .rule-ic, .fs-ic, .empty-ic):has(> svg.i > use:is([href="#i-book"], [href="#i-building"], [href="#i-bulb"], [href="#i-calendar"], [href="#i-cards"], [href="#i-chart"], [href="#i-cup"], [href="#i-flame"], [href="#i-half"], [href="#i-home"], [href="#i-inbox"], [href="#i-lock"], [href="#i-mail"], [href="#i-map"], [href="#i-moon"], [href="#i-pages"], [href="#i-pencil"], [href="#i-question"], [href="#i-sparkle"], [href="#i-speak"], [href="#i-sun"], [href="#i-target"], [href="#i-upload"], [href="#i-users"])) { --cp: 1; }
+html:not([data-ic="svg"]) :is(.badge-ic, .ex-ic, .now-ic, .rule-ic, .fs-ic, .empty-ic, .tab, .icon-btn, .streak-chip, .btn, .pill-strict, .mode-banner, .flame, .ins-tip, .mnemo, .drop):has(> svg.i > use:is([href="#i-book"], [href="#i-building"], [href="#i-bulb"], [href="#i-calendar"], [href="#i-cards"], [href="#i-chart"], [href="#i-cup"], [href="#i-flame"], [href="#i-half"], [href="#i-home"], [href="#i-inbox"], [href="#i-lock"], [href="#i-mail"], [href="#i-map"], [href="#i-moon"], [href="#i-pages"], [href="#i-pencil"], [href="#i-question"], [href="#i-sparkle"], [href="#i-speak"], [href="#i-sun"], [href="#i-target"], [href="#i-upload"], [href="#i-users"])) { --cp: 1; }
 html:not([data-ic="svg"]) .now-ic:has(> svg.i > use:is([href="#i-play"], [href="#i-check"])) { --cp: 1; }
+html:not([data-ic="svg"]) .btn.sm:has(> svg.i > use:is([href="#i-book"], [href="#i-building"], [href="#i-bulb"], [href="#i-calendar"], [href="#i-cards"], [href="#i-chart"], [href="#i-cup"], [href="#i-flame"], [href="#i-half"], [href="#i-home"], [href="#i-inbox"], [href="#i-lock"], [href="#i-mail"], [href="#i-map"], [href="#i-moon"], [href="#i-pages"], [href="#i-pencil"], [href="#i-question"], [href="#i-sparkle"], [href="#i-speak"], [href="#i-sun"], [href="#i-target"], [href="#i-upload"], [href="#i-users"])) { border-radius: 21px; border-image: var(--hd-pill-m); }
 svg.i { background: var(--pb, none) calc(var(--pc, 0) * 100% / 6) calc(var(--pr, 0) * 100% / 2) / 700% 300% no-repeat; }
 svg.i > use { visibility: var(--pv, visible); }
 /* chỗ quá nhỏ hoặc nằm trên nền đậm: giữ nét vẽ */
 html:not([data-ic="svg"]) :is(.strict-badge, .mode, summary, .f-goal-show, .set-card, .set-row) > svg.i:has(> use[href]),
 html:not([data-ic="svg"]) .pills svg.i:has(> use[href]),
 html:not([data-ic="svg"]) svg.i.xs:has(> use[href]) { --pb: none; --pv: visible; --pic: 0; }
-.tab > svg.i { width: calc(21px + var(--pic, 0) * 17px); height: calc(21px + var(--pic, 0) * 17px); }
-html:not([data-ic="svg"]) .tab { padding: 3px 0 6px; gap: 0; }
-.streak-chip > svg.i { width: calc(16px + var(--pic, 0) * 14px); height: calc(16px + var(--pic, 0) * 14px); margin-block: calc(var(--pic, 0) * -3px); }
-html:not([data-ic="svg"]) .streak-chip { padding-left: 8px; }
-.flame > svg.i { width: calc(16px + var(--pic, 0) * 10px); height: calc(16px + var(--pic, 0) * 10px); margin-block: calc(var(--pic, 0) * -3px); }
-.icon-btn > svg.i { width: calc(20px + var(--pic, 0) * 14px); height: calc(20px + var(--pic, 0) * 14px); }
-.empty-ic { width: calc(64px + var(--cp, 0) * 12px); height: calc(64px + var(--cp, 0) * 12px); }
-.empty-ic > svg.i { width: calc(30px + var(--pic, 0) * 42px); height: calc(30px + var(--pic, 0) * 42px); }
-.now-ic > svg.i { width: calc(22px + var(--pic, 0) * 14px); height: calc(22px + var(--pic, 0) * 14px); }
-.rule-ic > svg.i { width: calc(20px + var(--pic, 0) * 16px); height: calc(20px + var(--pic, 0) * 16px); }
-@media (max-width: 380px) { .rule-ic > svg.i { width: calc(20px + var(--pic, 0) * 12px); height: calc(20px + var(--pic, 0) * 12px); } }
-.badge-ic { width: calc(36px + var(--cp, 0) * 10px); height: calc(36px + var(--cp, 0) * 10px); }
-.badge-ic > svg.i { width: calc(18px + var(--pic, 0) * 24px); height: calc(18px + var(--pic, 0) * 24px); }
-.fs-ic > svg.i { width: calc(18px + var(--pic, 0) * 16px); height: calc(18px + var(--pic, 0) * 16px); }
-.ex-ic > svg.i { width: calc(20px + var(--pic, 0) * 22px); height: calc(20px + var(--pic, 0) * 22px); }
+/* Cỡ hình và cỡ khung chứa: hình các bé giữ nguyên cả người, ô, nút và thanh có hình thì to ra cho vừa hình (--cp = 1).
+   Nút tròn bỏ khoảng đệm mặc định của trình duyệt (6 px mỗi bên): khoảng đệm đó đẩy hình lệch sang phải khi hình to hơn lòng nút. */
+.icon-btn { padding: 0; }
+/* thanh dưới: hình 48 px (màn hẹp 44 px), thanh cao thêm nên trang chừa thêm chỗ ở cuối */
+html:not([data-ic="svg"]) { --tabbar-h: 80px; }
+.tab > svg.i { width: calc(21px + var(--pic, 0) * 27px); height: calc(21px + var(--pic, 0) * 27px); }
+html:not([data-ic="svg"]) .tab { padding: 4px 0 6px; gap: 1px; }
+@media (max-width: 359px) { .tab > svg.i { width: calc(21px + var(--pic, 0) * 23px); height: calc(21px + var(--pic, 0) * 23px); } }
+/* đầu trang Hôm nay: hàng trên là giờ và ba nút (chip chuỗi ngày, hai nút tròn) cao 50 px, hàng dưới là lời chào trọn một dòng */
+.home-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "clock btns" "hello hello"; align-items: center; gap: 2px 10px; }
+.home-top .ht-left, .home-top .h-hello { display: contents; }
+.home-top #hClock { grid-area: clock; white-space: normal; margin: 0; }
+.home-top #hHello { grid-area: hello; }
+.home-top .ht-right { grid-area: btns; }
+html:not([data-ic="svg"]) .home .ht-right { gap: 7px; }
+html:not([data-ic="svg"]) .home .ht-right .icon-btn { width: 50px; height: 50px; border-image: var(--hd-dot-l); }
+.home .ht-right .icon-btn > svg.i { width: calc(20px + var(--pic, 0) * 24px); height: calc(20px + var(--pic, 0) * 24px); }
+html:not([data-ic="svg"]) .home .ht-right .icon-btn.gear > svg.i { width: 25px; height: 25px; }
+html:not([data-ic="svg"]) .streak-chip { height: 50px; padding: 0 16px 0 4px; gap: 3px; font-size: 17px; border-radius: 25px; border-image: var(--hd-pill-l); }
+.streak-chip > svg.i { width: calc(16px + var(--pic, 0) * 28px); height: calc(16px + var(--pic, 0) * 28px); }
+@media (max-width: 359px) {
+  html:not([data-ic="svg"]) .home .ht-right { gap: 5px; }
+  html:not([data-ic="svg"]) .home .ht-right .icon-btn { width: 44px; height: 44px; border-image: var(--hd-dot-ml); }
+  .home .ht-right .icon-btn > svg.i { width: calc(20px + var(--pic, 0) * 18px); height: calc(20px + var(--pic, 0) * 18px); }
+  html:not([data-ic="svg"]) .home .ht-right .icon-btn.gear > svg.i { width: 23px; height: 23px; }
+  html:not([data-ic="svg"]) .streak-chip { height: 44px; padding: 0 13px 0 3px; font-size: 16px; border-radius: 21px; border-image: var(--hd-pill-m); }
+  .streak-chip > svg.i { width: calc(16px + var(--pic, 0) * 22px); height: calc(16px + var(--pic, 0) * 22px); }
+}
+/* ô tròn và ô vuông chứa hình */
+.now-ic { width: calc(40px + var(--cp, 0) * 10px); height: calc(40px + var(--cp, 0) * 10px); }
+.now-ic > svg.i { width: calc(22px + var(--pic, 0) * 22px); height: calc(22px + var(--pic, 0) * 22px); }
+.now-card { grid-template-columns: auto minmax(0, 1fr); }
+.rule-main { grid-template-columns: auto minmax(0, 1fr); }
+.rule-ic { width: calc(40px + var(--cp, 0) * 10px); height: calc(40px + var(--cp, 0) * 10px); }
+.rule-ic > svg.i { width: calc(20px + var(--pic, 0) * 24px); height: calc(20px + var(--pic, 0) * 24px); }
+@media (max-width: 380px) {
+  .rule-ic { width: calc(36px + var(--cp, 0) * 10px); height: calc(36px + var(--cp, 0) * 10px); }
+  .rule-ic > svg.i { width: calc(20px + var(--pic, 0) * 20px); height: calc(20px + var(--pic, 0) * 20px); }
+}
+.badge-ic { width: calc(36px + var(--cp, 0) * 20px); height: calc(36px + var(--cp, 0) * 20px); border-radius: 15px; }
+.badge-ic > svg.i { width: calc(18px + var(--pic, 0) * 34px); height: calc(18px + var(--pic, 0) * 34px); }
+.ex-ic { width: calc(46px + var(--cp, 0) * 10px); height: calc(46px + var(--cp, 0) * 10px); }
+.ex-ic > svg.i { width: calc(20px + var(--pic, 0) * 32px); height: calc(20px + var(--pic, 0) * 32px); }
+.fs-ic { width: calc(38px + var(--cp, 0) * 8px); height: calc(38px + var(--cp, 0) * 8px); }
+.fs-ic > svg.i { width: calc(18px + var(--pic, 0) * 22px); height: calc(18px + var(--pic, 0) * 22px); }
+.empty-ic { width: calc(64px + var(--cp, 0) * 32px); height: calc(64px + var(--cp, 0) * 32px); }
+.empty-ic > svg.i { width: calc(30px + var(--pic, 0) * 58px); height: calc(30px + var(--pic, 0) * 58px); }
+.icon-btn > svg.i { width: calc(20px + var(--pic, 0) * 20px); height: calc(20px + var(--pic, 0) * 20px); }
+.input-row .icon-btn { width: calc(38px + var(--cp, 0) * 6px); height: calc(38px + var(--cp, 0) * 6px); }
+/* hộp gợi ý, mẹo nhớ, ô thả tệp: hình to, hộp tự cao theo */
 .ins-tip { grid-template-columns: auto minmax(0, 1fr); }
-.ins-tip > svg.i { width: calc(20px + var(--pic, 0) * 14px); height: calc(20px + var(--pic, 0) * 14px); }
-.mnemo > svg.i { width: calc(18px + var(--pic, 0) * 14px); height: calc(18px + var(--pic, 0) * 14px); margin-top: calc(2px - var(--pic, 0) * 4px); }
-.drop > svg.i { width: calc(20px + var(--pic, 0) * 16px); height: calc(20px + var(--pic, 0) * 16px); }
-.btn > svg.i { width: calc(18px + var(--pic, 0) * 12px); height: calc(18px + var(--pic, 0) * 12px); margin-block: calc(var(--pic, 0) * -7px); margin-inline-start: calc(var(--pic, 0) * -5px); }
-.btn.sm > svg.i { width: calc(18px + var(--pic, 0) * 10px); height: calc(18px + var(--pic, 0) * 10px); margin-block: calc(var(--pic, 0) * -6px); margin-inline-start: calc(var(--pic, 0) * -4px); }
-.btn.lg > svg.i { width: calc(18px + var(--pic, 0) * 18px); height: calc(18px + var(--pic, 0) * 18px); margin-block: calc(var(--pic, 0) * -9px); }
-.pill-strict > svg.i { width: calc(15px + var(--pic, 0) * 13px); height: calc(15px + var(--pic, 0) * 13px); margin-block: calc(var(--pic, 0) * -6px); }
-.mode-banner > svg.i { width: calc(20px + var(--pic, 0) * 12px); height: calc(20px + var(--pic, 0) * 12px); margin-block: calc(var(--pic, 0) * -2px); }
+.ins-tip > svg.i { width: calc(20px + var(--pic, 0) * 24px); height: calc(20px + var(--pic, 0) * 24px); }
+.mnemo > svg.i { width: calc(18px + var(--pic, 0) * 22px); height: calc(18px + var(--pic, 0) * 22px); margin-top: calc(2px - var(--pic, 0) * 4px); }
+.drop > svg.i { width: calc(20px + var(--pic, 0) * 24px); height: calc(20px + var(--pic, 0) * 24px); }
+.mode-banner > svg.i { width: calc(20px + var(--pic, 0) * 20px); height: calc(20px + var(--pic, 0) * 20px); }
+/* nút có hình: nút cao lên cho vừa hình (đệm trên dưới còn 2 px), vẫn tròn hai đầu theo đúng vòng nét của cỡ nút */
+.btn > svg.i { width: calc(18px + var(--pic, 0) * 18px); height: calc(18px + var(--pic, 0) * 18px); }
+.btn { padding-block: calc(10px - var(--cp, 0) * 8px); padding-inline-start: calc(15px - var(--cp, 0) * 4px); }
+.btn.sm { padding-block: calc(7px - var(--cp, 0) * 5px); padding-inline-start: calc(12px - var(--cp, 0) * 2px); }
+.btn.lg > svg.i { width: calc(18px + var(--pic, 0) * 24px); height: calc(18px + var(--pic, 0) * 24px); }
+.btn.lg { padding-block: calc(14px - var(--cp, 0) * 12px); padding-inline-start: calc(20px - var(--cp, 0) * 6px); }
+.pill-strict > svg.i { width: calc(15px + var(--pic, 0) * 21px); height: calc(15px + var(--pic, 0) * 21px); }
+.pill-strict { padding-block: calc(10px - var(--cp, 0) * 7px); }
+.flame > svg.i { width: calc(16px + var(--pic, 0) * 16px); height: calc(16px + var(--pic, 0) * 16px); }
+.flame { padding-block: calc(3px - var(--cp, 0) * 2px); padding-inline-start: calc(10px - var(--cp, 0) * 6px); }
 
 /* ---------- Chi tiết nền theo bộ ảnh mẫu: tim và lấp lánh trắng rải thưa giữa chấm bi, lấp lánh cạnh tiêu đề trang, đường nhịp tim ở cuối trang ---------- */
 :root { --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='216' height='216' viewBox='0 0 216 216'%3E%3Cg fill='%23ffffff' fill-opacity='.9'%3E %3Cpath transform='translate(54 72.6) scale(1.15)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z'/%3E %3Cpath transform='translate(162 36) scale(.95)' d='M0-6C.5-2.2 2.2-.5 6 0 2.2.5.5 2.2 0 6-.5 2.2-2.2.5-6 0-2.2-.5-.5-2.2 0-6z'/%3E %3Cpath transform='translate(144 162.5) scale(.95)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z'/%3E %3Cpath transform='translate(36 198) scale(.8)' d='M0-6C.5-2.2 2.2-.5 6 0 2.2.5.5 2.2 0 6-.5 2.2-2.2.5-6 0-2.2-.5-.5-2.2 0-6z'/%3E %3Cpath transform='translate(198 108.5) scale(.85)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z'/%3E%3C/g%3E%3C/svg%3E"); }
@@ -1486,8 +1528,10 @@ html, body { background-image: var(--dots), var(--paper); background-size: 36px 
   --hd-pill-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='118' height='118' viewBox='0 0 118 118'%3E%3Cpath fill='%237a5560' fill-rule='evenodd' d='M27 1.4l3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1-.1 3 0 2.5 .2 2.5 .3 2.5 .6 2.3 .9 2.3 1.1 2.2 1.3 2 1.5 1.8 1.7 1.7 1.8 1.5 2.1 1.3 2.1 1.1 2.3 .8 2.4 .6 2.4 .4 2.5 .1 2.5 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3-.1 2.5-.4 2.5-.6 2.4-.8 2.4-1.1 2.3-1.3 2.1-1.5 2.1-1.7 1.8-1.8 1.7-2 1.5-2.2 1.3-2.3 1.1-2.3 .9-2.5 .6-2.5 .4-2.5 .1-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1-.1-3 0-3.1 0-3 0-3.1 0-3 0-2.5-.1-2.5-.4-2.4-.6-2.4-.9-2.3-1-2.1-1.3-2-1.5-1.9-1.7-1.7-1.9-1.5-2-1.3-2.1-1.1-2.3-.8-2.4-.6-2.4-.4-2.5-.1-2.5 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1-.1-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 .2-2.5 .3-2.5 .7-2.4 .8-2.4 1.1-2.3 1.3-2.1 1.5-2 1.7-1.9 1.9-1.7 2-1.5 2.1-1.3 2.3-1 2.4-.9 2.4-.6 2.5-.3zM24.6 2.7l-2.4 .4-2.3 .6-2.2 .8-2.2 1-2 1.3-1.9 1.4-1.8 1.6-1.6 1.7-1.5 2-1.2 2-1 2.2-.9 2.2-.5 2.3-.4 2.4-.1 2.4 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 .1 2.4 .4 2.4 .6 2.3 .8 2.2 1 2.2 1.3 2 1.4 1.9 1.6 1.8 1.8 1.6 1.9 1.4 2 1.2 2.2 1.1 2.2 .8 2.4 .5 2.3 .4 2.4 .1 3 0 3.1 .1 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 3.1 0 3 0 2.4-.2 2.4-.3 2.3-.6 2.2-.8 2.2-1 2.1-1.2 1.9-1.4 1.7-1.7 1.7-1.7 1.4-2 1.2-2 1-2.2 .8-2.2 .6-2.4 .3-2.3 .1-2.4 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 .1-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3-.1-2.4-.4-2.4-.5-2.3-.8-2.2-1.1-2.2-1.2-2.1-1.4-1.9-1.6-1.8-1.8-1.6-1.9-1.4-2.1-1.3-2.1-1-2.3-.8-2.3-.6-2.4-.3-2.4-.1-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0-3.1 0-3 0z'/%3E%3C/svg%3E") 27 / 27px / 2px stretch;
   --hd-dot-s: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath fill='%237a5560' fill-rule='evenodd' d='M21 1.3l1 0 1 .1 2.6 .2 2.5 .5 2.4 .8 2.3 1.2 2.1 1.4 1.9 1.7 1.7 1.9 1.5 2.1 1.1 2.3 .9 2.4 .5 2.5 .2 2.6 0 1 0 1-.2 2.6-.5 2.5-.9 2.4-1.1 2.3-1.4 2.2-1.7 1.9-1.9 1.7-2.2 1.4-2.3 1.1-2.4 .8-2.5 .5-2.6 .2-1 0-1 0-2.6-.1-2.5-.5-2.4-.8-2.3-1.2-2.2-1.4-1.9-1.7-1.7-1.9-1.4-2.2-1.1-2.3-.8-2.4-.5-2.5-.2-2.6 0-1 0-1 .2-2.6 .5-2.5 .8-2.4 1.1-2.3 1.4-2.1 1.7-2 2-1.7 2.1-1.4 2.3-1.1 2.4-.9 2.5-.5zM18.6 2.7l-2.4 .5-2.2 .8-2.2 1.1-2 1.3-1.8 1.6-1.6 1.8-1.3 2-1.1 2.2-.7 2.3-.5 2.3-.1 2.4 0 1-.1 1 .2 2.4 .4 2.4 .8 2.3 1.1 2.1 1.3 2 1.6 1.8 1.8 1.6 2 1.3 2.2 1.1 2.2 .8 2.4 .4 2.4 .2 1-.1 1 0 2.4-.2 2.3-.4 2.3-.8 2.2-1 2-1.4 1.8-1.5 1.5-1.8 1.4-2 1.1-2.2 .8-2.2 .5-2.4 .1-2.4 0-1 0-1-.2-2.4-.5-2.3-.7-2.3-1.1-2.2-1.3-2-1.6-1.8-1.8-1.6-2-1.3-2.2-1.1-2.2-.7-2.4-.5-2.4-.2-1 0-1 0z'/%3E%3C/svg%3E") 21 / 21px / 2px stretch;
   --hd-dot-m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%237a5560' fill-rule='evenodd' d='M23 1.4l1 0 1 0 2.6 .1 2.6 .5 2.5 .7 2.4 1.1 2.2 1.4 2 1.6 1.9 1.9 1.6 2 1.3 2.3 1.1 2.3 .8 2.5 .5 2.6 .1 2.6 0 1 0 1-.2 2.6-.4 2.6-.8 2.5-1 2.4-1.3 2.2-1.7 2.1-1.8 1.8-2.1 1.7-2.2 1.3-2.4 1.1-2.5 .7-2.6 .5-2.6 .1-1 0-1 0-2.6-.2-2.6-.5-2.5-.7-2.3-1.1-2.3-1.3-2.1-1.6-1.8-1.8-1.6-2.1-1.4-2.2-1-2.4-.8-2.5-.5-2.6-.1-2.6 0-1-.1-1 .2-2.6 .5-2.6 .8-2.5 1.1-2.3 1.4-2.2 1.6-2.1 1.8-1.8 2-1.7 2.3-1.3 2.3-1.1 2.5-.8 2.6-.5zM20.5 2.8l-2.4 .4-2.3 .7-2.3 1-2.1 1.3-1.9 1.6-1.7 1.7-1.5 1.9-1.3 2.1-1 2.3-.8 2.3-.5 2.4-.1 2.5 0 1 0 1 .1 2.5 .5 2.4 .7 2.3 1 2.3 1.3 2.1 1.5 1.9 1.8 1.7 2 1.5 2.1 1.3 2.2 1 2.3 .7 2.5 .5 2.4 .1 1 .1 1 0 2.5-.2 2.4-.4 2.3-.8 2.3-1 2.1-1.2 1.9-1.5 1.8-1.8 1.5-1.9 1.3-2.1 1-2.3 .7-2.3 .4-2.4 .1-2.5 0-1 0-1-.1-2.5-.4-2.4-.8-2.3-1-2.3-1.2-2.1-1.5-1.9-1.8-1.8-1.9-1.5-2.1-1.3-2.2-1-2.4-.7-2.4-.5-2.5-.1-1 0-1 0z'/%3E%3C/svg%3E") 23 / 23px / 2px stretch;
+  --hd-dot-ml: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3Cpath fill='%237a5560' fill-rule='evenodd' d='M25 1.4l1 0 1-.1 2.5 .2 2.4 .4 2.4 .6 2.3 .9 2.2 1.2 2.1 1.3 1.9 1.6 1.7 1.7 1.6 1.9 1.3 2.1 1.2 2.2 .9 2.3 .6 2.4 .4 2.4 .1 2.5 0 1 0 1-.1 2.5-.4 2.4-.6 2.4-.8 2.3-1.2 2.3-1.3 2-1.6 2-1.8 1.7-1.9 1.5-2.1 1.4-2.2 1.1-2.3 .9-2.4 .6-2.4 .4-2.5 .1-1 0-1 0-2.5-.1-2.4-.4-2.4-.6-2.3-.9-2.2-1.1-2.1-1.4-1.9-1.5-1.8-1.8-1.5-1.9-1.4-2.1-1.1-2.2-.9-2.3-.6-2.4-.4-2.4-.1-2.5 0-1 0-1 .1-2.5 .4-2.4 .7-2.4 .9-2.3 1.1-2.2 1.3-2 1.6-2 1.7-1.7 1.9-1.6 2.1-1.4 2.2-1.1 2.3-.9 2.4-.6 2.4-.4zM22.7 2.7l-2.4 .4-2.2 .6-2.2 .8-2.1 1.1-2 1.3-1.8 1.5-1.6 1.6-1.5 1.9-1.2 1.9-1.1 2.1-.9 2.2-.6 2.2-.4 2.4-.1 2.3 0 1 0 1 .1 2.3 .4 2.4 .6 2.2 .8 2.2 1.1 2.1 1.3 2 1.4 1.8 1.7 1.7 1.8 1.4 2 1.3 2.1 1 2.2 .8 2.3 .6 2.3 .4 2.3 .1 1 0 1 0 2.3-.1 2.3-.3 2.3-.6 2.2-.9 2.1-1.1 1.9-1.2 1.9-1.5 1.6-1.6 1.5-1.8 1.3-2 1.1-2.1 .8-2.2 .6-2.2 .4-2.4 .1-2.3 0-1 0-1-.2-2.3-.3-2.3-.6-2.3-.9-2.2-1-2.1-1.3-1.9-1.5-1.8-1.7-1.7-1.8-1.5-1.9-1.3-2.1-1.1-2.2-.8-2.2-.7-2.4-.3-2.3-.1-1 0-1 0z'/%3E%3C/svg%3E") 25 / 25px / 2px stretch;
   --hd-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54' viewBox='0 0 54 54'%3E%3Cpath fill='%237a5560' fill-rule='evenodd' d='M26 1.4l1 0 1 0 2.6 .1 2.5 .4 2.5 .7 2.4 .9 2.3 1.2 2.2 1.4 2 1.6 1.8 1.8 1.6 2 1.4 2.2 1.2 2.3 .9 2.4 .7 2.5 .3 2.5 .2 2.6 0 1 0 1-.1 2.6-.4 2.5-.7 2.5-.9 2.4-1.2 2.3-1.4 2.2-1.6 2-1.8 1.8-2 1.6-2.2 1.5-2.3 1.2-2.4 .9-2.5 .7-2.5 .4-2.6 .1-1-.1-1 0-2.6-.1-2.5-.4-2.5-.7-2.4-.9-2.3-1.2-2.2-1.4-2-1.6-1.8-1.8-1.6-2-1.4-2.2-1.2-2.3-.9-2.4-.7-2.5-.4-2.5-.2-2.6 0-1 .1-1 .1-2.6 .4-2.5 .7-2.5 .9-2.4 1.2-2.3 1.4-2.2 1.6-2 1.8-1.8 2-1.6 2.2-1.4 2.3-1.1 2.4-.9 2.5-.7 2.5-.4zM23.6 2.8l-2.5 .4-2.3 .6-2.3 .9-2.2 1.1-2 1.3-1.9 1.5-1.8 1.8-1.5 1.9-1.3 2-1.2 2.2-.8 2.3-.7 2.3-.4 2.4-.2 2.5 0 1 .1 1 .1 2.4 .4 2.5 .7 2.3 .9 2.3 1.1 2.2 1.3 2 1.6 1.9 1.7 1.7 1.9 1.6 2 1.3 2.2 1.1 2.3 .9 2.4 .6 2.4 .4 2.4 .1 1 .1 1 0 2.4-.1 2.5-.4 2.3-.7 2.3-.8 2.2-1.1 2-1.4 1.9-1.5 1.8-1.8 1.5-1.9 1.3-2 1.2-2.2 .8-2.3 .6-2.3 .4-2.5 .1-2.4 0-1 0-1-.1-2.4-.3-2.5-.7-2.3-.8-2.3-1.1-2.2-1.3-2.1-1.6-1.9-1.7-1.7-1.9-1.5-2.1-1.4-2.2-1.1-2.3-.9-2.3-.6-2.5-.4-2.4-.1-1 0-1 0z'/%3E%3C/svg%3E") 26 / 26px / 2px stretch;
-  --hd-blob: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath fill='%237a5560' fill-rule='evenodd' d='M40 1.4l1.5 0 1.5 0 2.2 .1 2.3 .2 2.2 .4 2.2 .6 2.1 .7 2.1 .8 2.1 1 2 1.2 1.9 1.3 1.8 1.4 1.8 1.6 1.7 1.6 1.5 1.8 1.5 1.9 1.4 2 1.3 2 1.1 2.2 1.1 2.2 .9 2.3 .7 2.4 .7 2.4 .4 2.5 .4 2.5 .2 2.5 .1 2.5 0 .7-.1 .8 0 2.2-.3 2.3-.4 2.2-.5 2.2-.7 2.1-.9 2.1-1 2.1-1.1 2-1.3 1.9-1.5 1.9-1.5 1.7-1.7 1.7-1.8 1.6-1.9 1.4-2 1.4-2 1.3-2.2 1.1-2.2 1.1-2.3 .8-2.4 .8-2.4 .6-2.5 .5-2.5 .4-2.5 .2-2.5 .1-2.4-.1-2.5-.3-2.4-.4-2.3-.6-2.3-.7-2.3-.9-2.2-1-2.2-1.2-2.1-1.3-2-1.5-1.8-1.6-1.8-1.8-1.7-1.8-1.5-2-1.4-2.1-1.2-2.1-1.2-2.2-1-2.3-.8-2.4-.7-2.4-.5-2.5-.4-2.5-.3-2.5-.1-2.5 0-.8 0-.7 .1-2.4 .2-2.4 .4-2.4 .6-2.4 .7-2.3 .9-2.3 1.1-2.2 1.2-2.2 1.3-2 1.5-2 1.6-1.9 1.7-1.8 1.8-1.6 2-1.6 2-1.4 2.2-1.3 2.2-1.1 2.3-1 2.4-.9 2.4-.7 2.5-.5 2.5-.4 2.5-.2zM37.6 2.7l-2.5 .2-2.4 .4-2.4 .5-2.3 .7-2.3 .8-2.3 1-2.1 1.1-2.1 1.2-2 1.4-1.9 1.5-1.8 1.6-1.6 1.7-1.6 1.9-1.4 1.9-1.3 2-1.1 2-1 2.2-.9 2.2-.7 2.2-.5 2.3-.4 2.3-.3 2.4-.1 2.3 0 .7 0 .8 .1 2.4 .2 2.5 .4 2.4 .6 2.4 .7 2.3 .8 2.3 .9 2.2 1.1 2.2 1.3 2.1 1.3 2 1.5 1.9 1.6 1.8 1.7 1.6 1.9 1.6 1.9 1.4 2 1.3 2 1.2 2.2 1 2.2 .8 2.2 .7 2.3 .6 2.3 .4 2.4 .2 2.3 .1 2.4-.1 2.5-.2 2.4-.3 2.4-.5 2.3-.6 2.3-.8 2.3-.9 2.1-1 2.1-1.1 2-1.2 2-1.3 1.8-1.4 1.7-1.5 1.6-1.7 1.5-1.7 1.4-1.7 1.3-1.9 1.1-1.9 1-2 .8-2 .7-2.1 .5-2.1 .4-2.1 .2-2.1 .1-2.2 0-.8 0-.7-.1-2.4-.2-2.5-.3-2.4-.5-2.4-.6-2.3-.7-2.4-.9-2.2-1-2.2-1.1-2.1-1.2-2-1.3-1.9-1.5-1.8-1.5-1.8-1.6-1.6-1.7-1.5-1.8-1.3-1.9-1.3-1.9-1.1-2-.9-2-.9-2.1-.6-2.1-.6-2.1-.4-2.1-.2-2.2-.1-1.5 0-1.5 0z'/%3E%3C/svg%3E") 40 / 40px / 2px stretch;
+  --hd-dot-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath fill='%237a5560' fill-rule='evenodd' d='M27 1.4l1 0 1 0 2.5 .1 2.5 .4 2.4 .6 2.4 .9 2.3 1 2.1 1.3 2 1.5 1.9 1.7 1.7 1.8 1.5 2.1 1.3 2.1 1.1 2.3 .8 2.4 .7 2.4 .3 2.5 .2 2.5 0 1 0 1-.2 2.5-.3 2.5-.7 2.4-.8 2.4-1.1 2.3-1.3 2.1-1.5 2-1.7 1.9-1.8 1.7-2.1 1.5-2.1 1.3-2.3 1.1-2.4 .9-2.4 .6-2.5 .3-2.5 .2-1-.1-1 .1-2.5-.2-2.5-.3-2.5-.6-2.3-.9-2.3-1.1-2.2-1.3-2-1.5-1.8-1.7-1.7-1.9-1.5-2-1.3-2.1-1-2.3-.9-2.4-.6-2.4-.4-2.5-.1-2.5 0-1 0-1 .2-2.5 .3-2.5 .6-2.4 .8-2.4 1.1-2.3 1.2-2.2 1.6-2 1.7-1.8 1.8-1.7 2.1-1.5 2.1-1.3 2.3-1.1 2.4-.8 2.4-.6 2.5-.4zM24.6 2.7l-2.4 .4-2.3 .5-2.2 .9-2.2 1-2.1 1.2-1.9 1.4-1.8 1.6-1.6 1.8-1.4 1.9-1.2 2.1-1 2.2-.8 2.2-.6 2.3-.4 2.4-.1 2.4 0 1 0 1 .1 2.4 .4 2.4 .6 2.3 .8 2.2 1 2.2 1.3 2 1.4 1.9 1.6 1.8 1.7 1.6 1.9 1.5 2.1 1.2 2.2 1.1 2.2 .8 2.3 .6 2.4 .3 2.4 .1 1 0 1-.1 2.4-.1 2.3-.3 2.4-.6 2.2-.8 2.2-1 2-1.3 1.9-1.4 1.8-1.6 1.6-1.8 1.4-1.9 1.3-2 1-2.2 .8-2.2 .6-2.3 .4-2.4 .1-2.4 0-1 0-1-.1-2.4-.4-2.4-.6-2.3-.7-2.2-1-2.2-1.3-2.1-1.4-1.9-1.6-1.8-1.8-1.6-2-1.4-2-1.2-2.2-1-2.2-.8-2.4-.6-2.3-.3-2.4-.2-1 0-1 0z'/%3E%3C/svg%3E") 27 / 27px / 2px stretch;
+  --hd-blob-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%237a5560' fill-rule='evenodd' d='M50 1.4l1.9 0 1.9 0 2.2 .1 2.2 .1 2.2 .3 2.2 .5 2.1 .5 2.1 .6 2.1 .8 2.1 .9 2 1 2 1.1 1.9 1.2 1.9 1.4 1.8 1.4 1.7 1.5 1.7 1.7 1.5 1.7 1.6 1.8 1.4 1.9 1.3 1.9 1.3 2.1 1.1 2.1 1.1 2.1 1 2.2 .9 2.3 .8 2.3 .6 2.4 .6 2.3 .5 2.5 .4 2.4 .3 2.5 .1 2.4 .1 2.5 0 .9 0 1-.1 2.2-.1 2.2-.3 2.2-.5 2.2-.5 2.1-.7 2.1-.7 2.1-.9 2.1-1 2-1.1 2-1.3 1.9-1.3 1.8-1.4 1.9-1.5 1.7-1.6 1.7-1.8 1.6-1.8 1.5-1.8 1.4-2 1.4-2 1.2-2.1 1.2-2.2 1.1-2.2 1-2.3 .9-2.3 .7-2.3 .7-2.4 .6-2.5 .5-2.4 .4-2.5 .3-2.4 .1-2.5 .1-2.4-.1-2.3-.2-2.4-.3-2.3-.5-2.3-.5-2.3-.7-2.2-.8-2.2-.9-2.2-1.1-2.1-1.1-2-1.3-2-1.3-1.9-1.5-1.8-1.6-1.8-1.6-1.6-1.7-1.6-1.9-1.5-1.9-1.4-1.9-1.4-2.1-1.2-2.1-1.1-2.2-1-2.2-.9-2.3-.7-2.3-.7-2.4-.5-2.4-.4-2.4-.3-2.5-.2-2.4 0-2.5 0-1 0-.9 0-2.4 .2-2.3 .3-2.4 .5-2.3 .5-2.3 .7-2.3 .8-2.2 .9-2.2 1.1-2.2 1.1-2.1 1.2-2 1.4-2 1.5-1.9 1.5-1.8 1.7-1.8 1.7-1.6 1.9-1.6 1.9-1.5 2-1.4 2-1.3 2.1-1.2 2.2-1.1 2.2-1 2.3-.9 2.4-.8 2.3-.6 2.4-.5 2.4-.5 2.5-.3 2.4-.1zM47.6 2.7l-2.4 .1-2.4 .3-2.3 .4-2.4 .6-2.3 .6-2.3 .8-2.2 .8-2.2 1-2.1 1.1-2 1.2-2 1.2-2 1.4-1.8 1.4-1.8 1.6-1.7 1.6-1.6 1.7-1.6 1.8-1.4 1.8-1.3 1.9-1.3 2-1.1 2.1-1 2-.9 2.2-.8 2.2-.6 2.2-.6 2.2-.4 2.3-.3 2.3-.2 2.3 0 2.3 0 .9 0 1 0 2.4 .2 2.4 .3 2.4 .4 2.3 .5 2.4 .7 2.3 .7 2.3 .9 2.2 1 2.2 1 2.1 1.2 2.1 1.3 2 1.3 1.9 1.5 1.9 1.6 1.7 1.6 1.7 1.7 1.6 1.8 1.5 1.9 1.4 1.9 1.4 2 1.2 2 1.1 2.1 1 2.1 .9 2.2 .8 2.2 .6 2.3 .6 2.2 .4 2.3 .3 2.3 .2 2.3 0 2.4 0 2.4-.2 2.4-.2 2.4-.4 2.4-.5 2.3-.5 2.3-.7 2.3-.8 2.2-.8 2.2-1 2.1-1 2-1.2 2-1.2 1.9-1.3 1.8-1.4 1.8-1.5 1.7-1.5 1.5-1.7 1.5-1.7 1.4-1.7 1.3-1.8 1.2-1.9 1-1.9 1-2 .8-2 .8-2 .6-2 .6-2.1 .4-2.1 .3-2.1 .2-2.2 0-2.1 .1-1 0-.9-.1-2.4-.2-2.4-.2-2.4-.4-2.4-.5-2.4-.5-2.3-.7-2.3-.8-2.3-.8-2.2-1-2.2-1-2.1-1.2-2-1.2-2-1.3-1.9-1.4-1.8-1.5-1.8-1.5-1.7-1.6-1.6-1.7-1.4-1.8-1.4-1.8-1.3-1.9-1.2-1.9-1.1-1.9-1-2-.8-2.1-.8-2-.6-2.1-.6-2.1-.4-2.1-.3-2.2-.1-2.1-.1-1.9 0-1.9 0z'/%3E%3C/svg%3E") 50 / 50px / 2px stretch;
 }
 /* thẻ, hàng, hộp */
 .tile, .card, .now-card, .timer-card, .insight-card, .course-card, .exam-card, .pg-card, .pv .card { border-image: var(--hd-card); }
@@ -1505,7 +1549,7 @@ html, body { background-image: var(--dots), var(--paper); background-size: 36px 
 .lcd-screen { border-radius: 18px; }
 .grade, .rec, .pv .rec, .pv .rec.mint, .pv .rec.sky, .pv .rec.peach, .cover, .f-strict, .period, .pv .period, .lcd-screen { border-image: var(--hd-r18); }
 .fr-glyph, .deck-row .cover, .xb-n { border-image: var(--hd-r15); }
-.badge-ic { border-image: var(--hd-r12); }
+.badge-ic { border-image: var(--hd-r15); }
 /* ô nhập: nét mực khi để yên, nét hồng đậm khi đang gõ */
 .input-row { border-image: var(--hd-field); }
 .input-row:focus-within, .input-row.feyn-on { border-image: var(--hd-field-on); }
@@ -1519,15 +1563,19 @@ input:focus, textarea:focus, select:focus { border-image: var(--hd-input-on); }
 .btn.ghost { border-image: none; }
 .chip, .pills button, .f-pick button, .seg, .flame { border-radius: 18px; border-image: var(--hd-pill-s); }
 .t-cap, .strict-badge { border-radius: 14px; border-image: var(--hd-pill-xs); }
-.streak-chip, .pill-strict, #hDur { border-radius: 21px; border-image: var(--hd-pill-m); }
+#hDur { border-radius: 21px; border-image: var(--hd-pill-m); }
+.streak-chip, .pill-strict { border-radius: 25px; border-image: var(--hd-pill-l); }
 .segmented, .stats-tabs, .pv .stats-tabs, .pill-start { border-radius: 25px; border-image: var(--hd-pill-l); }
 /* nút tròn và ô icon tròn: vòng tròn vẽ tay theo cỡ nút */
-.sheet-h .icon-btn[data-close], .home .ht-right .icon-btn, .send, .fs-ic { border-image: var(--hd-dot-s); }
+.sheet-h .icon-btn[data-close], .home .ht-right .icon-btn, .send { border-image: var(--hd-dot-s); }
+.fs-ic { border-image: var(--hd-dot-ml); }
 @media (min-width: 360px) { .home .ht-right .icon-btn { width: 40px; height: 40px; border-image: var(--hd-dot-m); } }
 @media (max-width: 359px) { .home .ht-right .icon-btn > svg.i { width: calc(20px + var(--pic, 0) * 11px); height: calc(20px + var(--pic, 0) * 11px); } }
-.now-ic, .rule-ic, .x-btn, .stepper .step, .focus-view .icon-btn { border-image: var(--hd-dot-m); }
+.x-btn, .stepper .step, .focus-view .icon-btn { border-image: var(--hd-dot-m); }
+.now-ic, .rule-ic { border-image: var(--hd-dot-l); }
+@media (max-width: 380px) { .rule-ic { border-image: var(--hd-dot-ml); } }
 .icon-btn.solid { border-image: var(--hd-dot); }
-.empty-ic { border-image: var(--hd-blob); }
+.empty-ic { border-image: var(--hd-blob-l); }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">

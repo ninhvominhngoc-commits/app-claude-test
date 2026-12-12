@@ -46,10 +46,12 @@ def drop_specks(ink, n):
 def gauss(a, s):
     return np.array(Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s))).astype(np.float32) / 255
 
-def cut(rgb, close=.02, margin=.026, seeds=((.5, .5),), erase=(), flat=(), tol=24, wipe=None, speck=0):
+def cut(rgb, close=.02, margin=.026, seeds=((.5, .5),), erase=(), flat=(), seal=(), tol=24, wipe=None, speck=0):
     """rgb: khung cắt quanh một nhân vật, nền màu phẳng (trắng hay màu). Giữ (các) mảng liền với seeds (tỉ lệ trong khung), bỏ chữ và hình bên cạnh.
     erase: các ô [x0, y0, x1, y1] hoặc đa giác [[x, y], ...] (toạ độ trong khung) tô màu nền trước khi cắt.
     flat: các cạnh mà hình bị cắt phẳng sẵn (vd "bottom"): giữ mép phẳng. wipe="green": xoá bãi cỏ xanh sau lưng về trắng.
+    seal: các cạnh mà nét vẽ hở (thân các bé nhạt dần, không có nét khép ở mép ảnh gốc): kẻ một đường khép vô hình dọc mép khung,
+      từ nét ngoài cùng bên này sang nét ngoài cùng bên kia, để nền không lọt vào thân (hình bị lủng). Dùng cùng flat cho mép phẳng.
     speck: bỏ các mảng nét rời nhỏ hơn speck điểm ảnh (vạch sáng, chấm rải quanh hình) để chúng không bám vào viền hình dán."""
     h, w = rgb.shape[:2]; L = max(w, h); P = int(L * .14) + 4
     if wipe == "green":
@@ -66,6 +68,20 @@ def cut(rgb, close=.02, margin=.026, seeds=((.5, .5),), erase=(), flat=(), tol=2
         cv = np.array(im).astype(np.float32)
     ink = np.abs(cv - bgc).max(axis=2) > tol
     if speck: ink = drop_specks(ink, speck)
+    for side in seal:  # đường khép vô hình: chỉ vào mặt nạ nét, không vẽ lên hình
+        band = max(3, round(L * .03))
+        if side == "bottom":
+            xs = np.nonzero(ink[P + h - band:P + h, P:P + w].any(axis=0))[0]
+            if xs.size: ink[P + h - 2:P + h, P + xs.min():P + xs.max() + 1] = True
+        if side == "top":
+            xs = np.nonzero(ink[P:P + band, P:P + w].any(axis=0))[0]
+            if xs.size: ink[P:P + 2, P + xs.min():P + xs.max() + 1] = True
+        if side == "left":
+            ys = np.nonzero(ink[P:P + h, P:P + band].any(axis=1))[0]
+            if ys.size: ink[P + ys.min():P + ys.max() + 1, P:P + 2] = True
+        if side == "right":
+            ys = np.nonzero(ink[P:P + h, P + w - band:P + w].any(axis=1))[0]
+            if ys.size: ink[P + ys.min():P + ys.max() + 1, P + w - 2:P + w] = True
     R, m = max(3, round(L * close)), max(2, round(L * margin))
     closed = ~flood(~dilate(ink, R), (0, 0))
     sel = np.zeros_like(closed)
@@ -97,8 +113,9 @@ def cut(rgb, close=.02, margin=.026, seeds=((.5, .5),), erase=(), flat=(), tol=2
 
 def fit(rgba, size, pad, anchor=(.5, .5)):
     """Thu vào ô vuông size × size (chừa pad mỗi cạnh), thu nhỏ với alpha nhân sẵn để mép không bị viền tối.
-    anchor: điểm (tỉ lệ trong khung hình) đặt vào giữa ô. Mặc định giữa khung hình; hình có phần lệch hẳn về một bên (đuôi, khăn giấy bay)
-    thì neo vào thân để mặt các bé nằm giữa ô (nhất là ô tròn), hình thu nhỏ vừa đủ cho phần lệch không chạm mép ô."""
+    anchor: điểm (tỉ lệ trong khung hình) đặt vào giữa ô. Mặc định giữa khung hình; hình mà trọng tâm cả khối lệch hẳn khỏi giữa khung
+    (khăn giấy bay một bên) thì neo vào trọng tâm đó để hình nằm cân trong ô tròn (không neo theo mặt: đuôi dài sẽ bị đẩy sát vòng);
+    hình thu nhỏ vừa đủ cho phần xa tâm nhất không chạm mép ô."""
     im = Image.fromarray(rgba, "RGBA"); w, h = im.size; ax, ay = anchor
     k = (size / 2 - pad) / max(ax * w, (1 - ax) * w, ay * h, (1 - ay) * h)
     pm = np.array(im).astype(np.float32); pm[..., :3] *= pm[..., 3:4] / 255
@@ -126,9 +143,12 @@ def css(spec):
         if k in by: c, r = cell[k]; out.append(f'{G} svg.i:has({use(by[k])}) {{ --pc: {c}; --pr: {r}; }}')
     for ctx, n, k in spec["scoped"]:
         c, r = cell[k]; out.append(f'{G} {ctx} > svg.i:has(> use[href="#i-{n}"]) {{ --pb: url(st/ic.webp); --pv: hidden; --pic: 1; --pc: {c}; --pr: {r}; }}')
-    CONT = ".badge-ic, .ex-ic, .now-ic, .rule-ic, .fs-ic, .empty-ic"  # ô bọc icon đang chứa hình: --cp: 1 để nới cỡ ô
+    # ô, nút và thanh bọc icon đang chứa hình: --cp: 1 để nới cỡ khung cho vừa hình (hình giữ nguyên cả người, khung to ra)
+    CONT = ".badge-ic, .ex-ic, .now-ic, .rule-ic, .fs-ic, .empty-ic, .tab, .icon-btn, .streak-chip, .btn, .pill-strict, .mode-banner, .flame, .ins-tip, .mnemo, .drop"
     out.append(f'{G} :is({CONT}):has(> svg.i {use(sorted(MAP))}) {{ --cp: 1; }}')
     out.append(f'{G} .now-ic:has(> svg.i > use:is(' + ", ".join(f'[href="#i-{n}"]' for _, n, _ in spec["scoped"]) + ')) { --cp: 1; }')
+    # nút nhỏ có hình: hình to bằng hình ở nút thường nên nút cao bằng nút thường, lấy góc bo và vòng nét của nút thường cho tròn hai đầu
+    out.append(f'{G} .btn.sm:has(> svg.i {use(sorted(MAP))}) {{ border-radius: 21px; border-image: var(--hd-pill-m); }}')
     out.append(f'svg.i {{ background: var(--pb, none) calc(var(--pc, 0) * 100% / {cols - 1}) calc(var(--pr, 0) * 100% / {rows - 1}) / {cols * 100}% {rows * 100}% no-repeat; }}')
     out.append('svg.i > use { visibility: var(--pv, visible); }')
     return "\n".join(out) + "\n"

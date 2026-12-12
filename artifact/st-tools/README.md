@@ -55,7 +55,7 @@ mkdir -p models && for f in noise0_scale2.0x_model noise1_scale2.0x_model; do fo
 ## Bảng icon hình (`st/ic.webp`)
 
 Từ bản 29, các icon chính của app cũng là hình các bé: 5 tab ở thanh dưới, nút thống kê, chuỗi ngày, ô trống của từng màn, thẻ gợi ý, khung giờ, thẻ "việc nên làm ngay", ô tải tài liệu…
-21 hình được cắt từ ảnh gốc và ghép thành một bảng 7 cột × 3 hàng, mỗi ô 144 px (1008 × 432, khoảng 150 kB).
+21 hình được cắt từ ảnh gốc và ghép thành một bảng 7 cột × 3 hàng, mỗi ô 192 px (1344 × 576, khoảng 220 kB): ô lớn để hình vẫn nét khi app hiện icon to (tới gần 90 px ở ô trống).
 
 - Trang vẫn vẽ icon nét như cũ (`<svg class="i"><use href="#i-<tên>">`). Khối "Icon hình các bé" trong `parts/1g-cozy.html` lấy ô hình tương ứng làm nền của icon và ẩn nét vẽ.
   Bảng "tên icon → hình" nằm ở `map` trong `icons.json`; `scoped` là các icon chỉ đổi sang hình ở một chỗ (nút phát và dấu tích trong thẻ "việc nên làm ngay").
@@ -74,11 +74,15 @@ cd artifact/st-tools
 - Ảnh chụp dùng riêng cho bảng icon đặt trong `src/`, tên như cột `src` của `icons.json`; `x4:<tên>` là hình đã phóng to trong `x4/`.
 - Mỗi hình có `box` (khung cắt trong ảnh gốc) và `opt`: `seeds` (các điểm nằm trên nhân vật cần giữ, tính theo tỉ lệ khung), `erase` (ô `[x0, y0, x1, y1]` hay đa giác tô về màu nền trước khi cắt, để bỏ chữ và hình bên cạnh),
   `close` (độ khép các khe hở giữa nét), `flat` (cạnh mà ảnh gốc đã cắt phẳng sẵn, như hình nửa người),
+  `seal` (cạnh mà nét thân nhạt dần, không có nét khép: kẻ một đường khép vô hình chỉ trong mặt nạ nét để nền không lọt vào khoét lủng thân; hình không bị vẽ thêm gì),
   `speck` (bỏ các vạch, chấm rời nhỏ hơn số điểm ảnh này rải quanh hình, để chúng không bám vào viền hình dán).
   Lòng hình kín nét hở (như đám mây vẽ phác) được tự lấp trắng: hình dán không có lỗ thủng.
-- `pad` (đầu tệp) là lề trong mỗi ô 144 px. Lề nhỏ thì hình to hơn trong ô tròn; hiện là 3 px.
+- `cell` (đầu tệp) là cỡ ô, hiện 192 px; `pad` là lề trong mỗi ô, hiện 4 px. Lề nhỏ thì hình to hơn trong ô tròn.
+  CSS đặt vị trí ô theo phần trăm nên đổi cỡ ô không phải sửa CSS; cỡ hình trên màn do CSS quyết định (khung chứa có hình thì to ra, xem `--cp` trong parts/1g-cozy.html).
 - `anchor` `[x, y]` (tuỳ chọn, mặc định `[0.5, 0.5]`) là điểm của hình được đặt vào tâm ô, tính theo tỉ lệ chiều ngang và chiều dọc của hình.
-  Dùng cho hình lệch một bên, như hình có đuôi xù dài bên phải: `[0.42, 0.5]` kéo hình sang phải để mặt nằm giữa ô tròn.
+  Dùng để đặt trọng tâm cả khối hình (tính cả đuôi, khăn giấy bay…) vào giữa ô khi trọng tâm lệch hẳn khỏi giữa khung cắt, ví dụ `[0.45, 0.5]` cho hình khăn giấy bay sang phải.
+  Không neo theo mặt: hình có đuôi dài mà neo cho mặt vào giữa thì cả thân lẫn đuôi bị đẩy lệch, trong ô tròn nhìn rõ khoảng hở hai bên không đều.
+  Soát bằng cách đo trọng tâm (theo độ đục) và tâm khung của từng ô: cả hai nên ở quanh 0,5.
   Hình được thu nhỏ vừa đủ để cả phần xa tâm nhất vẫn nằm trong lề.
 - Khung cắt phải ôm trọn nét viền của nhân vật. Nếu khung cắt ngang qua mặt hay thân (vốn trắng như nền), nền bên ngoài lọt vào và khoét lủng chỗ đó.
   Muốn bỏ chữ hay hình nằm sát bên thì nới khung cho trọn nhân vật rồi xoá phần thừa bằng `erase`.

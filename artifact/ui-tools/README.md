@@ -35,8 +35,8 @@ Muốn thử màu khác: `KHUNG_INK="#664650" python3 ui-tools/khung.py` (màu n
 | `--hd-field` | `24px` | ô gõ câu hỏi |
 | `--hd-field-on`, `--hd-input-on` | như `field`, `date` | cùng hình nhưng nét hồng đậm, khi ô nhập đang được chọn |
 | `--hd-pill-xs`, `-s`, `-m`, `-l` | `14px`, `18px`, `21px`, `25px` | nút viên thuốc theo chiều cao (≈28, 32–36, 38–42, 45–50 px); CSS đặt đúng góc bo này thay cho `999px` |
-| `--hd-dot-s`, `--hd-dot-m`, `--hd-dot` | tròn | nút tròn 36–38 px, 40–42 px, 46–48 px |
-| `--hd-blob` | `50% 46% 52% 48% / 48% 52% 46% 50%` | icon tròn méo của ô trống |
+| `--hd-dot-s`, `--hd-dot-m`, `--hd-dot-ml`, `--hd-dot`, `--hd-dot-l` | tròn | nút tròn 36–38 px, 40–42 px, 44–46 px, 46–48 px, 50 px (ô tròn nhỏ hơn thì vòng thu đều, vẫn tròn) |
+| `--hd-blob-l` | `50% 46% 52% 48% / 48% 52% 46% 50%` | icon tròn méo của ô trống (96 px khi có hình các bé) |
 
 Đổi góc bo hay cỡ của một loại khung trong CSS thì sửa bảng `FRAMES` trong `khung.py` cho khớp
 (lát cắt S phải lớn hơn góc bo lớn nhất + 2; nút viên thuốc lấy góc bo = S − 2), rồi:

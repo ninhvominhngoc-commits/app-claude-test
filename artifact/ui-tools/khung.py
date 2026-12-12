@@ -20,7 +20,8 @@ def same(r): return ((r, r),) * 4
 # - Lát cắt S phải lớn hơn góc bo lớn nhất + OUT, để mỗi góc bo nằm gọn trong một ô góc của border-image.
 # - "pill-*" là nút viên thuốc: góc bo = S - 2 và CSS đặt đúng góc bo đó (thay cho 999px). Nút thấp hơn 2S - 4 thì trình duyệt thu đều cả CSS
 #   lẫn ảnh viền nên vẫn tròn hai đầu; nút cao hơn (chữ xuống hai dòng) thành chữ nhật bo góc, nét vẫn bám đúng mép.
-# - "dot*" là vòng tròn cho nút tròn và ô icon tròn, theo cỡ nút: dot-s 36–38 px, dot-m 40–42 px, dot 46–48 px.
+# - "dot*" là vòng tròn cho nút tròn và ô icon tròn, theo cỡ nút: dot-s 36–38 px, dot-m 40–42 px, dot-ml 44–46 px, dot 46–48 px, dot-l 50 px
+#   (ô tròn nhỏ hơn cỡ của vòng thì trình duyệt thu đều cả vòng, vẫn tròn, nét mảnh đi chút).
 # - "*-on" là cùng hình nhưng nét màu hồng đậm, cho ô nhập đang được chọn.
 FRAMES = {
     "card":   (((24, 22), (20, 26), (26, 20), (22, 24)), 32, 7, 64, INK),    # .tile, .card, .now-card, … : 24px 20px 26px 22px / 22px 26px 20px 24px
@@ -47,8 +48,10 @@ FRAMES = {
     "pill-l": (same(25), 27, 37, 64, INK),                                    # .btn.lg, .segmented, .stats-tabs, .pill-start (cao 45–50 px)
     "dot-s":  (same(19), 21, 41, 2, INK),
     "dot-m":  (same(21), 23, 43, 2, INK),
+    "dot-ml": (same(23), 25, 97, 2, INK),                                    # nút tròn đầu trang ở màn hẹp, ô giờ ở Khung giờ màn hẹp, ô Tập trung nghiêm (có hình)
     "dot":    (same(24), 26, 23, 2, INK),
-    "blob":   (((38, 36.5), (35, 39.5), (39.5, 35), (36.5, 38)), 40, 83, 0, INK),  # .empty-ic 76×76 : 50% 46% 52% 48% / 48% 52% 46% 50%
+    "dot-l":  (same(25), 27, 101, 2, INK),                                    # nút tròn đầu trang, ô việc nên làm, ô Khung giờ (có hình các bé)
+    "blob-l": (((48, 46.1), (44.2, 49.9), (49.9, 44.2), (46.1, 48)), 50, 103, 0, INK),  # .empty-ic 96×96 : 50% 46% 52% 48% / 48% 52% 46% 50%
 }
 
 def ring(radii, S, seed, mid=64, ink=INK):
