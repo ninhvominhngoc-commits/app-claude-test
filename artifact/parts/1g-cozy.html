@@ -100,6 +100,17 @@ body::before { background: var(--bg); }
 input[type="text"], input[type="date"], input[type="time"], input[type="number"], textarea, select { border: var(--bw) solid var(--outline); background: var(--surface); font-weight: 600; }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .field > span { font-weight: 800; color: var(--ink-2); }
+input[type="text"] { text-overflow: ellipsis; }
+/* những phần do trình duyệt tự vẽ (ô đánh dấu, vùng chữ đang bôi chọn) theo tông hồng thay cho màu xanh mặc định */
+:root { accent-color: var(--accent); }
+::selection { background: var(--pick); color: var(--ink); }
+/* nút chọn giờ / ngày là hình có sẵn của trình duyệt, vốn màu đen: nhuộm nâu ca cao cho cùng tông nét viền */
+input[type="time"]::-webkit-calendar-picker-indicator, input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.28) sepia(1) saturate(1.4) hue-rotate(-50deg) brightness(.9); cursor: pointer; }
+/* màn hẹp: hai ô đứng cạnh nhau không đủ chỗ cho "mm/dd/yyyy" hay "08:00 AM" kèm nút chọn. Dưới 375px ô ngày và ô giờ xếp dọc;
+   cặp giờ Từ/Đến thì bớt lề trong từ 360px trở xuống, và cũng xếp dọc từ 340px trở xuống */
+@media (max-width: 374px) { .two:has(input[type="date"]) { grid-template-columns: 1fr; } }
+@media (max-width: 360px) { .two input[type="time"] { padding-inline: 8px; } }
+@media (max-width: 340px) { .two:has(input[type="time"]) { grid-template-columns: 1fr; } }
 .drop { border: var(--bw) dashed var(--outline); background: var(--t-butter); }
 .pick-row { border: var(--bw) solid var(--outline); background: var(--surface); }
 
@@ -338,7 +349,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 /* --- giờ ngủ: trời tím mận có sao và trăng, mèo ngủ (không dùng đen hay xanh navy) --- */
 .sleep-gate { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; overflow-y: auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #fff4f6;
   background: radial-gradient(4px 4px at 14% 16%, #fff7d6 50%, transparent 52%), radial-gradient(3px 3px at 82% 12%, #fff7d6 50%, transparent 52%), radial-gradient(4px 4px at 76% 30%, #ffe9f0 50%, transparent 52%),
-    radial-gradient(3px 3px at 24% 30%, #ffe9f0 50%, transparent 52%), radial-gradient(3px 3px at 90% 44%, #fff7d6 50%, transparent 52%), radial-gradient(4px 4px at 8% 52%, #fff7d6 50%, transparent 52%),
+    radial-gradient(3px 3px at 24% 30%, #ffe9f0 50%, transparent 52%), radial-gradient(3px 3px at 90% 44%, #fff7d6 50%, transparent 52%), radial-gradient(4px 4px at 7% 38%, #fff7d6 50%, transparent 52%),
     linear-gradient(180deg, #4b2a55 0%, #6a3862 58%, #8f4d6b 100%); }
 .sg-in { display: grid; justify-items: center; gap: 12px; width: min(100%, 360px); }
 .sg-cat { position: relative; width: 172px; height: 172px; }
@@ -365,6 +376,7 @@ body.sleeping { overflow: hidden; }
 .starter .cat { width: 148px; height: 148px; }
 .empty .cat { width: 128px; height: 128px; margin: -6px auto -2px; }
 details.card > summary.label { margin: 0; cursor: pointer; }
+details.card:not([open]) { row-gap: 0; }
 #sDoneMascot .cat { width: 150px; height: 150px; margin: 0 auto; }
 .dr-wait .cat { display: block; width: 132px; height: 132px; margin: 0 auto 4px; }
 .dr-wait .typing { justify-content: center; }

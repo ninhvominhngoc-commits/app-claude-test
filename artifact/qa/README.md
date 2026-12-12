@@ -10,7 +10,8 @@ Chạy toàn bộ kịch bản trên trang thật (thư viện thật, Claude v�
 - phiên tập trung: phiên nghiêm (rời app, hết giờ khi vắng mặt, tải lại trang), phiên vắt qua nửa đêm, thống kê ngày / tuần / tháng / năm;
 - lịch: dữ liệu kho chỉ đọc sau khi tải lại, thêm / sửa / xoá việc, dùng chung giữa các máy, đồng bộ Moodle (.ics), dải báo kỳ thi sắp tới, chẩn đoán hộp mail đang kết nối;
 - khung giờ học tự bắt đầu, giờ ngủ che app, phân tích tuần;
-- giao diện "tiệm kẹo hồng" (nền hồng chấm bi, thẻ trắng viền nâu ca cao, nút và ruy băng hồng): bố cục 320–820px, chữ không tràn khỏi khung, hàng nút đồng hồ không nằm sát ngưỡng nhảy dòng, bảng màu không có đen và xanh nước biển, kiểm tra truy cập axe.
+- giao diện "tiệm kẹo hồng" (nền hồng chấm bi, thẻ trắng viền nâu ca cao, nút và ruy băng hồng): bố cục 320–820px, chữ không tràn khỏi khung, hàng nút đồng hồ không nằm sát ngưỡng nhảy dòng, bảng màu không có đen và xanh nước biển, kiểm tra truy cập axe;
+- biểu mẫu ở màn hẹp (320–390px): ô giờ và ô ngày đủ rộng cho chữ kèm nút chọn (hẹp quá thì xếp dọc), thẻ gập không dư khoảng trống, phần do trình duyệt tự vẽ (vùng chữ bôi chọn, ô đánh dấu, nút chọn giờ / ngày) cũng theo tông hồng và nâu.
 
 ```bash
 cd artifact/qa
@@ -23,7 +24,7 @@ node qa.cjs
 - Bộ hình dán nhân vật (`st/*.webp`) không nằm trong kho mã (xem `../st-tools/README.md`), nên có hai cách chạy:
   - `node qa.cjs`: không có ảnh, app thử tải lại một lần rồi tự chuyển sang mèo vẽ nét; bộ thử soát bản vẽ nét dự phòng;
   - `ST_DIR=/đường/dẫn/tới/st node qa.cjs`: phục vụ 16 ảnh từ thư mục đó; bộ thử soát bản hình dán.
-  Trước khi xuất bản nên chạy cả hai. `ONLY=19 node qa.cjs` chỉ chạy riêng phần nhân vật, `ONLY=18` chỉ chạy riêng phần lịch.
+  Trước khi xuất bản nên chạy cả hai. `ONLY=19 node qa.cjs` chỉ chạy riêng phần nhân vật, `ONLY=18` chỉ chạy riêng phần lịch, `ONLY=20` chỉ chạy riêng phần biểu mẫu ở màn hẹp.
   Thêm `BRAND_WORDS="từ1,từ2"` để soát rằng trang không ghi các từ ấy (tên bộ truyện, tên nhân vật gốc của bộ hình dán); danh sách không nằm trong kho mã.
 - Cả bộ chạy với đồng hồ giả bắt đầu lúc 14:00 thứ Năm 10/12/2026 (giờ Paris), nên kết quả không phụ thuộc lúc chạy.
   Thử giờ khác: `CLOCK=2026-12-10T22:20:00Z node qa.cjs` (ban đêm) hoặc `CLOCK=real node qa.cjs` (giờ thật).

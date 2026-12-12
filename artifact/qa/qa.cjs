@@ -392,6 +392,38 @@ async function sec19() {
 }
 
 // ---------- 18. Lịch: dữ liệu kho bị khoá, nhiều máy, đồng bộ .ics, dải báo kỳ thi, chẩn đoán hộp mail ----------
+// ---------- 20. Biểu mẫu ở màn hẹp, phần do trình duyệt tự vẽ ----------
+async function secNarrow() {
+  // ô giờ / ô ngày trong biểu mẫu: màn hẹp thì xếp dọc hoặc bớt lề trong, để "08:00 AM" hay "mm/dd/yyyy" kèm nút chọn không bị cắt.
+  // Ô giờ: so với bề rộng tự nhiên của nó (đo trên một bản sao để width: auto). Ô ngày co được nhiều hơn bề rộng tự nhiên, nên so với mốc 148px (đo trên ảnh chụp: 142px là bắt đầu cắt chữ).
+  for (const [width, timeStack, dateStack] of [[320, true, true], [340, true, true], [341, false, true], [360, false, true], [361, false, true], [374, false, true], [375, false, false], [390, false, false]]) {
+    const p = await open({ seed: true, width });
+    const box = () => p.evaluate(() => [...document.querySelectorAll('#sheetRoot input[type="time"], #sheetRoot input[type="date"]')].map((e) => {
+      const c = e.cloneNode(true); c.removeAttribute("id"); c.style.cssText = "width:auto;min-width:0;position:absolute;visibility:hidden;left:0;top:0"; e.parentElement.appendChild(c);
+      const natural = c.getBoundingClientRect().width; c.remove();
+      const r = e.getBoundingClientRect();
+      return { id: e.id, top: Math.round(r.top), bottom: Math.round(r.bottom), w: +r.width.toFixed(1), natural: +natural.toFixed(1) };
+    }));
+    await p.click('[data-act="rule-edit"][data-id="sang"]'); await p.waitForTimeout(350);
+    const rk = await box();
+    check(`Khung giờ ${width}px: hai ô giờ Từ/Đến ${timeStack ? "xếp dọc" : "đứng cạnh nhau"}, đủ rộng cho giờ kèm nút chọn (không cắt chữ)`, rk.length === 2 && (rk[1].top >= rk[0].bottom) === timeStack && rk.every((x) => x.w >= x.natural - 2), JSON.stringify(rk));
+    await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+    await tab(p, "agenda"); await p.waitForTimeout(250);
+    if (width === 390) {
+      const g = await p.evaluate(() => { const d = document.querySelector("#v-agenda details.card:not([open])"); if (!d) return null; const r = d.getBoundingClientRect(), q = d.querySelector("summary").getBoundingClientRect(); return { top: +(q.top - r.top).toFixed(1), bottom: +(r.bottom - q.bottom).toFixed(1) }; });
+      check("Lịch: thẻ gập “Đã qua” lúc đang gập có lề trên và lề dưới bằng nhau (không dư khoảng trống)", !!g && Math.abs(g.top - g.bottom) <= 2, JSON.stringify(g));
+      const nat = await p.evaluate(() => { let tint = false; for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } for (const r of rs) if (/calendar-picker-indicator/.test(r.selectorText || "") && /sepia/.test(r.style.filter)) tint = true; }
+        return { tint, sel: getComputedStyle(document.body, "::selection").backgroundColor, accent: getComputedStyle(document.documentElement).accentColor }; });
+      check("Giao diện: phần do trình duyệt tự vẽ cũng theo tông hồng (vùng chữ bôi chọn màu hồng, ô đánh dấu hồng đậm, nút chọn giờ / ngày nhuộm nâu ca cao thay cho màu đen)", nat.tint && nat.sel === "rgb(255, 195, 210)" && nat.accent === "rgb(173, 42, 90)", JSON.stringify(nat));
+    }
+    await p.click('#v-agenda [data-act="add-event"]'); await p.waitForTimeout(350);
+    const ae = await box();
+    check(`Thêm mốc ${width}px: ô ngày và ô giờ ${dateStack ? "xếp dọc" : "đứng cạnh nhau"}, đủ rộng cho ngày / giờ kèm nút chọn (không cắt chữ)`, ae.length === 2 && (ae[1].top >= ae[0].bottom) === dateStack && ae[0].w >= 148 && ae[1].w >= ae[1].natural - 2, JSON.stringify(ae));
+    check(`Biểu mẫu ${width}px: không tràn ngang`, (await overflow(p)) <= 0);
+    await p.close();
+  }
+}
+
 async function sec18() {
   const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(NOWD());
   const plus = (n) => { const d = new Date(today() + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -681,6 +713,7 @@ async function sec18() {
   browser = await chromium.launch({ args: (process.env.LARGS || "").split(" ").filter(Boolean) }); // vd LARGS="--force-device-scale-factor=3" DSF=3: viền lẻ px làm tròn theo điểm ảnh thiết bị như máy thật
   if (process.env.ONLY === "18") { await sec18(); return finish(); }
   if (process.env.ONLY === "19") { await sec19(); return finish(); }
+  if (process.env.ONLY === "20") { await secNarrow(); return finish(); }
 
   // ---------- 1. Người dùng mới (chưa có dữ liệu) ----------
   {
@@ -1695,6 +1728,7 @@ async function sec18() {
     check(`Hôm nay ${width}px: hàng nút đồng hồ ${one ? "nằm một hàng" : "tách hai hàng, nút Bắt đầu rộng hết hàng"}, cách ngưỡng nhảy dòng ít nhất 5px`, r.oneRow === one && Math.abs(r.slack) >= 5 && (one ? r.go >= 100 : r.go >= r.ctrl - 1) && r.dur === 96, JSON.stringify(r));
     await p.close();
   }
+  await secNarrow();
   for (const scheme of ["light", "dark"]) {
     for (const width of [320, 390, 820]) {
       const p = await open({ seed: true, scheme, width, mobile: width < 700 });
