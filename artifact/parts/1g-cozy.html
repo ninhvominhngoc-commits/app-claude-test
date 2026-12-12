@@ -492,4 +492,72 @@ details.card:not([open]) { row-gap: 0; }
   .xb-1 strong { font-size: 14px; }
   .xb-t > small { font-size: 12px; }
 }
+
+/* ---------- Icon hình các bé ----------
+   Bảng hình st/ic.webp (7 cột × 3 hàng) chỉ có trong artifact riêng tư, không nằm trong kho mã. Mỗi icon là một <svg class="i"> chứa <use>:
+   icon nào có hình thì nét vẽ ẩn đi, nền của chính thẻ svg hiện đúng ô hình trong bảng. Bảng hình tải không được thì JS đặt
+   html[data-ic="svg"] và mọi icon quay về nét vẽ. Dấu điều khiển (x, +, mũi tên, phát, gửi…) lúc nào cũng là nét vẽ.
+   --pic = 1 khi icon đang hiện hình: dùng để nới cỡ ô cho vừa hình (hình cần to hơn nét vẽ mới nhìn ra). */
+html:not([data-ic="svg"]) svg.i:has(> use:is([href="#i-book"], [href="#i-building"], [href="#i-bulb"], [href="#i-calendar"], [href="#i-cards"], [href="#i-chart"], [href="#i-cup"], [href="#i-flame"], [href="#i-half"], [href="#i-home"], [href="#i-inbox"], [href="#i-lock"], [href="#i-mail"], [href="#i-map"], [href="#i-moon"], [href="#i-pages"], [href="#i-pencil"], [href="#i-question"], [href="#i-sparkle"], [href="#i-speak"], [href="#i-sun"], [href="#i-target"], [href="#i-upload"], [href="#i-users"])) { --pb: url(st/ic.webp); --pv: hidden; --pic: 1; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-home"]) { --pc: 0; --pr: 0; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-book"]) { --pc: 1; --pr: 0; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-cards"]) { --pc: 2; --pr: 0; }
+html:not([data-ic="svg"]) svg.i:has(> use:is([href="#i-sun"], [href="#i-pencil"], [href="#i-pages"])) { --pc: 3; --pr: 0; }
+html:not([data-ic="svg"]) svg.i:has(> use:is([href="#i-calendar"], [href="#i-question"])) { --pc: 4; --pr: 0; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-inbox"]) { --pc: 5; --pr: 0; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-mail"]) { --pc: 6; --pr: 0; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-flame"]) { --pc: 0; --pr: 1; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-chart"]) { --pc: 1; --pr: 1; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-moon"]) { --pc: 2; --pr: 1; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-target"]) { --pc: 3; --pr: 1; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-lock"]) { --pc: 4; --pr: 1; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-bulb"]) { --pc: 5; --pr: 1; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-speak"]) { --pc: 6; --pr: 1; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-map"]) { --pc: 0; --pr: 2; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-cup"]) { --pc: 1; --pr: 2; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-users"]) { --pc: 2; --pr: 2; }
+html:not([data-ic="svg"]) svg.i:has(> use:is([href="#i-building"], [href="#i-upload"])) { --pc: 3; --pr: 2; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-half"]) { --pc: 4; --pr: 2; }
+html:not([data-ic="svg"]) svg.i:has(> use[href="#i-sparkle"]) { --pc: 6; --pr: 2; }
+html:not([data-ic="svg"]) .now-ic > svg.i:has(> use[href="#i-play"]) { --pb: url(st/ic.webp); --pv: hidden; --pic: 1; --pc: 0; --pr: 2; }
+html:not([data-ic="svg"]) .now-ic > svg.i:has(> use[href="#i-check"]) { --pb: url(st/ic.webp); --pv: hidden; --pic: 1; --pc: 5; --pr: 2; }
+html:not([data-ic="svg"]) :is(.badge-ic, .ex-ic, .now-ic, .rule-ic, .fs-ic, .empty-ic):has(> svg.i > use:is([href="#i-book"], [href="#i-building"], [href="#i-bulb"], [href="#i-calendar"], [href="#i-cards"], [href="#i-chart"], [href="#i-cup"], [href="#i-flame"], [href="#i-half"], [href="#i-home"], [href="#i-inbox"], [href="#i-lock"], [href="#i-mail"], [href="#i-map"], [href="#i-moon"], [href="#i-pages"], [href="#i-pencil"], [href="#i-question"], [href="#i-sparkle"], [href="#i-speak"], [href="#i-sun"], [href="#i-target"], [href="#i-upload"], [href="#i-users"])) { --cp: 1; }
+html:not([data-ic="svg"]) .now-ic:has(> svg.i > use:is([href="#i-play"], [href="#i-check"])) { --cp: 1; }
+svg.i { background: var(--pb, none) calc(var(--pc, 0) * 100% / 6) calc(var(--pr, 0) * 100% / 2) / 700% 300% no-repeat; }
+svg.i > use { visibility: var(--pv, visible); }
+/* chỗ quá nhỏ hoặc nằm trên nền đậm: giữ nét vẽ */
+html:not([data-ic="svg"]) :is(.strict-badge, .mode, summary, .f-goal-show, .set-card, .set-row) > svg.i:has(> use[href]),
+html:not([data-ic="svg"]) .pills svg.i:has(> use[href]),
+html:not([data-ic="svg"]) svg.i.xs:has(> use[href]) { --pb: none; --pv: visible; --pic: 0; }
+.tab > svg.i { width: calc(21px + var(--pic, 0) * 13px); height: calc(21px + var(--pic, 0) * 13px); }
+html:not([data-ic="svg"]) .tab { padding: 3px 0 4px; gap: 0; }
+.streak-chip > svg.i { width: calc(16px + var(--pic, 0) * 9px); height: calc(16px + var(--pic, 0) * 9px); }
+html:not([data-ic="svg"]) .streak-chip { padding-left: 8px; }
+.flame > svg.i { width: calc(16px + var(--pic, 0) * 6px); height: calc(16px + var(--pic, 0) * 6px); }
+.icon-btn > svg.i { width: calc(20px + var(--pic, 0) * 11px); height: calc(20px + var(--pic, 0) * 11px); }
+.empty-ic { width: calc(64px + var(--cp, 0) * 12px); height: calc(64px + var(--cp, 0) * 12px); }
+.empty-ic > svg.i { width: calc(30px + var(--pic, 0) * 42px); height: calc(30px + var(--pic, 0) * 42px); }
+.now-ic > svg.i { width: calc(22px + var(--pic, 0) * 14px); height: calc(22px + var(--pic, 0) * 14px); }
+.rule-ic > svg.i { width: calc(20px + var(--pic, 0) * 16px); height: calc(20px + var(--pic, 0) * 16px); }
+@media (max-width: 380px) { .rule-ic > svg.i { width: calc(20px + var(--pic, 0) * 12px); height: calc(20px + var(--pic, 0) * 12px); } }
+.badge-ic { width: calc(36px + var(--cp, 0) * 10px); height: calc(36px + var(--cp, 0) * 10px); }
+.badge-ic > svg.i { width: calc(18px + var(--pic, 0) * 24px); height: calc(18px + var(--pic, 0) * 24px); }
+.fs-ic > svg.i { width: calc(18px + var(--pic, 0) * 16px); height: calc(18px + var(--pic, 0) * 16px); }
+.ex-ic > svg.i { width: calc(20px + var(--pic, 0) * 22px); height: calc(20px + var(--pic, 0) * 22px); }
+.ins-tip { grid-template-columns: auto minmax(0, 1fr); }
+.ins-tip > svg.i { width: calc(20px + var(--pic, 0) * 14px); height: calc(20px + var(--pic, 0) * 14px); }
+.mnemo > svg.i { width: calc(18px + var(--pic, 0) * 14px); height: calc(18px + var(--pic, 0) * 14px); margin-top: calc(2px - var(--pic, 0) * 4px); }
+.drop > svg.i { width: calc(20px + var(--pic, 0) * 16px); height: calc(20px + var(--pic, 0) * 16px); }
+.btn > svg.i { width: calc(18px + var(--pic, 0) * 6px); height: calc(18px + var(--pic, 0) * 6px); margin-block: calc(var(--pic, 0) * -4px); margin-inline-start: calc(var(--pic, 0) * -4px); }
+.btn.lg > svg.i { width: calc(18px + var(--pic, 0) * 11px); height: calc(18px + var(--pic, 0) * 11px); margin-block: calc(var(--pic, 0) * -6px); }
+.pill-strict > svg.i { width: calc(15px + var(--pic, 0) * 9px); height: calc(15px + var(--pic, 0) * 9px); margin-block: calc(var(--pic, 0) * -4px); }
+.mode-banner > svg.i { width: calc(20px + var(--pic, 0) * 8px); height: calc(20px + var(--pic, 0) * 8px); }
+
+/* ---------- Chi tiết nền theo bộ ảnh mẫu: tim và lấp lánh trắng rải thưa giữa chấm bi, lấp lánh cạnh tiêu đề trang, đường nhịp tim ở cuối trang ---------- */
+:root { --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='216' height='216' viewBox='0 0 216 216'%3E%3Cg fill='%23ffffff' fill-opacity='.9'%3E %3Cpath transform='translate(54 72.6) scale(1.15)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z'/%3E %3Cpath transform='translate(162 36) scale(.95)' d='M0-6C.5-2.2 2.2-.5 6 0 2.2.5.5 2.2 0 6-.5 2.2-2.2.5-6 0-2.2-.5-.5-2.2 0-6z'/%3E %3Cpath transform='translate(144 162.5) scale(.95)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z'/%3E %3Cpath transform='translate(36 198) scale(.8)' d='M0-6C.5-2.2 2.2-.5 6 0 2.2.5.5 2.2 0 6-.5 2.2-2.2.5-6 0-2.2-.5-.5-2.2 0-6z'/%3E %3Cpath transform='translate(198 108.5) scale(.85)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z'/%3E%3C/g%3E%3C/svg%3E"); }
+html, body { background-image: var(--dots), var(--paper); background-size: 36px 36px, 36px 36px, 216px 216px; background-position: 0 0, 18px 18px, 0 0; }
+.page-h h1::after, .pv-title::after { content: ""; display: inline-block; width: .92em; height: .8em; margin-left: .12em; vertical-align: .3em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E %3Cpath transform='translate(11 13.4) scale(1.5)' d='M0-6C.5-2.2 2.2-.5 6 0 2.2.5.5 2.2 0 6-.5 2.2-2.2.5-6 0-2.2-.5-.5-2.2 0-6z' fill='%23ffe28a' stroke='%236a4246' stroke-width='1.05' stroke-linejoin='round'/%3E %3Cpath transform='translate(24.4 6.4) scale(.95)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z' fill='%23ff6f96'/%3E %3Ccircle cx='25.6' cy='20.6' r='1.5' fill='%23ff9db6'/%3E%3C/svg%3E") center / contain no-repeat; }
+:is(#v-home, #v-study, #v-review, #v-agenda, #v-inbox)::after { content: ""; justify-self: center; width: 124px; height: 28px; margin-top: 4px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 28'%3E %3Cpath d='M5 16H38l5.5-9 6.5 16 5.5-11 3 4H72M100 16h19' fill='none' stroke='%23e2849c' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E %3Cpath transform='translate(86 14.6) scale(1.9)' d='M0 3.2C-3.1 1.3-4.3-.4-4.3-1.9c0-1.2 1-2.2 2.2-2.2.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.2 0 1.5-1.2 3.2-4.3 5.1z' fill='%23ff9db6' stroke='%236a4246' stroke-width='.85' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 </style>

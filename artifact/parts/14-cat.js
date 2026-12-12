@@ -179,38 +179,68 @@ function catFace(mood = "idle") {
 <path d="${HEAD}" fill="${C.fur}" ${S}/><g clip-path="url(#cth${n})"><path d="${CAP}" fill="${C.gin}"/><ellipse cx="-22.5" cy="12.5" rx="5.4" ry="3.4" fill="${C.blush}" opacity=".6"/><ellipse cx="22.5" cy="12.5" rx="5.4" ry="3.4" fill="${C.blush}" opacity=".6"/></g>
 <path d="${HEAD}" fill="none" ${S}/>${eyes}${mouth}<path d="M-2.8 8.6q2.8-1.4 5.6 0-.9 3.2-2.8 3.8-1.9-.6-2.8-3.8z" fill="${C.nose}"/></svg>`;
 }
-// ---------- bức tranh ở màn Hôm nay: nền pastel phẳng chấm bi như giấy gói kẹo, viền sóng trắng ở mép trên và mép dưới, vài trái tim, bông hoa, ngôi sao; nhân vật dán ở giữa ----------
-// Màu nền đổi theo tình hình: ban ngày hồng, đang tập trung xanh bạc hà, giờ ngủ tím mận có trăng sao. Mỗi nền là [màu nền, màu chấm bi].
-const SC = { line: "#6a4246", white: "#fffcfd", rose: "#ff9db6", heart: "#ff6f96", butter: "#ffe28a", moon: "#ffe9a8", day: ["#ffc4d2", "#ffdbe4"], study: ["#bfe8d2", "#dbf5e7"], night: ["#6e4b7e", "#7e5c8f"] };
+// ---------- bức tranh ở màn Hôm nay: nền pastel phẳng chấm bi như giấy gói kẹo, viền sóng trắng ở mép trên và mép dưới; nhân vật dán ở giữa ----------
+// Chi tiết trang trí lấy theo bộ ảnh của chủ app: mây suy nghĩ có trái tim, ngôi sao có cánh, lấp lánh bốn cánh, nốt nhạc, cỏ bốn lá, dải cỏ điểm hoa cúc trắng,
+// chồng sách kẹp giấy nhớ. Màu nền đổi theo tình hình: ban ngày hồng, đang tập trung xanh bạc hà, giờ ngủ tím mận có trăng sao. Mỗi nền là [màu nền, màu chấm bi].
+const SC = { line: "#6a4246", white: "#fffcfd", rose: "#ff9db6", heart: "#ff6f96", butter: "#ffe28a", moon: "#ffe9a8", leaf: "#a9dcae", grass: "#d6edb9", tuft: "#8cc27c", lav: "#e6d9f8", haze: "#8d6c9d",
+  day: ["#ffc4d2", "#ffdbe4"], study: ["#bfe8d2", "#dbf5e7"], night: ["#6e4b7e", "#7e5c8f"] };
 const STAR = "M0-10l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L0 5l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z";
 const MOON = "M.3-14A14 14 0 1 0 13 5.1A11.5 11.5 0 1 1 .3-14z";
-// trái tim, ngôi sao, bông hoa có viền nâu ca cao dày như nét của hình dán (độ dày viền không đổi theo cỡ hình)
+const CLOUD = "M-15 9c-6.4 0-8.4-7-3.2-10.2C-19.4-8.4-10-11.6-6-7.2-3-13.4 7.6-13 9.6-6.6c6-2.8 12 2.4 9 8.2C23.4 3.8 21.4 9 15.4 9z";
+const WING = "M0 0C-3.4-4.6-9.6-5-12.4-1.6c1.8.4 3 1.2 3.6 2.4-1.4.2-2.4 1-2.8 2.2 2 .6 3.6.4 4.8-.4-.2 1 0 2 .8 2.8C-2.6 4.6-.4 2.6 0 0z";
+// đặt một hình tại (x, y), xoay rồi phóng; nét viền nâu ca cao giữ nguyên độ dày dù hình to hay nhỏ, như nét bút của hình dán
+const at = (x, y, s, deg, inner) => `<g transform="translate(${x} ${y})${deg ? ` rotate(${deg})` : ""}${s !== 1 ? ` scale(${s})` : ""}">${inner}</g>`;
+const ol = (w, s = 1, c = SC.line) => `stroke="${c}" stroke-width="${r1(w / s)}" stroke-linecap="round" stroke-linejoin="round"`;
+const miniHeart = (x, y, s, f = SC.heart) => `<path transform="translate(${x} ${y}) scale(${s}) translate(-12 -13.6)" d="${HEART}" fill="${f}"/>`;
 const olHeart = (x, y, s, deg = 0, f = SC.heart) => `<g transform="translate(${x} ${y}) rotate(${deg}) scale(${s}) translate(-12 -13.6)"><path d="${HEART}" fill="${f}" stroke="${SC.line}" stroke-width="${r1(1.8 / s)}" stroke-linejoin="round"/><path d="M8.3 9.5a2.8 2.8 0 0 1 2.8 1.1" fill="none" stroke="#fff" stroke-width="${r1(1.6 / s)}" stroke-linecap="round"/></g>`;
 const olStar = (x, y, s, deg = 0, f = SC.butter) => `<path transform="translate(${x} ${y}) rotate(${deg}) scale(${s})" d="${STAR}" fill="${f}" stroke="${SC.line}" stroke-width="${r1(1.8 / s)}" stroke-linejoin="round"/>`;
 // bông hoa 5 cánh tròn: vẽ viền cả 5 cánh trước rồi tô lại phần ruột, để chỉ còn một đường viền bao ngoài
-const olFlower = (x, y, r, deg = 0, f = "#ffffff") => {
+const olFlower = (x, y, r, deg = 0, f = "#ffffff", mid = SC.butter) => {
   const pr = r1(r * .72), pts = [0, 72, 144, 216, 288].map((a) => [r1(r * Math.sin((a + deg) * Math.PI / 180)), r1(-r * Math.cos((a + deg) * Math.PI / 180))]);
-  return `<g transform="translate(${x} ${y})">${pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${f}" stroke="${SC.line}" stroke-width="3.6"/>`).join("")}${pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${f}"/>`).join("")}<circle r="${r1(r * .5)}" fill="${SC.butter}" stroke="${SC.line}" stroke-width="1.6"/></g>`;
+  return `<g transform="translate(${x} ${y})">${pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${f}" stroke="${SC.line}" stroke-width="3.6"/>`).join("")}${pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${f}"/>`).join("")}<circle r="${r1(r * .5)}" fill="${mid}" stroke="${SC.line}" stroke-width="1.6"/></g>`;
 };
+// mây suy nghĩ: đám mây trắng kèm hai bong bóng nhỏ dần về phía nhân vật, bên trong là một hình nhỏ (mặc định: trái tim)
+const dThink = (x, y, s = 1, deg = 0, flip = false, inner = miniHeart(0, -.6, .46)) => at(x, y, s, deg, `<g${flip ? ' transform="scale(-1 1)"' : ""}><path d="${CLOUD}" fill="${SC.white}" ${ol(1.8, s)}/><circle cx="-16.5" cy="15.4" r="3" fill="${SC.white}" ${ol(1.6, s)}/><circle cx="-22.6" cy="21" r="1.8" fill="${SC.white}" ${ol(1.4, s)}/></g>${inner}`);
+const dCloud = (x, y, s = 1, c = SC.rose, f = SC.white) => at(x, y, s, 0, `<path d="${CLOUD}" fill="${f}" ${ol(1.7, s, c)}/>`);
+// ngôi sao vàng bơ có đôi cánh trắng
+const dWStar = (x, y, s = 1, deg = 0, f = SC.butter) => at(x, y, s, deg, `<path d="${WING}" transform="translate(-6.6 .4)" fill="${SC.white}" ${ol(1.5, s)}/><path d="${WING}" transform="translate(6.6 .4) scale(-1 1)" fill="${SC.white}" ${ol(1.5, s)}/><path d="${STAR}" fill="${f}" ${ol(1.8, s)}/>`);
+// lấp lánh bốn cánh có viền
+const dSpark = (x, y, s = 1, f = SC.butter, deg = 0) => at(x, y, s, deg, `<path d="${SPARK}" fill="${f}" ${ol(1.5, s)}/>`);
+// nốt nhạc: nốt móc đơn, hoặc hai nốt nối nhau (two)
+const dNote = (x, y, s = 1, deg = 0, two = false) => at(x, y, s, deg, two
+  ? `<path d="M-4.6 5.6V-5.2L5.4-7.6V3.4" fill="none" ${ol(1.9, s)}/><path d="M-4.6-5.2 5.4-7.6" fill="none" ${ol(3.4, s)}/><ellipse cx="-7.2" cy="5.8" rx="3.1" ry="2.4" transform="rotate(-18 -7.2 5.8)" fill="${SC.line}"/><ellipse cx="2.8" cy="3.6" rx="3.1" ry="2.4" transform="rotate(-18 2.8 3.6)" fill="${SC.line}"/>`
+  : `<path d="M1.8 5V-7.6c2.7.8 4.7 2.3 5.3 4.9" fill="none" ${ol(1.9, s)}/><ellipse cx="-.9" cy="5.4" rx="3.1" ry="2.4" transform="rotate(-18 -.9 5.4)" fill="${SC.line}"/>`);
+// cỏ bốn lá
+const dClover = (x, y, s = 1, deg = 0) => { const c = [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]];
+  return at(x, y, s, deg, c.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.2" fill="${SC.leaf}" ${ol(3.2, s)}/>`).join("") + c.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.2" fill="${SC.leaf}"/>`).join("") + `<path d="M-2.2-2.2 2.2 2.2M2.2-2.2-2.2 2.2" fill="none" ${ol(.9, s)} opacity=".5"/>`); };
+// chồng hai cuốn sách kẹp giấy nhớ; cây bút chì
+const dBooks = (x, y, s = 1, deg = 0) => at(x, y, s, deg, `<rect x="-15" y="-5" width="30" height="9" rx="2.2" fill="${SC.rose}" ${ol(1.8, s)}/><path d="M-10-5v9" fill="none" ${ol(1.4, s)}/><rect x="-12.5" y="-13.4" width="26" height="8.4" rx="2.1" fill="${SC.lav}" ${ol(1.8, s)}/><path d="M-7.8-13.4v8.4" fill="none" ${ol(1.4, s)}/><path d="M13.5-11.6h3.6v2.6h-3.6z" fill="${SC.butter}" ${ol(1.2, s)}/><path d="M15-2.6h3.6V0H15z" fill="${SC.leaf}" ${ol(1.2, s)}/>`);
+const dPencil = (x, y, s = 1, deg = 0) => at(x, y, s, deg, `<path d="M-14-3.2H8.6L15 0 8.6 3.2H-14z" fill="${SC.butter}" ${ol(1.8, s)}/><path d="M-14-3.2h4.4v6.4H-14z" fill="${SC.rose}" ${ol(1.8, s)}/><path d="M8.6-3.2v6.4" fill="none" ${ol(1.3, s)}/><path d="M12.4-1.3 15 0l-2.6 1.3z" fill="${SC.line}"/>`);
+const ZZ = `<path d="M-7.4-4h5.6l-5.6 6.4h5.6M2.2-1.6h4.2L2.2 3.2h4.2" fill="none" stroke="${SC.line}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+// dải nền dưới chân nhân vật, vẽ đè lên mép dưới của hình dán (như hình dán cắm trong cỏ, nên mép cắt phẳng của hình nào cũng khuất):
+// ban ngày là gò cỏ xanh non có hoa cúc trắng và cỏ bốn lá; lúc tập trung là trang vở kẻ dòng với chồng sách và bút chì; giờ ngủ là dải mây tím
+const sceneBand = (kind) => kind === "night" ? `<g fill="${SC.haze}">${[[16, 201, 24], [60, 205, 30], [116, 202, 25], [176, 207, 32], [240, 202, 25], [296, 205, 30], [346, 201, 24]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`
+  : kind === "study" ? `<path d="M-4 206V177H364V206z" fill="${SC.white}" ${ol(1.8)}/><path d="M0 185H360" fill="none" stroke="${SC.rose}" stroke-width="1.2" opacity=".75"/>${dBooks(42, 172.6, .92)}${dPencil(316, 172, .9, -8)}`
+  : `<path d="M-4 206V179C28 170 62 173 98 172C152 170 212 174 262 171C300 169 334 172 364 177V206z" fill="${SC.grass}" ${ol(1.8)}/><path d="M112 181l1.6-4.4 1.6 4.4M150 184l1.6-4.4 1.6 4.4M196 182l1.6-4.4 1.6 4.4M236 184l1.6-4.4 1.6 4.4M88 185l1.6-4.4 1.6 4.4M270 181l1.6-4.4 1.6 4.4" fill="none" ${ol(1.5, 1, SC.tuft)}/>${olFlower(26, 181, 4.3, 10)}${dClover(56, 184.5, .8, 12)}${olFlower(304, 180, 4.3, -12)}${dClover(334, 183.5, .8, -10)}`;
 function sceneSvg(mood = "idle", o = {}) {
   const n = ++catN, night = mood === "sleep", kind = night ? "night" : mood === "study" ? "study" : "day", [base, dot] = SC[kind], W = "#ffffff";
   const defs = `<defs><pattern id="pd${n}" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="translate(2 -7)"><circle cx="11" cy="11" r="6.6" fill="${dot}"/><circle cx="33" cy="33" r="6.6" fill="${dot}"/></pattern>
 <radialGradient id="glw${n}"><stop offset="0" stop-color="${SC.moon}" stop-opacity=".5"/><stop offset="1" stop-color="${SC.moon}" stop-opacity="0"/></radialGradient></defs>`;
   const wall = `<rect width="360" height="200" fill="${base}"/><rect width="360" height="200" fill="url(#pd${n})"/>`;
-  // đồ trang trí chỉ nằm ở hai bên (x < 82 và x > 278), chừa khoảng giữa cho nhân vật
-  const decor = night ? `<circle cx="54" cy="72" r="34" fill="url(#glw${n})"/><path transform="translate(54 72) rotate(-18)" d="${MOON}" fill="${SC.moon}"/><g class="scene-fx">${sparkAt(84, 118, .7, SC.moon)}${sparkAt(34, 136, .55, SC.moon)}${sparkAt(302, 62, .95, SC.moon)}${sparkAt(328, 108, .6, SC.moon)}${sparkAt(296, 148, .75, SC.moon)}</g>`
-    : kind === "study" ? `${olStar(46, 72, 1.2, -12)}${olStar(322, 118, 1.25, 14)}<g class="scene-fx">${sparkAt(72, 122, .9, W)}${sparkAt(36, 150, .6, W)}${sparkAt(300, 64, 1, W)}${sparkAt(296, 156, .65, W)}</g>`
-    : mood === "happy" ? `<g class="cat-hearts">${olHeart(44, 66, 1.3, -14)}${olHeart(70, 116, .78, 12, SC.rose)}${olHeart(36, 150, .95, -8)}</g><g class="cat-hearts">${olHeart(320, 62, 1, 12)}${olHeart(294, 108, .78, -10, SC.rose)}${olHeart(324, 142, 1.3, 14)}</g><g class="scene-fx">${sparkAt(74, 76, .6, W)}${sparkAt(290, 152, .6, W)}</g>`
-    : `${olHeart(46, 70, 1.25, -14)}${olFlower(38, 146, 7.6, 10)}${olFlower(318, 64, 8, -8)}${olHeart(322, 140, 1.05, 12)}<g class="scene-fx">${sparkAt(72, 118, .9, W)}${sparkAt(292, 104, .8, W)}</g>`;
+  // đồ trang trí chỉ nằm ở hai bên (x < 82 và x > 278), chừa khoảng giữa cho nhân vật; mây suy nghĩ luôn chĩa đuôi bong bóng về phía nhân vật
+  const decor = night ? `<circle cx="54" cy="72" r="34" fill="url(#glw${n})"/><path transform="translate(54 72) rotate(-18)" d="${MOON}" fill="${SC.moon}"/>${dThink(312, 60, .92, 0, false, ZZ)}<g class="scene-fx">${sparkAt(84, 118, .7, SC.moon)}${sparkAt(34, 136, .55, SC.moon)}${sparkAt(296, 116, .8, SC.moon)}${sparkAt(332, 142, .6, SC.moon)}${sparkAt(88, 44, .5, SC.moon)}</g>`
+    : kind === "study" ? `${dWStar(48, 68, 1.05, -10)}${dSpark(40, 124, .8)}${dSpark(318, 58, 1)}${dNote(310, 116, 1.05, 8)}<g class="scene-fx">${sparkAt(74, 108, .8, W)}${sparkAt(290, 86, .7, W)}${sparkAt(334, 146, .6, W)}</g>`
+    : mood === "happy" ? `<g class="cat-hearts">${olHeart(44, 62, 1.25, -14)}${olHeart(70, 108, .78, 12, SC.rose)}${olHeart(36, 140, .95, -8)}</g>${dWStar(318, 56, 1, 10)}<g class="cat-hearts">${olHeart(294, 100, .78, -10, SC.rose)}${olHeart(326, 136, 1.2, 14)}</g>${dNote(296, 148, .9, -6, true)}<g class="scene-fx">${sparkAt(74, 74, .6, W)}${sparkAt(338, 92, .6, W)}</g>`
+    : `${dThink(46, 56, .95, -4, true)}${olHeart(40, 124, .95, -10)}${dWStar(316, 58, 1, 10)}${dNote(306, 110, 1.05, -6, true)}${olHeart(330, 146, .8, 12, SC.rose)}<g class="scene-fx">${sparkAt(76, 100, .8, W)}${sparkAt(288, 84, .7, W)}</g>`;
   // viền sóng: mép trên là dải trắng rủ xuống có hàng tim hồng, mép dưới là hàng múi trắng nối liền vào thân thẻ; mỗi dải lót một lớp hồng đậm hơn
   let top = "", bot = "", hs = "";
   for (let x = 10; x < 360; x += 20) { top += `<circle cx="${x}" cy="10" r="10.6"/>`; bot += `<circle cx="${x}" cy="200" r="10.6"/>`; if (x > 10 && x < 350) hs += `<path transform="translate(${x} 9.6) scale(.4) translate(-12 -13.6)" d="${HEART}" fill="${SC.heart}"/>`; } // hai múi ngoài cùng bị góc bo của thẻ che, nên không đặt tim ở đó
   const lace = `<g fill="${SC.rose}"><rect width="360" height="12.5"/>${top.replace(/cy="10" r="10.6"/g, 'cy="11.6" r="12.2"')}</g><g fill="${SC.white}"><rect width="360" height="10"/>${top}</g>${hs}`;
   const wave = `<g fill="${SC.rose}">${bot.replace(/r="10.6"/g, 'r="12.4"')}</g><g fill="${SC.white}">${bot}</g>`;
-  const cls = `scene scene-${kind} cat-${mood}`;
-  if (catRaster) return `<svg class="${cls} cat-pic"${catAttr("scene", mood, o)} viewBox="0 0 360 200" aria-hidden="true">${defs}${wall}${decor}${scenePic(mood, o)}${wave}${lace}</svg>`;
+  const cls = `scene scene-${kind} cat-${mood}`, band = sceneBand(kind);
+  if (catRaster) return `<svg class="${cls} cat-pic"${catAttr("scene", mood, o)} viewBox="0 0 360 200" aria-hidden="true">${defs}${wall}${decor}${scenePic(mood, o)}${band}${wave}${lace}</svg>`;
   const cat = `<g transform="translate(${night ? 110 : mood === "study" ? 112 : 102} ${night ? 13 : 10}) scale(.85)">${catArt(mood, n, o)}</g>`;
-  return `<svg class="${cls}" viewBox="0 0 360 200" aria-hidden="true">${defs}${wall}${decor}${cat}${wave}${lace}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 360 200" aria-hidden="true">${defs}${wall}${decor}${cat}${band}${wave}${lace}</svg>`;
 }
 // ---------- Nhân vật bản hình dán: mỗi dáng là một hình dán cắt rời (nền trong suốt, viền trắng, có sẵn bóng đổ nhẹ) ----------
 // [rộng, cao] của từng ảnh, để đặt vào hình mà không méo. "face" là bạn mèo tai xanh cho ảnh đại diện tròn trong khung trò chuyện.
@@ -271,6 +301,17 @@ const catOk = {};
     const t = e.target; if (!(t instanceof SVGElement) || !t.classList.contains("cat-img")) return;
     if (catOk[(t.getAttribute("href") || "").replace(/^st\/|\.webp$/g, "")]) catFallback(); else t.setAttribute("data-bad", "1");
   }, true);
+})();
+// bảng icon hình các bé (st/ic.webp): CSS mặc định đã dùng hình. Tệp tải không được (thử lại một lần) thì đặt data-ic="svg" → mọi icon quay về nét vẽ
+(function probeIc() {
+  const root = document.documentElement;
+  const load = (again) => {
+    const im = new Image();
+    im.onload = () => { if (im.naturalWidth > 2) root.dataset.ic = "img"; else im.onerror(); };
+    im.onerror = () => { if (again) root.dataset.ic = "svg"; else setTimeout(() => load(true), 1200); };
+    im.src = "st/ic.webp";
+  };
+  load(false);
 })();
 // nét mặt của nhân vật ở màn Hôm nay theo tình hình: đang tập trung → học, giờ ngủ → ngủ, điểm cao → vui
 function catMood(score) {

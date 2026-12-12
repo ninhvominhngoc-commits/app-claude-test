@@ -1,0 +1,29 @@
+{
+  "cell": 144, "pad": 5, "cols": 7,
+  "order": ["back", "bookr", "bookh", "bookc", "startle", "tissue", "tissuer", "haha", "look", "baby", "suit", "squish", "clap", "peek", "run", "ice", "group", "fly", "welcome", "heart", "sparkle"],
+  "map": {"home": "back", "book": "bookr", "cards": "bookh", "calendar": "startle", "inbox": "tissue", "mail": "tissuer", "flame": "haha", "chart": "look", "moon": "baby", "sun": "bookc", "pencil": "bookc", "pages": "bookc", "target": "suit", "lock": "squish", "bulb": "clap", "speak": "peek", "map": "run", "cup": "ice", "users": "group", "question": "startle", "building": "fly", "upload": "fly", "half": "welcome", "sparkle": "sparkle"},
+  "scoped": [[".now-ic", "play", "run"], [".now-ic", "check", "heart"]],
+  "icons": {
+    "back": {"src": "x4:back", "box": [236, 20, 800, 735]},
+    "bookr": {"src": "doc-sach.jpg", "box": [100, 232, 377, 618], "opt": {"erase": [[0, 0, 97, 113]], "seeds": [[0.5, 0.55]]}},
+    "bookh": {"src": "doc-sach.jpg", "box": [640, 326, 876, 622], "opt": {"erase": [[110, 0, 150, 19]], "seeds": [[0.5, 0.5]]}},
+    "bookc": {"src": "doc-sach.jpg", "box": [372, 318, 642, 615], "opt": {"erase": [[0, 0, 56, 42], [123, 0, 148, 13], [0, 170, 10, 300]], "seeds": [[0.5, 0.4]], "close": 0.05}},
+    "startle": {"src": "x4:startle", "box": [40, 262, 496, 708], "opt": {"close": 0.045, "seeds": [[0.45, 0.55]]}},
+    "tissue": {"src": "hop-giay.jpg", "box": [445, 315, 715, 625]},
+    "tissuer": {"src": "hop-giay.jpg", "box": [730, 240, 1100, 632], "opt": {"seeds": [[0.4, 0.6]]}},
+    "haha": {"src": "x4:haha", "box": [95, 158, 835, 796], "opt": {"flat": ["bottom"]}},
+    "look": {"src": "x4:look", "box": [60, 252, 880, 950], "opt": {"close": 0.04, "seeds": [[0.45, 0.55]], "erase": [[0, 0, 420, 18], [420, 0, 640, 36], [640, 0, 735, 46], [735, 0, 820, 64], [660, 505, 820, 600]]}},
+    "baby": {"src": "x4:baby", "box": [85, 20, 880, 828], "opt": {"erase": [[637, 90, 795, 242], [0, 480, 66, 700]], "close": 0.03}},
+    "suit": {"src": "suit.png", "box": [100, 700, 1070, 1575], "opt": {"flat": ["bottom"]}},
+    "squish": {"src": "x4:squish", "box": [150, 205, 830, 804], "opt": {"flat": ["bottom"], "seeds": [[0.5, 0.6]]}},
+    "clap": {"src": "x4:clap", "box": [95, 20, 925, 715], "opt": {"erase": [[0, 90, 197, 365], [[490, 0], [830, 0], [830, 325], [617, 325], [608, 298], [585, 280], [560, 264], [535, 246], [513, 228], [490, 216]]], "seeds": [[0.5, 0.65]]}},
+    "peek": {"src": "x4:peek", "box": [0, 60, 770, 892], "opt": {"flat": ["bottom"], "seeds": [[0.3, 0.75]]}},
+    "run": {"src": "x4:run", "box": [60, 40, 880, 800], "opt": {"erase": [[0, 0, 275, 168], [580, 20, 820, 165], [630, 165, 820, 222]], "seeds": [[0.4, 0.7]]}},
+    "ice": {"src": "kem.jpg", "box": [238, 178, 432, 430]},
+    "group": {"src": "ca-nhom.jpg", "box": [130, 180, 1040, 940], "opt": {"seeds": [[0.5, 0.6]]}},
+    "fly": {"src": "x4:fly", "box": [440, 130, 765, 585], "opt": {"seeds": [[0.585, 0.593]], "erase": [[0, 190, 42, 298], [[0, 348], [30, 370], [45, 382], [49, 415], [49, 455], [0, 455]]]}},
+    "welcome": {"src": "x4:welcome", "box": [95, 175, 800, 808], "opt": {"seeds": [[0.4, 0.6]]}},
+    "heart": {"src": "x4:heart", "box": [20, 95, 935, 680], "opt": {"seeds": [[0.25, 0.5]]}},
+    "sparkle": {"src": "lap-lanh.jpg", "box": [220, 40, 980, 1160]}
+  }
+}

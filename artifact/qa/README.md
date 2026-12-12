@@ -4,6 +4,7 @@ Chạy toàn bộ kịch bản trên trang thật (thư viện thật, Claude v�
 
 - người dùng mới, Hôm nay (bức tranh nền chấm bi: hồng ban ngày, xanh bạc hà khi đang tập trung, tím có trăng sao ban đêm; việc nên làm ngay, điểm và 5 trái tim, hình dán đổi theo tình hình học), lịch, tải lại trang;
 - nhân vật: bộ hình dán (đúng hình cho từng tình huống, đúng tỉ lệ, nằm trọn trong khung, không đè lên dải ruy băng, hình nửa người không lộ mép cắt ở màn hẹp lẫn màn rộng) và mèo vẽ nét dự phòng khi ảnh không tải được (rớt mạng, thiếu tệp, hỏng giữa chừng; ảnh đứt một lần thì tải lại được);
+- icon hình: bảng `st/ic.webp` đủ 7 × 3 ô, 5 tab mỗi tab một hình, dấu điều khiển (cài đặt, dấu +, nút phát) vẫn là nét vẽ, bảng không tải được (rớt mạng hay thiếu tệp) thì mọi icon quay về nét vẽ;
 - Mèo Tám kể bài học như drama: chỉ dẫn gửi Claude, kể lại drama để được chấm /10, tiếng Việt, dừng giữa chừng, lỗi Claude;
 - flashcards và phiên ôn, mail trường, kiểm tra tin, briefing, tải tài liệu (txt, ảnh, PDF có trang scan);
 - tiến độ học, luyện đề, nhập lịch Moodle (.ics), hướng dẫn từng việc;
@@ -22,9 +23,9 @@ node qa.cjs
 
 - `mock.js` giả lập `window.claude` (db, user, sample, Gmail) nên không tốn lượt Claude thật.
 - Bộ hình dán nhân vật (`st/*.webp`) không nằm trong kho mã (xem `../st-tools/README.md`), nên có hai cách chạy:
-  - `node qa.cjs`: không có ảnh, app thử tải lại một lần rồi tự chuyển sang mèo vẽ nét; bộ thử soát bản vẽ nét dự phòng;
-  - `ST_DIR=/đường/dẫn/tới/st node qa.cjs`: phục vụ 16 ảnh từ thư mục đó; bộ thử soát bản hình dán.
-  Trước khi xuất bản nên chạy cả hai. `ONLY=19 node qa.cjs` chỉ chạy riêng phần nhân vật, `ONLY=18` chỉ chạy riêng phần lịch, `ONLY=20` chỉ chạy riêng phần biểu mẫu ở màn hẹp.
+  - `node qa.cjs`: không có ảnh, app thử tải lại một lần rồi tự chuyển sang mèo vẽ nét và icon nét vẽ; bộ thử soát bản vẽ nét dự phòng;
+  - `ST_DIR=/đường/dẫn/tới/st node qa.cjs`: phục vụ 16 hình dán và bảng icon `ic.webp` từ thư mục đó; bộ thử soát bản hình dán và icon hình.
+  Trước khi xuất bản nên chạy cả hai. `ONLY=19 node qa.cjs` chỉ chạy riêng phần nhân vật và icon, `ONLY=18` chỉ chạy riêng phần lịch, `ONLY=20` chỉ chạy riêng phần biểu mẫu ở màn hẹp.
   Thêm `BRAND_WORDS="từ1,từ2"` để soát rằng trang không ghi các từ ấy (tên bộ truyện, tên nhân vật gốc của bộ hình dán); danh sách không nằm trong kho mã.
 - Cả bộ chạy với đồng hồ giả bắt đầu lúc 14:00 thứ Năm 10/12/2026 (giờ Paris), nên kết quả không phụ thuộc lúc chạy.
   Thử giờ khác: `CLOCK=2026-12-10T22:20:00Z node qa.cjs` (ban đêm) hoặc `CLOCK=real node qa.cjs` (giờ thật).

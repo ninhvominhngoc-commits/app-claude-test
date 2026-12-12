@@ -2,6 +2,7 @@
 
 Từ bản 28, nhân vật trong app là bộ hình dán mà chủ app đưa: 15 hình dán cắt rời (nền trong suốt, viền trắng ôm theo dáng, bóng đổ nhẹ) và 1 mặt tròn làm ảnh đại diện.
 Hình được dùng nguyên như ảnh gốc, không vẽ lại. Đây là tranh của tác giả khác, chỉ dùng cho app cá nhân.
+Từ bản 29, các icon chính cũng là hình các bé, lấy từ một bảng hình riêng (`st/ic.webp`, xem mục "Bảng icon hình" bên dưới).
 Kho mã này công khai, nên **ảnh gốc và bộ hình dán không nằm trong kho**. Ở đây chỉ có mã để làm lại bộ hình dán từ ảnh gốc.
 
 - Bộ hình dán được xuất bản kèm trang, trong thư mục `st/` của artifact. Trang trỏ tới ảnh bằng đường dẫn tương đối `st/<tên>.webp`.
@@ -51,7 +52,32 @@ mkdir -p models && for f in noise0_scale2.0x_model noise1_scale2.0x_model; do fo
 - `tools/upscale.py <ảnh vào> <ảnh ra>` phóng to riêng một ảnh.
 - Thư mục `src/`, `x4/`, `out/`, `models/`, `venv/` và mọi tệp ảnh đã nằm trong `.gitignore` của thư mục này.
 
+## Bảng icon hình (`st/ic.webp`)
+
+Từ bản 29, các icon chính của app cũng là hình các bé: 5 tab ở thanh dưới, nút thống kê, chuỗi ngày, ô trống của từng màn, thẻ gợi ý, khung giờ, thẻ "việc nên làm ngay", ô tải tài liệu…
+21 hình được cắt từ ảnh gốc và ghép thành một bảng 7 cột × 3 hàng, mỗi ô 144 px (1008 × 432, khoảng 150 kB).
+
+- Trang vẫn vẽ icon nét như cũ (`<svg class="i"><use href="#i-<tên>">`). Khối "Icon hình các bé" trong `parts/1g-cozy.html` lấy ô hình tương ứng làm nền của icon và ẩn nét vẽ.
+  Bảng "tên icon → hình" nằm ở `map` trong `icons.json`; `scoped` là các icon chỉ đổi sang hình ở một chỗ (nút phát và dấu tích trong thẻ "việc nên làm ngay").
+- Dấu điều khiển (đóng, thêm, quay lại, mũi tên, cài đặt, phát, gửi, dừng, sao chép, dán, mở ngoài, tải lại, xoá, dấu tích, âm lượng) vẫn là nét vẽ cho dễ nhận ra.
+  Thẻ cài đặt, nút chọn loại khung giờ, huy hiệu phiên nghiêm, dòng mục tiêu và icon cỡ nhỏ (`.xs`) cũng giữ nét vẽ.
+- Lúc mở, `probeIc()` trong `parts/14-cat.js` tải thử `st/ic.webp`. Hỏng thì thử lại một lần sau chừng 1,2 giây; vẫn hỏng thì trang được đặt `data-ic="svg"` và mọi icon quay về nét vẽ.
+  Trình duyệt cũ không hiểu `:has()` thì luôn thấy nét vẽ.
+
+Làm lại bảng icon (cần `x4/` từ `tools/diecut.py` ở trên):
+
+```bash
+cd artifact/st-tools
+./venv/bin/python tools/icons.py       # cắt 21 hình theo icons.json → out/ic/<khoá>.png, out/st/ic.webp, out/ic.css
+```
+
+- Ảnh chụp dùng riêng cho bảng icon đặt trong `src/`, tên như cột `src` của `icons.json`; `x4:<tên>` là hình đã phóng to trong `x4/`.
+- Mỗi hình có `box` (khung cắt trong ảnh gốc) và `opt`: `seeds` (các điểm nằm trên nhân vật cần giữ, tính theo tỉ lệ khung), `erase` (ô `[x0, y0, x1, y1]` hay đa giác tô về màu nền trước khi cắt, để bỏ chữ và hình bên cạnh),
+  `close` (độ khép các khe hở giữa nét), `flat` (cạnh mà ảnh gốc đã cắt phẳng sẵn, như hình nửa người).
+- Đổi `order` hay `map` thì thay khối quy tắc sinh tự động trong "Icon hình các bé" ở `parts/1g-cozy.html` (từ dòng `html:not([data-ic="svg"]) svg.i:has(` đầu tiên đến `svg.i > use { visibility: … }`) bằng nội dung `out/ic.css`.
+  Cỡ hình ở từng chỗ (biến `--pic`, `--cp`) nằm ngay dưới khối đó.
+
 ## Dùng bộ hình dán
 
-- Xuất bản: đưa 16 tệp lên cùng trang với đường dẫn `st/<tên>.webp`.
+- Xuất bản: đưa 16 tệp hình dán và `ic.webp` lên cùng trang với đường dẫn `st/<tên>.webp`.
 - Kiểm thử với hình dán: `ST_DIR=/đường/dẫn/out/st node qa.cjs` (xem `../qa/README.md`). Không đặt `ST_DIR` thì bộ kiểm thử chạy với mèo vẽ nét dự phòng.

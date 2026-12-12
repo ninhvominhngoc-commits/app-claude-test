@@ -37,7 +37,7 @@ let browser;
 const errors = [];
 
 // nhân vật đã sẵn sàng: cả bộ hình dán tải xong (data-cat="img") hoặc app đã chuyển sang mèo vẽ nét (data-cat="svg", sau một lần thử tải lại chừng 1,2 giây)
-const catReady = (p) => p.waitForFunction(() => !!document.documentElement.dataset.cat, null, { timeout: 6000 }).catch(() => {});
+const catReady = (p) => p.waitForFunction(() => !!document.documentElement.dataset.cat && !!document.documentElement.dataset.ic, null, { timeout: 6000 }).catch(() => {});
 async function open({ scheme = "light", cfg = {}, width = 390, height = 844, seed = false, hash = "", mobile = true, reduce = false, clock = null, cat = "" } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(process.env.DSF || 1), isMobile: mobile, hasTouch: mobile, colorScheme: scheme, reducedMotion: reduce ? "reduce" : "no-preference", userAgent: devices["iPhone 13"].userAgent });
   const t0 = clock ? new Date(clock) : SHIFT ? NOWD() : null; // đồng hồ giả trong trang (giờ vẫn trôi tự nhiên): theo giờ của cả bộ, hoặc giờ riêng của bài thử
@@ -265,6 +265,14 @@ async function sec19() {
   const state = (p) => p.evaluate(() => ({ mode: document.documentElement.dataset.cat || "", imgs: document.querySelectorAll("image.cat-img").length, catk: document.querySelectorAll("svg[data-catk]").length, heads: document.querySelectorAll(".cat-head").length, bad: document.querySelectorAll("image.cat-img[data-bad]").length,
     hero: !!document.querySelector("#hCat svg.scene .cat-head"), heroImg: document.querySelector("#hCat svg.scene image.cat-img")?.getAttribute("href") || "", say: document.querySelector("#hCat .cat-say")?.textContent.trim() || "" }));
   const tries = (p, file, code) => p.catReq.filter(([n, c]) => n === file && c === code).length;
+  // icon hình các bé (bảng st/ic.webp): icon nào đang hiện hình thì nền của thẻ svg là bảng hình, nét vẽ bên trong ẩn đi
+  const icState = (p) => p.evaluate(() => {
+    const look = (s) => { if (!s) return null; const cs = getComputedStyle(s), u = s.querySelector("use"); return { bg: /st\/ic\.webp/.test(cs.backgroundImage), pos: cs.backgroundPosition, use: u ? getComputedStyle(u).visibility : "", w: Math.round(s.getBoundingClientRect().width) }; };
+    const q = (sel) => look(document.querySelector(sel));
+    return { mode: document.documentElement.dataset.ic || "", tabs: [...document.querySelectorAll(".tab svg.i")].map(look), chart: q('.home [data-go="stats"] svg.i'), streak: q("#hStreak svg.i"),
+      gear: q('.home [data-act="settings"] svg.i'), plus: q('#v-agenda .page-h .icon-btn.solid svg.i'), play: q("#hStart svg.i") };
+  });
+  const icPic = (x) => !!x && x.bg && x.use === "hidden", icDrawn = (x) => !!x && !x.bg && x.use === "visible";
   const errs0 = errors.length;
 
   // --- mã nguồn: bảng ảnh của app, không nhúng ảnh vào trang, không ghi tên thương hiệu của nhân vật ---
@@ -282,6 +290,8 @@ async function sec19() {
     const p = await open({ seed: true, clock: DAY, cat: how });
     const st = await state(p);
     check(`Mèo dự phòng (${label}): app tự chuyển sang bản vẽ nét, không còn ô ảnh trống`, st.mode === "svg" && st.imgs === 0 && st.catk === 0 && st.hero && /Hôm nay học gì nè/.test(st.say), JSON.stringify(st));
+    const ic = await icState(p);
+    check(`Icon dự phòng (${label}): bảng hình icon không tải được thì mọi icon quay về nét vẽ, không icon nào trống`, ic.mode === "svg" && ic.tabs.length === 5 && ic.tabs.every(icDrawn) && [ic.chart, ic.streak, ic.gear, ic.plus, ic.play].every(icDrawn), JSON.stringify(ic));
     // mỗi hình được thử tải một lần lúc mở app; hình nào hỏng thì thử lại một lần sau chừng 1,2 giây; lần thử lại đầu tiên vẫn hỏng thì app chuyển sang bản vẽ nét và thôi không thử các hình còn lại
     // (hình đang hiện ở tranh Hôm nay có thể có thêm một yêu cầu của chính nó)
     const per = NAMES.map((n) => p.catReq.filter(([f, c]) => f === n + ".webp" && c === code).length), sum = per.reduce((x, y) => x + y, 0);
@@ -323,10 +333,16 @@ async function sec19() {
     check("Hình dán: đủ 16 tệp WebP, mỗi tệp dưới 80 kB, cả bộ dưới 800 kB", files.every(([, b]) => b > 2000 && b < 80000) && total < 800000, JSON.stringify(files) + " = " + total);
     const p = await open({ seed: true, clock: DAY });
     const st = await state(p), got = [...new Set(p.catReq.filter(([, code]) => code === 200).map(([n]) => n))].sort();
-    check("Hình dán: lúc mở app tải đủ 16 ảnh từ thư mục st/ của chính trang, rồi bật chế độ hình dán", st.mode === "img" && got.join() === NAMES.map((n) => n + ".webp").sort().join() && p.catReq.every(([, code]) => code === 200), JSON.stringify(st) + " | " + JSON.stringify(p.catReq));
+    check("Hình dán: lúc mở app tải đủ 16 ảnh và bảng hình icon (ic.webp) từ thư mục st/ của chính trang, rồi bật chế độ hình dán", st.mode === "img" && got.join() === [...NAMES, "ic"].map((n) => n + ".webp").sort().join() && p.catReq.every(([, code]) => code === 200), JSON.stringify(st) + " | " + JSON.stringify(p.catReq));
     check("Hình dán: tranh Hôm nay dùng hình dán (giơ tay quyết tâm), không còn bản vẽ nét nào trên trang", st.heroImg === "st/suit.webp" && st.heads === 0 && !st.hero && st.bad === 0, JSON.stringify(st));
     const nat = await p.evaluate(async (names) => { const o = {}; for (const n of names) { const im = new Image(); im.src = `st/${n}.webp`; await im.decode().catch(() => {}); o[n] = [im.naturalWidth, im.naturalHeight]; } return o; }, NAMES);
     check("Hình dán: kích thước thật của từng ảnh khớp bảng trong app (nên không ảnh nào bị méo)", NAMES.every((n) => table[n] && nat[n][0] === table[n][0] && nat[n][1] === table[n][1]), JSON.stringify(nat));
+    const icf = path.join(ST_DIR, "ic.webp"), icb = fs.existsSync(icf) ? fs.statSync(icf).size : 0;
+    const icn = await p.evaluate(async () => { const im = new Image(); im.src = "st/ic.webp"; await im.decode().catch(() => {}); return [im.naturalWidth, im.naturalHeight]; });
+    check("Icon hình: bảng hình ic.webp có đủ 7 × 3 ô vuông 144 px, dưới 200 kB", icn[0] === 1008 && icn[1] === 432 && icb > 20000 && icb < 200000, JSON.stringify(icn) + " " + icb);
+    const ic = await icState(p);
+    check("Icon hình: 5 tab ở thanh dưới, chuỗi ngày và nút thống kê hiện hình các bé (mỗi tab một hình khác nhau)", ic.mode === "img" && ic.tabs.length === 5 && ic.tabs.every(icPic) && new Set(ic.tabs.map((t) => t.pos)).size === 5 && icPic(ic.chart) && icPic(ic.streak) && ic.tabs.every((t) => t.w >= 28), JSON.stringify(ic));
+    check("Icon hình: dấu điều khiển (cài đặt, dấu +, nút phát) vẫn là nét vẽ để dễ nhận ra", [ic.gear, ic.plus, ic.play].every(icDrawn), JSON.stringify([ic.gear, ic.plus, ic.play]));
 
     // --- ảnh hỏng giữa chừng (đã vẽ ra rồi mới lỗi): mọi nhân vật đang hiện đổi sang bản vẽ nét, các màn sau cũng vậy ---
     await p.click("#hCat"); await p.waitForTimeout(250);
