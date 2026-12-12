@@ -193,6 +193,7 @@ function renderThread() {
     const [f, t] = rangeOf(c);
     box.innerHTML = `<div class="starter">${catSvg("gossip")}<h2>Hóng drama “${esc(c.title)}”</h2><p class="muted small">Đang chọn trang ${f}–${t}. ${TUTOR_NAME} kể bài học như chuyện hóng hớt cho dễ nhớ, luôn kèm bằng chứng (công thức, số trang). Viết bằng tiếng Pháp thì được sửa ngữ pháp luôn.</p>
       <div class="starter-grid">${STARTERS.map((s, i) => `<button data-act="starter" data-i="${i}"><span class="badge-ic" style="${tint(s.tn)}">${icon(s.ic)}</span><strong>${s.t}</strong><span>${s.d}</span></button>`).join("")}</div></div>`;
+    posterText($("#thread .starter h2"), `Hóng drama “${c.title}”`);
   } else {
     // bản cũ lưu phần sửa ngữ pháp ở lượt trả lời: vẫn hiện dưới tin nhắn của bạn
     box.innerHTML = turns.map((t, i) => t.role === "user" ? userHtml(t.content, t.fix || turns[i + 1]?.fix) : tutorHtml(md(t.content))).join("");

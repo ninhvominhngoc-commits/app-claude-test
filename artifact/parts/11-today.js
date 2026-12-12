@@ -40,7 +40,7 @@ function updateClock() {
 setInterval(updateClock, 20000);
 function renderHero() {
   const g = greeting(), p = prefs();
-  $("#hHello").textContent = g.mood === "sleep" ? "Khuya rồi, ngủ sớm nha" : `${g.pre} ${g.word}!`;
+  posterText($("#hHello"), g.mood === "sleep" ? "Khuya rồi, ngủ sớm nha" : `${g.pre} ${g.word}!`);
   updateClock();
   const n = nowAction(), box = $("#hNow");
   box.hidden = !n;

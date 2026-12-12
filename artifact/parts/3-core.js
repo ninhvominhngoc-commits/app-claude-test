@@ -51,6 +51,39 @@ function greeting() {
   if (h >= 23 || h < 5) return { pre: "Khuya rồi,", word: "ngủ sớm nha", mood: "sleep" };
   return { pre: "Chào buổi", word: h < 11 ? "sáng" : h < 14 ? "trưa" : h < 18 ? "chiều" : "tối", mood: "happy" };
 }
+// Tiêu đề kiểu áp phích: tách chữ thành từng cụm ký tự (dấu tiếng Việt luôn đi cùng chữ, kể cả chữ gõ ở dạng tách dấu), mỗi chữ một độ nghiêng,
+// độ nảy và độ cao riêng, cố định theo nội dung (cùng chữ thì cùng dáng). Thẻ giữ chữ gốc (textContent) và có aria-label cho trình đọc màn hình.
+// Chữ thứ hai có sao hồng đậu ở góc trên, chữ áp chót có sao chanh ở góc dưới (chữ ngắn dưới 5 ký tự chỉ có sao hồng).
+function posterText(el, text) {
+  if (!el) return;
+  text = String(text == null ? "" : text).normalize("NFC");
+  if (el.dataset.pt === text && el.firstElementChild?.classList.contains("ttl")) return;
+  el.dataset.pt = text; el.setAttribute("aria-label", text);
+  let seg = null; try { seg = new Intl.Segmenter("vi", { granularity: "grapheme" }); } catch (e) { seg = null; }
+  const parts = (s) => seg ? [...seg.segment(s)].map((x) => x.segment) : Array.from(s).reduce((a, c) => { if (/^[̀-ͯ]$/.test(c) && a.length) a[a.length - 1] += c; else a.push(c); return a; }, []);
+  let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+  const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const wrap = document.createElement("span"); wrap.className = "ttl"; wrap.setAttribute("aria-hidden", "true");
+  const letters = [], flip = h & 1;
+  for (const w of text.split(/(\s+)/)) {
+    if (!w) continue;
+    if (/^\s+$/.test(w)) { wrap.append(" "); continue; }
+    const ws = document.createElement("span"); ws.className = "ttl-w";
+    for (const g of parts(w)) {
+      const c = document.createElement("span"); c.className = "ttl-c"; c.textContent = g;
+      const sign = (letters.length + flip) % 2 ? 1 : -1;
+      c.style.setProperty("--r", (sign * (1.5 + rnd() * 4.5)).toFixed(1) + "deg");
+      c.style.setProperty("--y", ((rnd() - .5) * .14).toFixed(3) + "em");
+      c.style.setProperty("--sy", (.97 + rnd() * .13).toFixed(3));
+      letters.push(c); ws.append(c);
+    }
+    wrap.append(ws);
+  }
+  const al = letters.filter((c) => /\p{L}/u.test(c.textContent));
+  if (al.length >= 3) al[1].classList.add("s1");
+  if (al.length >= 5) al[al.length - 2].classList.add("s2");
+  el.replaceChildren(wrap);
+}
 
 // ================= Markdown + công thức =================
 function md(text) {
