@@ -5,8 +5,8 @@ const LIB = path.resolve(__dirname, "node_modules");
 const SHOTS = path.resolve(__dirname, "shots"); fs.mkdirSync(SHOTS, { recursive: true });
 const HTML = fs.readFileSync(path.join(__dirname, "..", "sorbonne-copilot.html"), "utf8");
 const DOC = `<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>${HTML}</body></html>`;
-const CAT_DIR = process.env.CAT_DIR && fs.existsSync(process.env.CAT_DIR) ? path.resolve(process.env.CAT_DIR) : "";
-const PIC = !!CAT_DIR; // có bộ ảnh Mèo Tám: thử mèo cắt từ ảnh; không có: thử bản vẽ nét dự phòng (app tự chuyển khi ảnh không tải được)
+const ST_DIR = process.env.ST_DIR && fs.existsSync(process.env.ST_DIR) ? path.resolve(process.env.ST_DIR) : "";
+const PIC = !!ST_DIR; // có bộ hình dán nhân vật (thư mục st/): thử bản hình dán; không có: thử mèo vẽ nét dự phòng (app tự chuyển khi ảnh không tải được)
 const LIBMAP = {
   "https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js": "marked/marked.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js": "dompurify/dist/purify.min.js",
@@ -36,6 +36,8 @@ const check = (name, ok, detail = "") => { results.push({ name, ok: !!ok, detail
 let browser;
 const errors = [];
 
+// nhân vật đã sẵn sàng: cả bộ hình dán tải xong (data-cat="img") hoặc app đã chuyển sang mèo vẽ nét (data-cat="svg", sau một lần thử tải lại chừng 1,2 giây)
+const catReady = (p) => p.waitForFunction(() => !!document.documentElement.dataset.cat, null, { timeout: 6000 }).catch(() => {});
 async function open({ scheme = "light", cfg = {}, width = 390, height = 844, seed = false, hash = "", mobile = true, reduce = false, clock = null, cat = "" } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(process.env.DSF || 1), isMobile: mobile, hasTouch: mobile, colorScheme: scheme, reducedMotion: reduce ? "reduce" : "no-preference", userAgent: devices["iPhone 13"].userAgent });
   const t0 = clock ? new Date(clock) : SHIFT ? NOWD() : null; // đồng hồ giả trong trang (giờ vẫn trôi tự nhiên): theo giờ của cả bộ, hoặc giờ riêng của bài thử
@@ -51,19 +53,26 @@ async function open({ scheme = "light", cfg = {}, width = 390, height = 844, see
   p.on("pageerror", (e) => errors.push(`[${scheme}] pageerror: ${e.message}`));
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|ERR_|fonts\.g/.test(m.text())) errors.push(`[${scheme}] console: ${m.text()}`); });
   await p.route("https://app.test/**", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: DOC }));
-  // bộ ảnh Mèo Tám (cat/*.webp) nằm ngoài kho mã: có CAT_DIR thì phục vụ từ đó; không có thì yêu cầu ảnh nhận về trang HTML → ảnh hỏng → app tự quay về mèo vẽ nét
-  // cat: "abort" = rớt mạng khi tải ảnh, "404" = không có tệp nào, "no:<tệp>" = thiếu đúng một tệp (cần CAT_DIR)
-  if (cat === "abort") await p.route("https://app.test/cat/**", (r) => r.abort());
-  else if (cat === "404") await p.route("https://app.test/cat/**", (r) => r.fulfill({ status: 404, body: "" }));
-  else if (CAT_DIR) await p.route("https://app.test/cat/**", (r) => { const base = path.basename(new URL(r.request().url()).pathname), f = path.join(CAT_DIR, base); return fs.existsSync(f) && cat !== "no:" + base ? r.fulfill({ path: f, contentType: "image/webp" }) : r.fulfill({ status: 404, body: "" }); });
-  p.catReq = []; p.on("response", (r) => { const m = r.url().match(/\/cat\/([\w-]+\.webp)$/); if (m) p.catReq.push([m[1], r.status()]); });
+  // bộ hình dán nhân vật (st/*.webp) nằm ngoài kho mã: có ST_DIR thì phục vụ từ đó; không có thì yêu cầu ảnh nhận về trang HTML → ảnh hỏng → app tự quay về mèo vẽ nét
+  // cat: "abort" = rớt mạng khi tải ảnh, "404" = không có tệp nào, "no:<tệp>" = thiếu đúng một tệp, "once:<tệp>" = tệp ấy hỏng ở lần tải đầu rồi tải lại được (hai kiểu sau cần ST_DIR)
+  const flaky = new Set();
+  if (cat === "abort") await p.route("https://app.test/st/**", (r) => r.abort());
+  else if (cat === "404") await p.route("https://app.test/st/**", (r) => r.fulfill({ status: 404, body: "" }));
+  else if (ST_DIR) await p.route("https://app.test/st/**", (r) => {
+    const base = path.basename(new URL(r.request().url()).pathname), f = path.join(ST_DIR, base);
+    if (cat === "once:" + base && !flaky.has(base)) { flaky.add(base); return r.abort(); }
+    return fs.existsSync(f) && cat !== "no:" + base ? r.fulfill({ path: f, contentType: "image/webp" }) : r.fulfill({ status: 404, body: "" });
+  });
+  p.catReq = []; p.on("response", (r) => { const m = r.url().match(/\/st\/([\w-]+\.webp)$/); if (m) p.catReq.push([m[1], r.status()]); });
+  p.on("requestfailed", (r) => { const m = r.url().match(/\/st\/([\w-]+\.webp)$/); if (m && r.failure()?.errorText !== "net::ERR_ABORTED") p.catReq.push([m[1], 0]); }); // mã 0 = yêu cầu bị đứt giữa chừng (không tính yêu cầu bị huỷ do tải lại trang)
   await p.route("https://fonts.googleapis.com/**", (r) => r.fulfill({ contentType: "text/css; charset=utf-8", body: fontCss() }));
   await p.route("https://fonts.gstatic.com/**", (r) => { const m = r.request().url().match(/\/fs\/([\w-]+)\/files\/([\w.-]+)$/), f = m && path.join(LIB, "@fontsource", m[1], "files", m[2]); return f && fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith("woff2") ? "font/woff2" : "font/woff", headers: { "access-control-allow-origin": "*" } }) : r.abort(); });
   await p.route("https://cdnjs.cloudflare.com/**", (r) => { const f = LIBMAP[r.request().url()]; return f ? r.fulfill({ path: path.join(LIB, f), contentType: "text/javascript" }) : r.abort(); });
   await p.route("https://cdn.jsdelivr.net/npm/mathjax@3.2.2/**", (r) => { const rel = r.request().url().split("mathjax@3.2.2/")[1]; const f = path.join(LIB, "mathjax", rel); return fs.existsSync(f) ? r.fulfill({ path: f, contentType: "text/javascript" }) : r.abort(); });
   await p.goto("https://app.test/" + hash, { waitUntil: "load" });
-  if (seed) { await p.evaluate(() => window.__seed && window.__seed()); await p.reload({ waitUntil: "load" }); }
+  if (seed) { await p.evaluate(() => window.__seed && window.__seed()); flaky.clear(); p.catReq.length = 0; await p.reload({ waitUntil: "load" }); } // sổ ghi yêu cầu ảnh và kiểu "once:" chỉ tính cho lần tải trang cuối
   await p.waitForTimeout(700);
+  await catReady(p);
   return p;
 }
 const vis = (p, sel) => p.isVisible(sel).catch(() => false);
@@ -88,7 +97,7 @@ const catGeom = (p, sel) => p.evaluate((sel) => {
   return g;
 }, sel).catch((e) => ({ err: String(e).slice(0, 200) }));
 const drawn = (g) => !!g && !g.err && g.bad === 0 && g.out === 0 && g.zero === 0 && g.w >= 60;
-// đo một con mèo cắt từ ảnh (svg.cat-pic): dùng ảnh nào, ảnh giải mã được, có cả vùng đục lẫn vùng trong suốt, hiển thị đúng tỉ lệ ảnh gốc, mọi thứ nằm trong khung
+// đo một hình dán đứng riêng (svg.cat-pic): dùng ảnh nào, ảnh giải mã được, có cả vùng đục lẫn vùng trong suốt, hiển thị đúng tỉ lệ ảnh gốc, mọi thứ nằm trong khung
 const picGeom = (p, sel) => p.evaluate(async (sel) => {
   const svg = document.querySelector(sel); if (!svg) return null;
   const moving = [...svg.querySelectorAll(".cat-hearts,.cat-zz,.cat-dot,.cat-img")]; moving.forEach((e) => (e.style.animation = "none"));
@@ -103,7 +112,7 @@ const picGeom = (p, sel) => p.evaluate(async (sel) => {
     zz: svg.querySelectorAll(".cat-zz text").length, bub: svg.querySelectorAll(".cat-bub").length, dots: svg.querySelectorAll(".cat-dot").length, hearts: svg.querySelectorAll(".cat-hearts").length };
   if (im) {
     const pic = new Image(); pic.src = im.getAttribute("href"); await pic.decode().catch(() => {});
-    const bb = im.getBBox(); g.name = im.getAttribute("href").replace(/^cat\/|\.webp$/g, ""); g.nat = [pic.naturalWidth, pic.naturalHeight];
+    const bb = im.getBBox(); g.name = im.getAttribute("href").replace(/^st\/|\.webp$/g, ""); g.nat = [pic.naturalWidth, pic.naturalHeight];
     g.ratio = pic.naturalHeight ? +((bb.width / bb.height) / (pic.naturalWidth / pic.naturalHeight)).toFixed(3) : 0;
     if (pic.naturalWidth) {
       const c = document.createElement("canvas"); c.width = pic.naturalWidth; c.height = pic.naturalHeight; const x = c.getContext("2d"); x.drawImage(pic, 0, 0);
@@ -116,7 +125,7 @@ const picGeom = (p, sel) => p.evaluate(async (sel) => {
   return g;
 }, sel).catch((e) => ({ err: String(e).slice(0, 200) }));
 const shown = (g, name) => !!g && !g.err && g.bad === 0 && g.out === 0 && g.w >= 60 && g.imgs === 1 && g.vector === 0 && g.name === name && g.nat[0] > 100 && Math.abs(g.ratio - 1) < .02 && g.solid > .2 && g.clear > .01;
-// mèo cắt từ ảnh trong bức tranh Hôm nay: dùng ảnh nào, có nằm trọn trong tranh, phần có màu của mèo cách mép trên dải ruy băng bao xa (số âm = nằm phía trên dải)
+// hình dán trong bức tranh Hôm nay: dùng ảnh nào, có nằm trọn trong tranh, phần có màu của mèo cách mép trên dải ruy băng bao xa (số âm = nằm phía trên dải)
 const heroPic = (p) => p.evaluate(async () => {
   const sc = document.querySelector("#hCat svg.scene"); if (!sc) return null;
   const im = sc.querySelector("image.cat-img");
@@ -125,7 +134,7 @@ const heroPic = (p) => p.evaluate(async () => {
   const moving = [...sc.querySelectorAll(".cat-hearts,.cat-zz,.cat-dot,.cat-img")]; moving.forEach((e) => (e.style.animation = "none"));
   const r = sc.getBoundingClientRect(), b = im.getBoundingClientRect(), sr = document.querySelector("#hCat .cat-say").getBoundingClientRect();
   const inBox = (q) => q.left >= r.left - .6 && q.top >= r.top - .6 && q.right <= r.right + .6 && q.bottom <= r.bottom + .6;
-  g.name = im.getAttribute("href").replace(/^cat\/|\.webp$/g, ""); g.inside = inBox(b); g.left = +(b.left - r.left).toFixed(1); g.gap = +(r.bottom - b.bottom).toFixed(1); g.w = Math.round(b.width); g.sceneW = Math.round(r.width);
+  g.name = im.getAttribute("href").replace(/^st\/|\.webp$/g, ""); g.inside = inBox(b); g.left = +(b.left - r.left).toFixed(1); g.gap = +(r.bottom - b.bottom).toFixed(1); g.w = Math.round(b.width); g.sceneW = Math.round(r.width);
   g.fxOut = [...sc.querySelectorAll(".cat-hearts > *, .cat-zz text, .cat-bub")].filter((el) => !inBox(el.getBoundingClientRect())).length;
   const pic = new Image(); pic.src = im.getAttribute("href"); await pic.decode().catch(() => {});
   g.over = null;
@@ -134,10 +143,16 @@ const heroPic = (p) => p.evaluate(async () => {
     const d = x.getImageData(0, 0, c.width, c.height).data, k = b.width / c.width; let low = -1;
     for (let y = c.height - 1; y >= 0 && low < 0; y--) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 128) { const px = b.left + xx * k; if (px >= sr.left && px <= sr.right) { low = y; break; } }
     if (low >= 0) g.over = +((b.top + (low + 1) * k) - sr.top).toFixed(1);
+    let all = -1; for (let y = c.height - 1; y >= 0 && all < 0; y--) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 128) { all = y; break; }
+    if (all >= 0) g.low = +((r.bottom - (b.top + (all + 1) * k)) * 360 / r.width).toFixed(1); // tranh rộng 360 đơn vị vẽ; viền sóng trắng che từ 3,5 đơn vị tính từ mép dưới
   }
   moving.forEach((e) => (e.style.animation = ""));
   return g;
 }).catch((e) => ({ err: String(e).slice(0, 200) }));
+// hình dán trong tranh Hôm nay: đúng hình, nằm trọn trong tranh, phía trên dải ruy băng, không lẫn bản vẽ nét, không kèm chi tiết vẽ thêm (chữ z, bong bóng)
+const above = (h, name) => !!h && !h.err && h.name === name && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3 && h.fxOut === 0 && h.zz === 0 && h.bub === 0;
+// hình dán nửa người (ảnh gốc bị cắt phẳng ở đáy): dán sát đáy tranh, mép cắt khuất sau viền sóng trắng và dải ruy băng, không tràn sang hai bên
+const tucked = (h, name) => !!h && !h.err && h.name === name && h.imgs === 1 && h.vector === 0 && h.low !== undefined && h.low <= 3 && h.over !== null && h.over >= 6 && h.left >= 0 && h.left + h.w <= h.sceneW && h.fxOut === 0;
 const store = (p) => p.evaluate(() => Object.fromEntries([...window.__store]));
 const calls = (p) => p.evaluate(() => window.__calls);
 const tab = (p, v) => p.click(`.tab[data-v="${v}"]`);
@@ -237,25 +252,33 @@ async function finish() {
 // ---------- 19. Mèo Tám cắt từ ảnh: bộ ảnh tải kèm trang, đúng dáng theo tình huống, tự quay về bản vẽ nét khi ảnh hỏng ----------
 async function sec19() {
   const DAY = "2026-12-10T13:00:00Z", NIGHT = "2026-12-10T22:30:00Z";
-  const NAMES = ["stretch", "nap", "notebook", "treat", "f1", "f2", "f3", "face"];
+  const NAMES = ["suit", "back", "heart", "haha", "run", "hug", "baby", "peek", "look", "clap", "fly", "squish", "welcome", "startle", "confident", "face"];
   const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
-  const reopen = async (p, hash = "#home") => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900); };
-  const state = (p) => p.evaluate(() => ({ mode: document.documentElement.dataset.cat || "", imgs: document.querySelectorAll("image.cat-img").length, catk: document.querySelectorAll("svg[data-catk]").length, heads: document.querySelectorAll(".cat-head").length,
+  const reopen = async (p, hash = "#home") => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(900); };
+  const state = (p) => p.evaluate(() => ({ mode: document.documentElement.dataset.cat || "", imgs: document.querySelectorAll("image.cat-img").length, catk: document.querySelectorAll("svg[data-catk]").length, heads: document.querySelectorAll(".cat-head").length, bad: document.querySelectorAll("image.cat-img[data-bad]").length,
     hero: !!document.querySelector("#hCat svg.scene .cat-head"), heroImg: document.querySelector("#hCat svg.scene image.cat-img")?.getAttribute("href") || "", say: document.querySelector("#hCat .cat-say")?.textContent.trim() || "" }));
+  const tries = (p, file, code) => p.catReq.filter(([n, c]) => n === file && c === code).length;
   const errs0 = errors.length;
 
-  // --- mã nguồn: bảng ảnh của app, không nhúng ảnh vào trang ---
+  // --- mã nguồn: bảng ảnh của app, không nhúng ảnh vào trang, không ghi tên thương hiệu của nhân vật ---
   const tm = HTML.match(/const CAT_IMG = (\{[^;]*\});/);
   const table = tm ? new Function("return " + tm[1])() : {};
-  check("Mèo ảnh: app khai báo đúng 8 ảnh (4 dáng cắt rời, 3 khung phim, 1 mặt) kèm kích thước", Object.keys(table).sort().join() === [...NAMES].sort().join() && Object.values(table).every((v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= 100)), JSON.stringify(table));
-  const refs = [...new Set((HTML.match(/["'`(]\/?(?:https?:[^"'`)]*)?cat\/[\w${}.-]+\.webp/g) || []))];
-  check("Mèo ảnh: trang chỉ trỏ tới ảnh bằng đường dẫn tương đối cat/<tên>.webp, không nhúng dữ liệu ảnh (kho mã không chứa ảnh)", refs.length >= 1 && refs.every((r) => /^["'`(]cat\//.test(r)) && !/data:image\/(png|jpe?g|webp|gif|avif)/i.test(HTML) && !/;base64,/.test(HTML), JSON.stringify(refs));
+  check("Hình dán: app khai báo đúng 16 ảnh (15 hình dán cắt rời, 1 mặt tròn làm ảnh đại diện) kèm kích thước", Object.keys(table).sort().join() === [...NAMES].sort().join() && Object.values(table).every((v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= 100)), JSON.stringify(table));
+  const refs = [...new Set((HTML.match(/["'`(]\/?(?:https?:[^"'`)]*)?st\/[\w${}.-]+\.webp/g) || []))];
+  check("Hình dán: trang chỉ trỏ tới ảnh bằng đường dẫn tương đối st/<tên>.webp, không nhúng dữ liệu ảnh (kho mã không chứa ảnh)", refs.length >= 1 && refs.every((r) => /^["'`(]st\//.test(r)) && !/data:image\/(png|jpe?g|webp|gif|avif)/i.test(HTML) && !/;base64,/.test(HTML), JSON.stringify(refs));
+  // BRAND_WORDS="từ1,từ2": các từ không được có trong trang (tên bộ truyện, tên nhân vật gốc của bộ hình dán); không đặt thì bỏ qua bài thử này
+  const words = (process.env.BRAND_WORDS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  if (words.length) { const low = HTML.toLowerCase(), hit = words.filter((x) => low.includes(x)); check("Hình dán: trang không ghi tên bộ truyện hay tên nhân vật gốc (chữ, chú thích, thẻ tìm kiếm)", hit.length === 0, `${hit.length}/${words.length} từ bị cấm có trong trang`); }
 
   // --- ảnh không tải được ngay từ đầu: rớt mạng, không có tệp, nội dung không phải ảnh ---
-  for (const [how, label] of [["abort", "rớt mạng khi tải ảnh"], ["404", "máy chủ không có tệp ảnh"], ...(PIC ? [] : [["", "máy chủ trả về trang web thay cho ảnh"]])]) {
+  for (const [how, label, code] of [["abort", "rớt mạng khi tải ảnh", 0], ["404", "máy chủ không có tệp ảnh", 404], ...(PIC ? [] : [["", "máy chủ trả về trang web thay cho ảnh", 200]])]) {
     const p = await open({ seed: true, clock: DAY, cat: how });
     const st = await state(p);
     check(`Mèo dự phòng (${label}): app tự chuyển sang bản vẽ nét, không còn ô ảnh trống`, st.mode === "svg" && st.imgs === 0 && st.catk === 0 && st.hero && /Hôm nay học gì nè/.test(st.say), JSON.stringify(st));
+    // mỗi hình được thử tải một lần lúc mở app; hình nào hỏng thì thử lại một lần sau chừng 1,2 giây; lần thử lại đầu tiên vẫn hỏng thì app chuyển sang bản vẽ nét và thôi không thử các hình còn lại
+    // (hình đang hiện ở tranh Hôm nay có thể có thêm một yêu cầu của chính nó)
+    const per = NAMES.map((n) => p.catReq.filter(([f, c]) => f === n + ".webp" && c === code).length), sum = per.reduce((x, y) => x + y, 0);
+    check(`Mèo dự phòng (${label}): ảnh hỏng chỉ được thử tải lại một lần rồi thôi, không thử mãi`, Math.min(...per) >= 1 && Math.max(...per) <= 3 && per.some((k) => k >= 2) && sum <= 34 && p.catReq.every(([, c]) => c === code), JSON.stringify(per));
     await p.click("#hCat"); await p.waitForTimeout(250);
     const g = await catGeom(p, "#sheetRoot .sc-cat svg.cat-idle");
     check(`Mèo dự phòng (${label}): bảng điểm vẽ mèo nét đầy đủ, trọn trong khung`, drawn(g) && g.eyes === 2, JSON.stringify(g));
@@ -271,59 +294,94 @@ async function sec19() {
     await p.close();
   }
 
+  // --- dừng sớm một phiên thường (không nghiêm): bảng kết quả vẫn khen ---
+  {
+    const e = await open({ seed: true, clock: DAY });
+    await e.click("#hStart"); await e.waitForTimeout(400);
+    await e.clock.fastForward("12:00"); await e.waitForTimeout(400);
+    await e.click("#fStop"); await e.waitForTimeout(300);
+    check("Dừng sớm phiên thường: hỏi lại trước khi dừng, có nói đã tập trung 12 phút", /Dừng sớm\?/.test(await txt(e, "#sheetRoot")) && /Bạn đã tập trung 12 phút/.test(await txt(e, "#sheetRoot")), await txt(e, "#sheetRoot"));
+    await e.click("#cfYes"); await e.waitForTimeout(600);
+    const sh = await txt(e, "#sheetRoot");
+    check("Dừng sớm phiên thường sau 12 phút: bảng kết quả ghi đã dừng, 12 phút vẫn được tính", /Đã dừng phiên tập trung/.test(sh) && /12 phút/.test(sh), sh.slice(0, 200));
+    if (PIC) { const g = await picGeom(e, "#sheetRoot .sc-cat svg.cat-happy"); check("Hình dán (dừng sớm phiên thường): hình bắn tim hiện trọn trong khung, đúng tỉ lệ ảnh gốc", shown(g, "heart"), JSON.stringify(g)); }
+    else { const g = await catGeom(e, "#sheetRoot .sc-cat svg.cat-happy"); check("Mèo (dừng sớm phiên thường): mèo vui vẽ nét trọn trong khung", drawn(g), JSON.stringify(g)); }
+    await e.close();
+  }
+
   if (PIC) {
-    // --- có bộ ảnh: tải đủ 8 tệp, kích thước khớp bảng của app ---
-    const files = NAMES.map((n) => [n, fs.existsSync(path.join(CAT_DIR, n + ".webp")) ? fs.statSync(path.join(CAT_DIR, n + ".webp")).size : 0]);
+    // --- có bộ hình dán: tải đủ 16 tệp, kích thước khớp bảng của app ---
+    const files = NAMES.map((n) => [n, fs.existsSync(path.join(ST_DIR, n + ".webp")) ? fs.statSync(path.join(ST_DIR, n + ".webp")).size : 0]);
     const total = files.reduce((a, [, b]) => a + b, 0);
-    check("Mèo ảnh: đủ 8 tệp WebP, mỗi tệp dưới 120 kB, cả bộ dưới 400 kB", files.every(([, b]) => b > 2000 && b < 120000) && total < 400000, JSON.stringify(files) + " = " + total);
+    check("Hình dán: đủ 16 tệp WebP, mỗi tệp dưới 80 kB, cả bộ dưới 800 kB", files.every(([, b]) => b > 2000 && b < 80000) && total < 800000, JSON.stringify(files) + " = " + total);
     const p = await open({ seed: true, clock: DAY });
     const st = await state(p), got = [...new Set(p.catReq.filter(([, code]) => code === 200).map(([n]) => n))].sort();
-    check("Mèo ảnh: lúc mở app tải đủ 8 ảnh từ thư mục cat/ của chính trang, rồi bật chế độ mèo ảnh", st.mode === "img" && got.join() === NAMES.map((n) => n + ".webp").sort().join() && p.catReq.every(([, code]) => code === 200), JSON.stringify(st) + " | " + JSON.stringify(p.catReq));
-    check("Mèo ảnh: tranh Hôm nay dùng mèo trong ảnh (dáng vươn vai), không còn bản vẽ nét nào trên trang", st.heroImg === "cat/stretch.webp" && st.heads === 0 && !st.hero, JSON.stringify(st));
-    const nat = await p.evaluate(async (names) => { const o = {}; for (const n of names) { const im = new Image(); im.src = `cat/${n}.webp`; await im.decode().catch(() => {}); o[n] = [im.naturalWidth, im.naturalHeight]; } return o; }, NAMES);
-    check("Mèo ảnh: kích thước thật của từng ảnh khớp bảng trong app (nên không ảnh nào bị méo)", NAMES.every((n) => table[n] && nat[n][0] === table[n][0] && nat[n][1] === table[n][1]), JSON.stringify(nat));
+    check("Hình dán: lúc mở app tải đủ 16 ảnh từ thư mục st/ của chính trang, rồi bật chế độ hình dán", st.mode === "img" && got.join() === NAMES.map((n) => n + ".webp").sort().join() && p.catReq.every(([, code]) => code === 200), JSON.stringify(st) + " | " + JSON.stringify(p.catReq));
+    check("Hình dán: tranh Hôm nay dùng hình dán (giơ tay quyết tâm), không còn bản vẽ nét nào trên trang", st.heroImg === "st/suit.webp" && st.heads === 0 && !st.hero && st.bad === 0, JSON.stringify(st));
+    const nat = await p.evaluate(async (names) => { const o = {}; for (const n of names) { const im = new Image(); im.src = `st/${n}.webp`; await im.decode().catch(() => {}); o[n] = [im.naturalWidth, im.naturalHeight]; } return o; }, NAMES);
+    check("Hình dán: kích thước thật của từng ảnh khớp bảng trong app (nên không ảnh nào bị méo)", NAMES.every((n) => table[n] && nat[n][0] === table[n][0] && nat[n][1] === table[n][1]), JSON.stringify(nat));
 
-    // --- ảnh hỏng giữa chừng (đã vẽ ra rồi mới lỗi): mọi con mèo đang hiện đổi sang bản vẽ nét, các màn sau cũng vậy ---
+    // --- ảnh hỏng giữa chừng (đã vẽ ra rồi mới lỗi): mọi nhân vật đang hiện đổi sang bản vẽ nét, các màn sau cũng vậy ---
     await p.click("#hCat"); await p.waitForTimeout(250);
     const b4 = await state(p);
     await p.evaluate(() => document.querySelector("#sheetRoot image.cat-img").dispatchEvent(new Event("error")));
     await p.waitForTimeout(150);
     const af = await state(p), g = await catGeom(p, "#sheetRoot .sc-cat svg.cat-idle");
-    check("Mèo dự phòng (ảnh hỏng giữa chừng): mèo ở tranh Hôm nay và ở bảng đang mở cùng đổi sang bản vẽ nét", b4.imgs === 2 && b4.catk === 2 && af.mode === "svg" && af.imgs === 0 && af.catk === 0 && af.heads === 2 && af.hero && drawn(g), JSON.stringify(b4) + " → " + JSON.stringify(af) + " | " + JSON.stringify(g));
+    check("Mèo dự phòng (ảnh hỏng giữa chừng): nhân vật ở tranh Hôm nay và ở bảng đang mở cùng đổi sang bản vẽ nét", b4.imgs === 2 && b4.catk === 2 && af.mode === "svg" && af.imgs === 0 && af.catk === 0 && af.heads === 2 && af.hero && drawn(g), JSON.stringify(b4) + " → " + JSON.stringify(af) + " | " + JSON.stringify(g));
     await p.keyboard.press("Escape"); await p.waitForTimeout(200);
     await p.click("#hCat"); await p.waitForTimeout(250);
     const later = await state(p);
-    check("Mèo dự phòng (ảnh hỏng giữa chừng): các lần vẽ sau vẫn là bản vẽ nét, không lẫn hai kiểu mèo", later.imgs === 0 && later.catk === 0 && later.heads === 2, JSON.stringify(later));
+    check("Mèo dự phòng (ảnh hỏng giữa chừng): các lần vẽ sau vẫn là bản vẽ nét, không lẫn hai kiểu nhân vật", later.imgs === 0 && later.catk === 0 && later.heads === 2, JSON.stringify(later));
     await p.keyboard.press("Escape"); await p.waitForTimeout(150);
     await reopen(p);
     const again = await state(p);
-    check("Mèo ảnh: mở lại app thì thử tải ảnh lại và dùng mèo ảnh như thường", again.mode === "img" && again.heads === 0 && again.heroImg === "cat/stretch.webp", JSON.stringify(again));
+    check("Hình dán: mở lại app thì thử tải ảnh lại và dùng hình dán như thường", again.mode === "img" && again.heads === 0 && again.heroImg === "st/suit.webp", JSON.stringify(again));
     await p.close();
 
-    // --- thiếu đúng một tệp: cả app dùng bản vẽ nét cho đồng bộ ---
-    const q = await open({ seed: true, clock: DAY, cat: "no:f3.webp" });
+    // --- thiếu đúng một tệp (hình chưa dùng tới ở màn đang mở): cả app dùng bản vẽ nét cho đồng bộ ---
+    const q = await open({ seed: true, clock: DAY, cat: "no:clap.webp" });
     const sq = await state(q);
-    check("Mèo dự phòng (thiếu một ảnh khung phim): cả app dùng bản vẽ nét, không màn nào bị trống mèo", sq.mode === "svg" && sq.imgs === 0 && sq.catk === 0 && sq.hero && q.catReq.some(([n, code]) => n === "f3.webp" && code === 404), JSON.stringify(sq) + " | " + JSON.stringify(q.catReq));
+    check("Mèo dự phòng (thiếu một hình dán): thử tải lại một lần rồi cả app dùng bản vẽ nét, không màn nào bị trống nhân vật", sq.mode === "svg" && sq.imgs === 0 && sq.catk === 0 && sq.hero && tries(q, "clap.webp", 404) === 2, JSON.stringify(sq) + " | " + JSON.stringify(q.catReq.filter(([n]) => n === "clap.webp")));
     await q.close();
 
-    // --- màn hẹp 320 px: bốn tình huống của tranh Hôm nay ---
+    // --- một tệp đứt ở lần tải đầu, tải lại thì được: vẫn dùng hình dán, hình đang hiện được vẽ lại ---
+    const o = await open({ seed: true, clock: DAY, cat: "once:suit.webp" });
+    const so = await state(o);
+    const dec = await o.$eval("#hCat image.cat-img", (im) => (typeof im.decode === "function" ? im.decode().then(() => "ok", () => "hỏng") : "không đo được")).catch((e) => String(e).slice(0, 80));
+    check("Hình dán (một ảnh đứt ở lần tải đầu): app thử tải lại, vẫn dùng hình dán, hình ở tranh Hôm nay hiện ra bình thường", so.mode === "img" && so.heads === 0 && so.bad === 0 && so.heroImg === "st/suit.webp" && dec === "ok" && tries(o, "suit.webp", 0) >= 1 && tries(o, "suit.webp", 200) >= 1, JSON.stringify(so) + " | " + dec + " | " + JSON.stringify(o.catReq.filter(([n]) => n === "suit.webp")));
+    const hid = await o.evaluate(() => { const im = document.querySelector("#hCat image.cat-img"); im.setAttribute("data-bad", "1"); const v = getComputedStyle(im).visibility; im.removeAttribute("data-bad"); return v + "→" + getComputedStyle(im).visibility; });
+    check("Hình dán: ảnh đang chờ tải lại thì ẩn đi, không hiện biểu tượng ảnh hỏng", hid === "hidden→visible", hid);
+    await o.close();
+
+    // --- màn hẹp 320 px: các tình huống của tranh Hôm nay ---
     const w = await open({ seed: true, clock: DAY, width: 320, height: 640 });
-    const h1 = await heroPic(w);
+    const h0 = await heroPic(w);
+    await setStore(w, { "data/users/u1/stats": { days: { "2026-12-10": { f: 12, x: 1 } } } }); await reopen(w);
+    const h19 = await heroPic(w);
     await setStore(w, { "data/users/u1/stats": { days: { "2026-12-10": { f: 25 } } } }); await reopen(w);
-    const h2 = await heroPic(w);
+    const h60 = await heroPic(w);
+    await setStore(w, { "data/users/u1/stats": { days: { "2026-12-10": { f: 25, r: 10, p: 1 } } } }); await reopen(w);
+    const h100 = await heroPic(w);
     await w.click("#hStart"); await w.waitForTimeout(300); await w.click('#v-focus [data-go="home"]'); await w.waitForTimeout(1200);
-    const h3 = await heroPic(w);
-    check("Mèo ảnh 320 px: dáng vươn vai và dáng nằm trên vở nằm trọn trong tranh, phía trên dải ruy băng", !!h1 && h1.name === "stretch" && h1.inside && h1.over <= -3 && !!h3 && h3.name === "notebook" && h3.inside && h3.over <= -3, JSON.stringify(h1) + " | " + JSON.stringify(h3));
-    check("Mèo ảnh 320 px: cận cảnh thưởng bánh áp sát mép trái và mép dưới tranh, tim không tràn khỏi tranh", !!h2 && h2.name === "treat" && h2.inside && Math.abs(h2.left) <= 1 && Math.abs(h2.gap) <= 1 && h2.fxOut === 0, JSON.stringify(h2));
-    check("Mèo ảnh 320 px: không tràn ngang", (await overflow(w)) <= 0);
+    const hRun = await heroPic(w);
+    check("Hình dán 320 px: hình giơ tay quyết tâm (0 điểm), hình 'tớ về rồi đây' (19 điểm) và hình chạy bộ (đang tập trung) nằm trọn trong tranh, phía trên dải ruy băng", above(h0, "suit") && above(h19, "back") && above(hRun, "run"), JSON.stringify(h0) + " | " + JSON.stringify(h19) + " | " + JSON.stringify(hRun));
+    check("Hình dán 320 px: hình bắn tim (60 điểm) nằm trọn trong tranh, hai chùm tim hai bên không tràn khỏi tranh", above(h60, "heart") && h60.hearts === 2, JSON.stringify(h60));
+    check("Hình dán 320 px: hình cười ha ha (100 điểm, nửa người) dán sát đáy tranh, mép cắt khuất sau viền sóng và dải ruy băng", tucked(h100, "haha"), JSON.stringify(h100));
+    check("Hình dán 320 px: không tràn ngang", (await overflow(w)) <= 0);
     await w.close();
     const wn = await open({ seed: true, clock: NIGHT, width: 320, height: 640 });
-    const h4 = await heroPic(wn);
-    check("Mèo ảnh 320 px ban đêm: mèo ngủ nằm trọn trong tranh, phía trên dải ruy băng, chữ z không tràn", !!h4 && h4.name === "nap" && h4.inside && h4.over <= -3 && h4.zz === 3 && h4.fxOut === 0, JSON.stringify(h4));
+    const hN = await heroPic(wn);
+    check("Hình dán 320 px ban đêm: hình ôm nhau ngủ nằm trọn trong tranh, phía trên dải ruy băng", above(hN, "hug"), JSON.stringify(hN));
     await wn.close();
 
+    // --- màn rộng (máy tính bảng, cột nội dung 680 px): hình nửa người vẫn không lộ mép cắt ---
+    const t = await open({ seed: true, clock: DAY, width: 820, height: 1100, mobile: false });
+    await setStore(t, { "data/users/u1/stats": { days: { "2026-12-10": { f: 25, r: 10, p: 1 } } } }); await reopen(t);
+    const hT = await heroPic(t);
+    check("Hình dán màn rộng 820 px: hình cười ha ha vẫn dán sát đáy tranh, mép cắt khuất sau viền sóng và dải ruy băng", tucked(hT, "haha") && hT.sceneW > 500, JSON.stringify(hT));
+    await t.close();
   }
-  check("Mèo: không có lỗi JavaScript nào trong các bài thử mèo ảnh / mèo dự phòng", errors.length === errs0, errors.slice(errs0, errs0 + 6).join(" | "));
+  check("Nhân vật: không có lỗi JavaScript nào trong các bài thử hình dán / mèo dự phòng", errors.length === errs0, errors.slice(errs0, errs0 + 6).join(" | "));
 }
 
 // ---------- 18. Lịch: dữ liệu kho bị khoá, nhiều máy, đồng bộ .ics, dải báo kỳ thi, chẩn đoán hộp mail ----------
@@ -340,7 +398,7 @@ async function sec18() {
   const withAgenda = async (items, o = {}) => {
     const p = await open(o);
     await p.evaluate((items) => sessionStorage.setItem("__store", JSON.stringify([["data/users/u1/agenda", { items }]])), items);
-    await p.reload({ waitUntil: "load" }); await p.waitForTimeout(600);
+    await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(600);
     return p;
   };
   const bar = (p) => p.$eval("#hExam", (e) => ({ hidden: e.hidden, cls: e.className, t: e.textContent.replace(/\s+/g, " ").trim(), aria: e.getAttribute("aria-label") || "" }));
@@ -423,7 +481,7 @@ async function sec18() {
     await resume(p);
     st = await store(p);
     check("Ghi lỗi: mở lại app thì ghi bù vào kho", st[AG].items.some((a) => a.title === "Rattrapage de TP") && st[AG].items.some((a) => a.id === "r3"));
-    await p.reload({ waitUntil: "load" }); await p.waitForTimeout(600);
+    await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(600);
     await tab(p, "agenda");
     const after = await txt(p, "#aList");
     check("Tải lại: lịch đã trộn vẫn đầy đủ", ["Rattrapage de TP", "Forum des métiers", "Réunion de rentrée", "Oral d'anglais", "Sortie labo", "nộp lại"].every((x) => after.includes(x)) && !after.includes("Partiel de Physique"), after.slice(0, 300));
@@ -513,7 +571,7 @@ async function sec18() {
     await p.click("#evAdd"); await p.waitForTimeout(300);
     st = await store(p);
     check("Đồng bộ thời khoá biểu: 4 buổi vào lịch, mỗi buổi một ngày", new Set(st[AG].items.filter((a) => a.title === "TD Électronique").map((a) => a.date)).size === 4);
-    await p.reload({ waitUntil: "load" }); await p.waitForTimeout(600);
+    await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(600);
     await tab(p, "home");
     b = await bar(p);
     check("Tải lại sau khi đồng bộ: dải báo thi lấy kỳ thi gần nhất (TP noté, còn 9 ngày) và báo còn 1 kỳ thi nữa", /còn9ngày/.test(b.t.replace(/ /g, "")) && /TP noté de physique/.test(b.t) && /\+1/.test(b.t) && /Còn 1 kỳ thi nữa/.test(b.aria), JSON.stringify(b));
@@ -588,7 +646,7 @@ async function sec18() {
     await tab(p, "inbox");
     check("Mail: Hộp thư cũng hiện lời nhắc", await vis(p, "#mList .mail-hint"));
     await lookAt(p, "Hộp thư khi Gmail không có mail trường");
-    await p.reload({ waitUntil: "load" }); await p.waitForTimeout(700);
+    await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(700);
     await tab(p, "home");
     check("Mail: lời nhắc còn nguyên sau khi tải lại", (await vis(p, "#hMail .mail-hint")) && (await store(p))["data/users/u1/mail"]?.diag?.none === true);
     await p.evaluate(() => (window.__cfg.noMail = false));
@@ -652,6 +710,8 @@ async function sec18() {
     check("Hôm nay: hạn nộp ngày mai thành việc nên làm ngay", /Hạn nộp ngày mai: Compte rendu TP 2/.test(await txt(p, "#hNow")), await txt(p, "#hNow"));
     await p.click('#hNow [data-act="focus-task"]'); await p.waitForTimeout(150);
     check("Việc nên làm: Tập trung làm mở đồng hồ với mục tiêu điền sẵn", (await vis(p, "#v-focus")) && (await p.inputValue("#fGoal")) === "Compte rendu TP 2");
+    if (PIC) { const g = await picGeom(p, "#fCat svg.cat-idle"); check("Hình dán (màn chọn phiên tập trung, chưa chạy): hình bay đi hiện trọn trong khung, đúng tỉ lệ ảnh gốc", shown(g, "fly"), JSON.stringify(g)); }
+    else check("Tập trung (chưa chạy): mèo vẽ nét ngồi chờ", await vis(p, "#fCat svg.cat-idle .cat-head"));
     await p.click('#v-focus [data-go="home"]');
     await p.click('#hNow [data-act="ev-guide"]'); await p.waitForTimeout(900);
     check("Việc nên làm: Hướng dẫn chia nhỏ việc", (await sheetOpen(p)) && (await vis(p, "#gdOut")));
@@ -677,7 +737,7 @@ async function sec18() {
     check("Lịch: kế hoạch ôn thi hiện markdown thật", await p.$eval("#planOut", (e) => !!e.querySelector("h2, strong")));
     await lookAt(p, "kế hoạch ôn thi");
     await p.keyboard.press("Escape"); check("Sheet: phím Esc đóng", !(await sheetOpen(p)));
-    await p.reload({ waitUntil: "load" }); await p.waitForTimeout(600);
+    await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(600);
     const st = await store(p);
     check("Tải lại: thay đổi lịch vẫn còn", !st["data/users/u1/agenda"].items.some((a) => a.id === "e2"));
     await p.close();
@@ -756,7 +816,7 @@ async function sec18() {
     check("Lỗi giới hạn: ô nhập không bị kẹt", await vis(q, "#sendBtn"));
     // lịch sử dài
     await q.evaluate(() => { const t = []; for (let i = 0; i < 40; i++) t.push({ role: i % 2 ? "assistant" : "user", content: "msg " + i }); window.__store.set("data/users/u1/chat-c1", { turns: t }); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); const c = JSON.parse(sessionStorage.getItem("__cfg")); delete c.sampleFail; sessionStorage.setItem("__cfg", JSON.stringify(c)); });
-    await q.reload({ waitUntil: "load" }); await q.waitForTimeout(500);
+    await q.reload({ waitUntil: "load" }); await catReady(q); await q.waitForTimeout(500);
     await q.evaluate(() => { location.hash = "#study"; }); await q.waitForTimeout(100);
     await q.click(".course-card"); await q.fill("#chatIn", "Résume"); await q.click("#sendBtn"); await q.waitForSelector("#sendBtn:not([hidden])", { timeout: 6000 });
     const s = (await calls(q)).filter((x) => x.kind === "sample").pop();
@@ -785,7 +845,7 @@ async function sec18() {
     await p.keyboard.press("Space"); await p.keyboard.press("3");
     await p.waitForTimeout(200);
     check("Phiên ôn: hoàn thành → màn chúc mừng", await vis(p, "#sDone"));
-    if (PIC) { const g5 = await picGeom(p, "#sDoneMascot svg.cat-five"); check("Mèo ảnh (ôn xong): khung phim đập tay hiện trọn trong khung, đúng tỉ lệ ảnh gốc, có tim và sao", shown(g5, "f3") && g5.hearts === 1, JSON.stringify(g5)); }
+    if (PIC) { const g5 = await picGeom(p, "#sDoneMascot svg.cat-five"); check("Hình dán (ôn xong): hình vỗ tay chúc mừng hiện trọn trong khung, đúng tỉ lệ ảnh gốc", shown(g5, "clap") && g5.hearts === 0 && g5.bub === 0, JSON.stringify(g5)); }
     else check("Mèo (ôn xong): mèo vui vẽ nét chúc mừng", await vis(p, "#sDoneMascot svg.cat-happy .cat-head"));
     await lookAt(p, "màn ôn xong");
     const st = await store(p);
@@ -922,7 +982,7 @@ async function sec18() {
     await q.close();
     const r = await open({ seed: true });
     await r.evaluate(() => localStorage.setItem("cur", "c1"));
-    await r.goto("https://app.test/#course", { waitUntil: "load" }); await r.reload({ waitUntil: "load" }); await r.waitForTimeout(800);
+    await r.goto("https://app.test/#course", { waitUntil: "load" }); await r.reload({ waitUntil: "load" }); await catReady(r); await r.waitForTimeout(800);
     check("Mở thẳng #course: vào lại tài liệu đang học", await vis(r, "#v-course"));
     await r.goto("https://app.test/#session", { waitUntil: "load" }); await r.waitForTimeout(500);
     check("Mở thẳng #session: về Ôn tập", await vis(r, "#v-review"));
@@ -952,7 +1012,7 @@ async function sec18() {
     check("Tập trung: phiên đang chạy được lưu kèm mục tiêu và việc chợt nhớ", st["data/users/u1/focus"]?.subject === "free" && st["data/users/u1/focus"].dur === 15 && st["data/users/u1/focus"].goal === "Làm xong bài 2 TD" && st["data/users/u1/focus"].notes?.[0] === "Nhắn nhóm TP", JSON.stringify(st["data/users/u1/focus"]));
     await p.click('#v-focus [data-go="home"]'); await p.waitForTimeout(1100);
     check("Nút Tập trung: hiện 'Đang tập trung' và thời gian còn lại", /Đang tập trung/.test(await txt(p, "#wFocus")) && /1[45]:\d\d/.test(await txt(p, "#wFocus [data-left]")));
-    await p.reload({ waitUntil: "load" }); await p.waitForTimeout(800);
+    await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(800);
     check("Tải lại: phiên tập trung vẫn tiếp tục", /Đang tập trung/.test(await txt(p, "#wFocus")));
     await p.click("#wFocus"); await p.click("#fStop");
     check("Dừng sớm (< 5 phút): hỏi lại trước khi dừng", /Cố thêm chút nữa/.test(await txt(p, "#sheetRoot")));
@@ -961,7 +1021,7 @@ async function sec18() {
     check("Dừng sớm: xoá phiên đang chạy", !st["data/users/u1/focus"]?.endAt);
     const now = NOW();
     await setStore(p, { "data/users/u1/focus": { subject: "free", start: now - 26 * 60000, endAt: now - 60000, dur: 25, goal: "Ôn chương 2", notes: ["Mua pin máy tính"] } });
-    await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900);
+    await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(900);
     const sh = await txt(p, "#sheetRoot");
     check("Hoàn thành: mở lại app thì báo đã xong 25 phút (không có ✦)", /Hoàn thành phiên tập trung/.test(sh) && /25 phút/.test(sh) && !/✦/.test(sh), sh.slice(0, 200));
     check("Hoàn thành: hỏi mục tiêu phiên đã xong chưa", /Ôn chương 2/.test(sh) && (await vis(p, '#sheetRoot [data-goal="done"]')));
@@ -990,7 +1050,7 @@ async function sec18() {
     const q = await open({ seed: true });
     const cards = Array.from({ length: 10 }, (_, i) => ({ id: "x" + i, front: "Q" + i, back: "A" + i, mnemonic: "", ef: 2.5, interval: 0, reps: 0, lapses: 0, due: today() }));
     await setStore(q, { "data/users/u1/deck-francais": { cards }, "data/users/u1/stats": { days: { [today()]: { r: 0, m: 0, f: 25 } } } });
-    await q.reload({ waitUntil: "load" }); await q.waitForTimeout(700);
+    await q.reload({ waitUntil: "load" }); await catReady(q); await q.waitForTimeout(700);
     await q.click("#hCat"); await q.click('#sheetRoot [data-act="review-all"]');
     for (let i = 0; i < 10; i++) { await q.keyboard.press("Space"); await q.keyboard.press("3"); }
     await q.waitForTimeout(200);
@@ -1007,7 +1067,7 @@ async function sec18() {
     check(`Mục tiêu: 3/3, điểm 100, đủ 5 trái tim, mèo ${late ? "ngủ vì đã khuya" : "vui"}`, /Mục tiêu3\/3/.test(await txt(q, "#hStats")) && /Điểm100/.test(await txt(q, "#hStats")) && (await q.getAttribute("#hCat", "data-lvl")) === "100" && (await q.$$eval("#hCat .heart-on", (l) => l.length === 5 && l.every((x) => x.style.width === "100%"))) && (await vis(q, late ? "#hCat svg.cat-sleep" : "#hCat svg.cat-happy")), await txt(q, "#hStats"));
     check("Đủ 3 mục tiêu: hạn nộp ngày mai vẫn được nhắc trước", /Hạn nộp ngày mai/.test(await txt(q, "#hNow")), await txt(q, "#hNow"));
     await q.evaluate(() => { const k = "data/users/u1/agenda", a = window.__store.get(k); a.items.forEach((x) => (x.done = true)); window.__store.set(k, a); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); });
-    await q.reload({ waitUntil: "load" }); await q.waitForTimeout(700);
+    await q.reload({ waitUntil: "load" }); await catReady(q); await q.waitForTimeout(700);
     check("Đủ 3 mục tiêu, hết hạn gần: việc nên làm là nghỉ ngơi", /Xong 3 mục tiêu hôm nay/.test(await txt(q, "#hNow")) && !(await q.$("#hNow .now-acts")), await txt(q, "#hNow"));
     await q.click("#hStreak");
     check("Lịch nhiệt: hôm nay có viền vàng", await q.$eval("#sheetRoot .heat i.today", (e) => e.classList.contains("gold")));
@@ -1017,7 +1077,7 @@ async function sec18() {
     const r = await open({ seed: true });
     const mature = Array.from({ length: 10 }, (_, i) => ({ id: "m" + i, front: "Q" + i, back: "A" + i, ef: 2.5, interval: i < 8 ? 30 : 4, reps: 4, lapses: 0, due: "2099-01-01" }));
     await setStore(r, { "data/users/u1/atoms": { list: { free: { min: 60, n: 2 } } }, "data/users/u1/deck-c1": { cards: mature } });
-    await r.reload({ waitUntil: "load" }); await r.waitForTimeout(700);
+    await r.reload({ waitUntil: "load" }); await catReady(r); await r.waitForTimeout(700);
     await r.click('.home [data-go="stats"]'); await r.click('#v-stats [data-go="prog"]');
     check("Tiến độ: tổng 1 giờ tập trung, không còn cấp độ", /Tổng 1 giờ tập trung/.test(await txt(r, "#pgLevel")) && !/Cấp/.test(await txt(r, "#pgLevel")), await txt(r, "#pgLevel"));
     check("Chậu cây: 8/10 thẻ đã thuộc → Sắp nở", /Sắp nở/.test(await txt(r, "#pgList .pg-card:first-child")) && /8\/10 đã thuộc/.test(await txt(r, "#pgList")), await txt(r, "#pgList .pg-card:first-child"));
@@ -1077,7 +1137,7 @@ async function sec18() {
     // thống kê sau một phiên đã hoàn thành
     const now = NOW();
     await setStore(p, { "data/users/u1/focus": { subject: "c1", start: now - 26 * 60000, endAt: now - 60000, dur: 25 } });
-    await p.goto("https://app.test/#home", { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900);
+    await p.goto("https://app.test/#home", { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(900);
     await p.keyboard.press("Escape");
     st = await store(p);
     check("Nhật ký phiên: lưu phiên vừa xong", st["data/users/u1/sessions"]?.list?.length === 1 && st["data/users/u1/sessions"].list[0].m === 25);
@@ -1107,7 +1167,7 @@ async function sec18() {
   // ---------- 14. Không màn chờ, dữ liệu trò chơi cũ, đồng hồ tập trung ----------
   {
     const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
-    const reopen = async (p, hash) => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(700); };
+    const reopen = async (p, hash) => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(700); };
     // không có màn chờ: vào thẳng Hôm nay khi dữ liệu còn đang tải, tải xong tự cập nhật
     const s0 = await open({ cfg: { slowDb: 1600 } });
     check("Không có màn chờ: vào thẳng Hôm nay khi dữ liệu đang tải", !(await s0.$("#splash")) && (await vis(s0, "#v-home")) && (await vis(s0, "#wLcd svg")));
@@ -1127,8 +1187,8 @@ async function sec18() {
     await setStore(p, { "data/users/u1/focus": { subject: "free", start: now - 10 * 60000, endAt: now + 15 * 60000, dur: 25 } });
     await reopen(p, "#focus"); await p.waitForTimeout(1200);
     check("Tập trung: đồng hồ LCD lớn và lời nhắc ghi việc chợt nhớ", (await vis(p, "#fTime svg.lcd-svg")) && /ghi vào sổ/.test(await txt(p, "#fElem")));
-    check(PIC ? "Tập trung: khung phim mèo ngủ gục trên vở hiện cùng khi phiên đang chạy" : "Tập trung: mèo đeo kính nằm đọc vở học cùng khi phiên đang chạy", await vis(p, "#fCat svg.cat-study"));
-    if (PIC) { const g = await picGeom(p, "#fCat svg.cat-study"); check("Mèo ảnh (khung phim ngủ gục trên vở): ảnh hiện trọn trong khung, đúng tỉ lệ ảnh gốc", shown(g, "f2"), JSON.stringify(g)); }
+    check(PIC ? "Tập trung: hình dán chạy bộ hiện cùng khi phiên đang chạy" : "Tập trung: mèo đeo kính nằm đọc vở học cùng khi phiên đang chạy", await vis(p, "#fCat svg.cat-study"));
+    if (PIC) { const g = await picGeom(p, "#fCat svg.cat-study"); check("Hình dán (chạy bộ, lúc phiên đang chạy): ảnh hiện trọn trong khung, đúng tỉ lệ ảnh gốc", shown(g, "run"), JSON.stringify(g)); }
     else { const g = await catGeom(p, "#fCat svg.cat-study"); check("Mèo (dáng nằm đọc vở): hình vẽ trọn trong khung, không có nét hỏng, đeo kính có 2 mắt", drawn(g) && g.eyes === 2, JSON.stringify(g)); }
     check("Tập trung: vòng thời gian đã chạy khoảng 40%", await p.$eval("#fRing .fr-on", (c) => { const [on, all] = c.getAttribute("stroke-dasharray").split(" ").map(Number); return on / all > 0.35 && on / all < 0.45; }));
     await p.click('#v-focus [data-go="home"]'); await p.waitForTimeout(300);
@@ -1142,7 +1202,7 @@ async function sec18() {
     const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(NOWD());
     const hm = (off) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(NOW() + off * 60000));
     const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
-    const reopen = async (p, hash = "#home") => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900); };
+    const reopen = async (p, hash = "#home") => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(900); };
     const ALL = [0, 1, 2, 3, 4, 5, 6];
     // phiên nghiêm: không có nút dừng sớm; thoát khẩn cấp vẫn ghi phút đã học nhưng trừ 10 điểm
     const p = await open({ seed: true });
@@ -1162,6 +1222,7 @@ async function sec18() {
     const d = st["data/users/u1/stats"]?.days?.[today()];
     check("Thoát khẩn cấp: ghi 12 phút đã học và 1 phiên bỏ dở", d?.f === 12 && d?.x === 1, JSON.stringify(d));
     check("Thoát khẩn cấp: bảng kết quả ghi đã thoát, không chúc mừng", /Đã thoát phiên nghiêm/.test(await txt(p, "#sheetRoot")) && /điểm hôm nay 19\/100/.test(await txt(p, "#sheetRoot")), await txt(p, "#sheetRoot"));
+    if (PIC) { const g = await picGeom(p, "#sheetRoot .sc-cat svg.cat-sad"); check("Hình dán (thoát phiên nghiêm): hình mặt xị hiện trọn trong khung, đúng tỉ lệ ảnh gốc", shown(g, "squish"), JSON.stringify(g)); }
     await p.keyboard.press("Escape"); await p.waitForTimeout(250);
     if (await vis(p, "#v-focus")) await p.click('#v-focus [data-go="home"]');
     check("Điểm: 12 phút tập trung (+29) trừ 10 vì bỏ dở = 19", /Điểm19/.test(await txt(p, "#hStats")), await txt(p, "#hStats"));
@@ -1258,6 +1319,8 @@ async function sec18() {
     await tab(p, "study");
     await p.click('#sdSeg [data-sseg="exams"]');
     check("Luyện đề: màn trống có nút thêm đề", await vis(p, '#sList [data-act="add-exam"]'));
+    if (PIC) { const g = await picGeom(p, "#sList .empty svg.cat-idle"); check("Hình dán (chưa có đề thi): hình tự tin hiện trọn trong khung, đúng tỉ lệ ảnh gốc", shown(g, "confident"), JSON.stringify(g)); }
+    else check("Luyện đề: màn trống có mèo vẽ nét ngồi chờ", await vis(p, "#sList .empty svg.cat-idle .cat-head"));
     check("Luyện đề: nút + đổi thành thêm đề", (await p.getAttribute("#sdAdd", "data-act")) === "add-exam");
     await p.click('#sList [data-act="add-exam"]');
     await p.setInputFiles("#aeF", { name: "partiel-2024.txt", mimeType: "text/plain", buffer: Buffer.from("Exercice 1. Diviseur de tension\nExercice 2. Circuit RC") });
@@ -1270,7 +1333,12 @@ async function sec18() {
     await lookAt(p, "danh sách đề thi");
     await p.click('#sList [data-act="ex-pick"]');
     check("Luyện đề: chọn bài hoặc ngẫu nhiên", (await p.$$('#sheetRoot [data-act="ex-go"]')).length === 3);
-    await p.click('#sheetRoot [data-act="ex-go"][data-n="0"]'); await p.waitForTimeout(500);
+    await p.evaluate(() => { window.__cfg.slowJson = 1800; }); // Claude trả lời chậm: kịp nhìn thẻ chờ
+    await p.click('#sheetRoot [data-act="ex-go"][data-n="0"]'); await p.waitForTimeout(450);
+    check("Luyện đề: trong lúc Claude soạn bài có thẻ chờ kèm nhân vật và dòng 'đang soạn bài tương tự'", (await vis(p, "#drBody .dr-wait svg.cat-idle")) && /Claude đang soạn bài tương tự/.test(await txt(p, "#drBody .dr-wait")), await txt(p, "#drBody"));
+    if (PIC) { const g = await picGeom(p, "#drBody .dr-wait svg.cat-idle"); check("Hình dán (thẻ chờ soạn bài): hình tự tin hiện trọn trong khung, đúng tỉ lệ ảnh gốc", shown(g, "confident"), JSON.stringify(g)); }
+    await p.evaluate(() => { window.__cfg.slowJson = 0; });
+    await p.waitForSelector("#drBody .dr-wait", { state: "detached", timeout: 6000 }).catch(() => {}); await p.waitForTimeout(300);
     check("Luyện đề: Claude soạn bài tương tự kèm barème", (await vis(p, "#v-drill")) && /Exprimer puis calculer/.test(await txt(p, "#drStatement")) && (await p.$$("#drBody .dr-list li")).length === 4);
     await lookAt(p, "bài luyện đề");
     check("Luyện đề: gửi bài gốc cho Claude", (await calls(p)).some((c) => c.kind === "json" && /Voici un exercice/.test(c.head)));
@@ -1325,7 +1393,7 @@ async function sec18() {
     const DAY = "2026-12-10T13:00:00Z", NIGHT = "2026-12-10T22:30:00Z"; // 14:00 và 23:30 thứ Năm (giờ Paris): các bài ở đây tự đặt giờ, không phụ thuộc giờ của cả bộ
     const ALL = [0, 1, 2, 3, 4, 5, 6];
     const setStore = (p, kv) => p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) window.__store.set(k, v); sessionStorage.setItem("__store", JSON.stringify([...window.__store])); }, kv);
-    const reopen = async (p, hash = "#home") => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900); };
+    const reopen = async (p, hash = "#home") => { await p.goto("https://app.test/" + hash, { waitUntil: "load" }); await p.reload({ waitUntil: "load" }); await catReady(p); await p.waitForTimeout(900); };
     // giả lập rời app / quay lại (trang web chỉ biết qua visibilitychange)
     const setVis = (p, v) => p.evaluate((v) => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => v }); document.dispatchEvent(new Event("visibilitychange")); }, v);
     const dayStats = async (p) => (await store(p))["data/users/u1/stats"]?.days || {};
@@ -1339,8 +1407,8 @@ async function sec18() {
     let dz = await dayStats(m), sh = await txt(m, "#sheetRoot");
     check("Qua nửa đêm: 25 phút chia đúng ngày (10 phút hôm trước, 15 phút hôm sau), không tính hai lần", dz["2026-12-10"]?.f === 10 && dz["2026-12-11"]?.f === 15, JSON.stringify(dz));
     check("Qua nửa đêm: bảng kết quả ghi 25 phút, nói rõ 10 phút thuộc ngày 10/12, điểm hôm nay 36", /25 phút/.test(sh) && /Phiên bắt đầu từ 10\/12: 10 phút được ghi vào ngày đó/.test(sh) && /\+36 điểm · điểm hôm nay 36\/100/.test(sh), sh);
-    check(PIC ? "Bảng kết quả: khung phim đập tay với mèo chúc mừng phiên hoàn thành" : "Bảng kết quả: mèo vui chúc mừng", await vis(m, `#sheetRoot .sc-cat svg.cat-${PIC ? "five" : "happy"}`));
-    if (PIC) { const g = await picGeom(m, "#sheetRoot .sc-cat svg.cat-five"); check("Mèo ảnh (khung phim đập tay): ảnh hiện trọn trong khung, đúng tỉ lệ ảnh gốc, có tim và sao", shown(g, "f3") && g.hearts === 1, JSON.stringify(g)); }
+    check(PIC ? "Bảng kết quả: hình dán vỗ tay chúc mừng phiên hoàn thành" : "Bảng kết quả: mèo vui chúc mừng", await vis(m, `#sheetRoot .sc-cat svg.cat-${PIC ? "five" : "happy"}`));
+    if (PIC) { const g = await picGeom(m, "#sheetRoot .sc-cat svg.cat-five"); check("Hình dán (vỗ tay, phiên hoàn thành): ảnh hiện trọn trong khung, đúng tỉ lệ ảnh gốc", shown(g, "clap") && g.hearts === 0, JSON.stringify(g)); }
     else { const g = await catGeom(m, "#sheetRoot .sc-cat svg.cat-happy"); check("Mèo (dáng vui giơ chân): hình vẽ trọn trong khung, không có nét hỏng, mắt cười cong (không còn mắt tròn)", drawn(g) && g.eyes === 0, JSON.stringify(g)); }
     await look(m, "bảng kết quả phiên");
     await home(m);
@@ -1381,8 +1449,8 @@ async function sec18() {
     await setVis(s, "visible"); await s.waitForTimeout(300);
     sh = await txt(s, "#sheetRoot");
     check("Phiên nghiêm hết giờ khi vắng mặt: quay lại thì hỏi bạn vừa đi đâu, có nói phiên đã hết giờ", /Bạn vừa đi đâu thế/.test(sh) && /Bạn rời app 26 phút, phiên đã hết giờ trong lúc đó/.test(sh), sh);
-    check(PIC ? "Bảng hỏi 'đi đâu thế': mèo vươn vai kèm bong bóng đang gõ chữ" : "Bảng hỏi 'đi đâu thế': mèo liếc mắt hóng chuyện bên tách trà", await vis(s, "#sheetRoot .sc-cat svg.cat-gossip"));
-    if (PIC) { const g = await picGeom(s, "#sheetRoot .sc-cat svg.cat-gossip"); check("Mèo ảnh (dáng vươn vai hóng chuyện): ảnh hiện trọn trong khung, đúng tỉ lệ, bong bóng có 3 chấm", shown(g, "stretch") && g.bub === 1 && g.dots === 3 && g.zz === 0, JSON.stringify(g)); }
+    check(PIC ? "Bảng hỏi 'đi đâu thế': hình dán chào mừng trở lại" : "Bảng hỏi 'đi đâu thế': mèo liếc mắt hóng chuyện bên tách trà", await vis(s, "#sheetRoot .sc-cat svg.cat-gossip"));
+    if (PIC) { const g = await picGeom(s, "#sheetRoot .sc-cat svg.cat-gossip"); check("Hình dán (chào mừng trở lại): ảnh hiện trọn trong khung, đúng tỉ lệ, không kèm bong bóng hay chữ z vẽ thêm", shown(g, "welcome") && g.bub === 0 && g.dots === 0 && g.zz === 0, JSON.stringify(g)); }
     else { const g = await catGeom(s, "#sheetRoot .sc-cat svg.cat-gossip"); check("Mèo (dáng hóng chuyện): hình vẽ trọn trong khung, không có nét hỏng, có tách trà bốc khói", drawn(g) && (await s.$("#sheetRoot .sc-cat svg.cat-gossip .cat-steam")) !== null, JSON.stringify(g)); }
     await look(s, "bảng hỏi vừa đi đâu");
     await s.click("#awLock"); await s.waitForTimeout(400);
@@ -1400,8 +1468,8 @@ async function sec18() {
     await o2.click("#awOther"); await o2.waitForTimeout(400);
     dz = await dayStats(o2); sh = await txt(o2, "#sheetRoot");
     check("Trả lời 'mở app khác' sau khi hết giờ: chỉ ghi 10 phút trước lúc rời app, 1 phiên bỏ dở", dz["2026-12-10"]?.f === 10 && dz["2026-12-10"]?.x === 1 && /Phiên tập trung đã dừng/.test(sh) && /10 phút trước lúc rời app vẫn được ghi lại/.test(sh), JSON.stringify(dz) + " | " + sh);
-    check("Bảng phiên đã dừng: mèo buồn", await vis(o2, "#sheetRoot .sc-cat svg.cat-sad"));
-    if (PIC) { const g = await picGeom(o2, "#sheetRoot .sc-cat svg.cat-sad"); check("Mèo ảnh (phiên bỏ dở): mèo nằm im kèm bong bóng ba chấm đứng yên, không có chữ z", shown(g, "nap") && g.bub === 1 && g.dots === 0 && g.zz === 0, JSON.stringify(g)); }
+    check(PIC ? "Bảng phiên đã dừng: hình dán giật mình" : "Bảng phiên đã dừng: mèo buồn", await vis(o2, "#sheetRoot .sc-cat svg.cat-sad"));
+    if (PIC) { const g = await picGeom(o2, "#sheetRoot .sc-cat svg.cat-sad"); check("Hình dán (phiên bỏ dở, giật mình): ảnh hiện trọn trong khung, đúng tỉ lệ, không kèm bong bóng hay chữ z vẽ thêm", shown(g, "startle") && g.bub === 0 && g.dots === 0 && g.zz === 0, JSON.stringify(g)); }
     else { const g = await catGeom(o2, "#sheetRoot .sc-cat svg.cat-sad"); check("Mèo (dáng buồn): hình vẽ trọn trong khung, không có nét hỏng, đuôi rũ không ve vẩy", drawn(g) && (await o2.$("#sheetRoot .sc-cat svg.cat-sad .cat-tail.wag")) === null, JSON.stringify(g)); }
     await look(o2, "bảng phiên đã dừng");
     await home(o2);
@@ -1414,7 +1482,7 @@ async function sec18() {
     await r2.clock.fastForward("05:00"); await r2.waitForTimeout(200);
     await setVis(r2, "hidden");
     await r2.clock.fastForward("30:00");
-    await r2.reload({ waitUntil: "load" }); await r2.waitForTimeout(900);
+    await r2.reload({ waitUntil: "load" }); await catReady(r2); await r2.waitForTimeout(900);
     fo = (await store(r2))["data/users/u1/focus"]; sh = await txt(r2, "#sheetRoot");
     check("Tải lại trang khi đang vắng mặt: phiên nghiêm đã hết giờ vẫn hỏi, chưa tự tính xong", !!fo?.endAt && /Bạn vừa đi đâu thế/.test(sh) && !Object.values(await dayStats(r2)).some((x) => x.f), JSON.stringify(fo) + " | " + sh.slice(0, 160));
     await r2.click("#awOther"); await r2.waitForTimeout(400);
@@ -1428,8 +1496,8 @@ async function sec18() {
     await reopen(z);
     const sib = await z.evaluate(() => [...document.querySelector("#sleepGate").parentElement.children].filter((x) => x instanceof HTMLElement && !["SCRIPT", "STYLE", "LINK", "TEMPLATE", "TITLE", "META"].includes(x.tagName)).map((x) => [x.id || x.className || x.tagName, !!x.inert]));
     check("Giờ ngủ: mọi phần khác của trang đều bị khoá, trừ màn giờ ngủ, bảng hỏi lại và thông báo", (await vis(z, "#sleepGate")) && sib.length >= 4 && sib.every(([id, on]) => (["sleepGate", "sheetRoot", "toast"].includes(id) ? !on : on)), JSON.stringify(sib));
-    check("Giờ ngủ: mèo ngủ trên màn che", await vis(z, "#sgCat svg.cat-sleep"));
-    if (PIC) { const g = await picGeom(z, "#sgCat svg.cat-sleep"); check("Mèo ảnh (dáng nằm ngủ trên màn giờ ngủ): ảnh hiện trọn trong khung, đúng tỉ lệ, có 3 chữ z, không có bong bóng", shown(g, "nap") && g.zz === 3 && g.bub === 0, JSON.stringify(g)); }
+    check(PIC ? "Giờ ngủ: hình dán em bé ngủ trên màn che" : "Giờ ngủ: mèo ngủ trên màn che", await vis(z, "#sgCat svg.cat-sleep"));
+    if (PIC) { const g = await picGeom(z, "#sgCat svg.cat-sleep"); check("Hình dán (em bé ngủ trên màn giờ ngủ): ảnh hiện trọn trong khung, đúng tỉ lệ, không kèm chữ z hay bong bóng vẽ thêm", shown(g, "baby") && g.zz === 0 && g.bub === 0, JSON.stringify(g)); }
     else { const g = await catGeom(z, "#sgCat svg.cat-sleep"); check("Mèo (dáng nằm ngủ): hình vẽ trọn trong khung, không có nét hỏng, mắt nhắm, có chữ z", drawn(g) && g.eyes === 0 && (await z.$$("#sgCat svg.cat-sleep .cat-zz text")).length === 3, JSON.stringify(g)); }
     const sz = await spill(z); check("Chữ màn giờ ngủ: không tràn khỏi khung", !sz.length, sz.join(" ; "));
     const pz = await palette(z); check("Màu màn giờ ngủ: không đen, không xanh nước biển", !pz.length, pz.join(" ; "));
@@ -1498,8 +1566,8 @@ async function sec18() {
     const c = await open({ seed: true, clock: DAY });
     await tab(c, "study"); await c.click(".course-card");
     await c.click('[data-act="c-menu"]'); await c.click('[data-act="c-reset"]'); await c.click("#cfYes"); await c.waitForTimeout(150);
-    check(PIC ? "Mèo Tám: màn bắt đầu có mèo kèm bong bóng hóng chuyện và lời mời hóng drama" : "Mèo Tám: màn bắt đầu có mèo hóng chuyện bên tách trà và lời mời hóng drama", (await vis(c, "#thread .starter svg.cat-gossip")) && /Hóng drama “Électronique/.test(await txt(c, "#thread .starter h2")), await txt(c, "#thread .starter h2"));
-    if (PIC) { const g = await picGeom(c, "#thread .starter svg.cat-gossip"); const dot = await c.$eval("#thread .starter .cat-dot", (e) => getComputedStyle(e).animationName); check("Mèo ảnh (màn bắt đầu): ảnh hiện trọn trong khung, đúng tỉ lệ, bong bóng 3 chấm đang nhảy", shown(g, "stretch") && g.bub === 1 && g.dots === 3 && dot === "cat-dot", JSON.stringify(g) + " | " + dot); }
+    check(PIC ? "Mèo Tám: màn bắt đầu có hình dán ngó nghiêng hóng chuyện và lời mời hóng drama" : "Mèo Tám: màn bắt đầu có mèo hóng chuyện bên tách trà và lời mời hóng drama", (await vis(c, "#thread .starter svg.cat-gossip")) && /Hóng drama “Électronique/.test(await txt(c, "#thread .starter h2")), await txt(c, "#thread .starter h2"));
+    if (PIC) { const g = await picGeom(c, "#thread .starter svg.cat-gossip"); check("Hình dán (màn bắt đầu trò chuyện, ngó nghiêng): ảnh hiện trọn trong khung, đúng tỉ lệ, không kèm bong bóng vẽ thêm", shown(g, "peek") && g.bub === 0 && g.dots === 0, JSON.stringify(g)); }
     const st4 = await c.$$eval("#thread .starter-grid button strong", (b) => b.map((x) => x.textContent).join("|"));
     check("Mèo Tám: 4 gợi ý mở đầu kiểu hóng hớt", st4 === "Có biến gì?|Kể tập 1|Dàn nhân vật|Quiz hóng hớt", st4);
     check("Mèo Tám: ô nhập ghi 'Hỏi Mèo Tám…'", (await c.getAttribute("#chatIn", "placeholder")) === "Hỏi Mèo Tám…");
@@ -1512,7 +1580,7 @@ async function sec18() {
     check("Mèo Tám: kiến thức phải đúng theo tài liệu, không bịa, không buôn chuyện về người thật", /Exactitude absolue/.test(g1) && /N'invente ni chiffres, ni formules/.test(g1) && /Aucun ragot sur des personnes réelles/.test(g1));
     check("Mèo Tám: 'Kể tập 1' gửi yêu cầu kể khái niệm đầu tiên kèm bằng chứng, có tài liệu và số trang", /Mon message : Épisode 1 : raconte-moi la première notion/.test(g1) && /=== DOCUMENT DE COURS ===/.test(g1) && /\[p\. 1\]/.test(g1));
     check("Mèo Tám: câu trả lời hiện tên và mặt mèo, không còn chữ 'gia sư'", (await vis(c, ".msg.a .who svg.cat-face")) && /Mèo Tám/.test(await txt(c, ".msg.a .who")) && !/gia sư/i.test(await c.innerText("#v-course")));
-    if (PIC) { const g = await picGeom(c, ".msg.a .who svg.cat-face"); const clip = await c.$eval(".msg.a .who svg.cat-face", (v) => !!v.querySelector("clipPath circle") && /^url\(#cfc\d+\)$/.test(v.querySelector("image.cat-img").parentNode.getAttribute("clip-path") || "")); check("Mèo ảnh (ảnh đại diện): mặt mèo cắt từ ảnh nằm trong khung tròn 30 px", !!g && !g.err && g.bad === 0 && g.name === "face" && g.imgs === 1 && g.vector === 0 && g.w === 30 && g.nat[0] === 200 && g.nat[1] === 200 && g.solid > .2 && g.clear > .01 && clip, JSON.stringify(g) + " | clip " + clip); }
+    if (PIC) { const g = await picGeom(c, ".msg.a .who svg.cat-face"); const clip = await c.$eval(".msg.a .who svg.cat-face", (v) => !!v.querySelector("clipPath circle") && /^url\(#cfc\d+\)$/.test(v.querySelector("image.cat-img").parentNode.getAttribute("clip-path") || "")); check("Hình dán (ảnh đại diện Mèo Tám): mặt bạn mèo tai xanh nằm trong khung tròn 30 px", !!g && !g.err && g.bad === 0 && g.name === "face" && g.imgs === 1 && g.vector === 0 && g.w === 30 && g.nat[0] === 240 && g.nat[1] === 240 && g.solid > .2 && g.clear > .01 && clip, JSON.stringify(g) + " | clip " + clip); }
     check("Mèo Tám: tập drama dựng đủ tiêu đề giật gân, phần in đậm, công thức, khung 'À retenir'", (await vis(c, ".msg.a .md h2")) && /SCANDALE/.test(await txt(c, ".msg.a .md h2")) && (await c.$$(".msg.a .md strong")).length >= 2 && (await c.$$(".msg.a .md mjx-container")).length > 0 && /À retenir/.test(await txt(c, ".msg.a .md blockquote")));
     const chips = await c.$$eval('#suggest [data-act="suggest"]', (b) => b.map((x) => x.textContent.trim()).join("|"));
     check("Mèo Tám: 6 gợi ý nhanh kiểu hóng hớt", chips === "Tập tiếp|Chưa hiểu|Bằng chứng?|Bẫy đề thi|Bài tập|Chốt drama", chips);
@@ -1534,30 +1602,36 @@ async function sec18() {
     check("Mèo Tám tiếng Việt: giọng 'bà tám', ba phần Hóng nè / Bằng chứng / Chốt hạ", /« Hóng nè »/.test(g3[0].content) && /« Bằng chứng »/.test(g3[0].content) && /« Chốt hạ »/.test(g3[0].content) && /ton « bà tám »/.test(g3[0].content) && /Épisode suivant/.test(g3[g3.length - 1].content));
     await c.close();
 
-    // --- nét vẽ hiên nhà mèo ---
+    // --- giao diện "tiệm kẹo hồng" và bức tranh Hôm nay ---
     const d = await open({ seed: true, clock: DAY });
     if (fontCss()) {
       const loaded = await d.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, "") + " " + f.weight + (f.style === "italic" ? "i" : "")); });
-      check("Nét vẽ: phông Nunito nghiêng đậm (tiêu đề), Nunito (chữ thường) và Baloo 2 (con số) được tải", loaded.some((f) => /^Nunito 900i/.test(f)) && loaded.some((f) => /^Nunito (700|800)$/.test(f)) && loaded.some((f) => /^Baloo 2 800/.test(f)), [...new Set(loaded)].join(", "));
+      check("Giao diện: phông Nunito nghiêng đậm (tiêu đề), Nunito (chữ thường) và Baloo 2 (con số) được tải", loaded.some((f) => /^Nunito 900i/.test(f)) && loaded.some((f) => /^Nunito (700|800)$/.test(f)) && loaded.some((f) => /^Baloo 2 800/.test(f)), [...new Set(loaded)].join(", "));
     }
-    const lk = await d.evaluate(() => { const cs = (sel, ps) => getComputedStyle(document.querySelector(sel), ps), tb = document.querySelector(".tabbar .in").getBoundingClientRect();
+    const lk = await d.evaluate(() => { const cs = (sel, ps) => getComputedStyle(document.querySelector(sel), ps), tb = document.querySelector(".tabbar .in").getBoundingClientRect(), at = (el, k) => (el && el.getAttribute(k)) || "";
       const sc = document.querySelector("#hCat svg.scene"), r = sc.getBoundingClientRect(), say = document.querySelector("#hCat .cat-say").getBoundingClientRect(), hero = document.querySelector(".cat-hero").getBoundingClientRect();
-      return { bg: cs("body").backgroundColor, ink: cs("body").color, body: cs("body").fontFamily, hello: cs("#hHello").fontFamily, helloStyle: cs("#hHello").fontStyle, helloW: cs("#hHello").fontWeight, title: cs("#hHello").color, halo: cs("#hHello").textShadow, scheme: cs("html").colorScheme,
-        day: sc.classList.contains("scene-day"), paths: sc.querySelectorAll("path").length, wob: [...sc.querySelectorAll("path")].filter((p) => /^M[-\d. ]+C[-\d. ]*\.\d/.test(p.getAttribute("d"))).length, ratio: +(r.width / r.height).toFixed(2), sceneW: Math.round(r.width), heroW: Math.round(hero.width),
+      return { bg: cs("body").backgroundColor, dots: (cs("body").backgroundImage.match(/radial-gradient/g) || []).length, ink: cs("body").color, body: cs("body").fontFamily, hello: cs("#hHello").fontFamily, helloStyle: cs("#hHello").fontStyle, helloW: cs("#hHello").fontWeight, title: cs("#hHello").color, halo: cs("#hHello").textShadow, scheme: cs("html").colorScheme,
+        card: cs(".card").backgroundColor, edge: cs(".card").borderTopColor, edgeW: cs(".card").borderTopWidth, btn: cs("#hStart").backgroundColor, btnInk: cs("#hStart").color,
+        day: sc.classList.contains("scene-day"), base: at(sc.querySelector("rect"), "fill"), pat: sc.querySelectorAll("defs pattern circle").length, patFill: [...sc.querySelectorAll("rect")].filter((x) => /^url\(#pd/.test(at(x, "fill"))).length,
+        laceH: [...sc.querySelectorAll("path")].filter((x) => /9\.6\) scale\(\.4\)/.test(at(x, "transform"))).length, waveT: sc.querySelectorAll('circle[cy="10"][r="10.6"]').length, waveB: sc.querySelectorAll('circle[cy="200"][r="10.6"]').length, paths: sc.querySelectorAll("path").length,
+        ratio: +(r.width / r.height).toFixed(2), sceneW: Math.round(r.width), heroW: Math.round(hero.width),
         ribbon: cs("#hCat .cat-say", "::before").backgroundColor, tails: (cs("#hCat .cat-say", "::after").backgroundImage.match(/url\(/g) || []).length, sayIn: say.left - 15 >= hero.left + 2 && say.right + 15 <= hero.right - 2, sayOver: Math.round(r.bottom - say.top), sayStyle: cs("#hCat .cat-say").fontStyle,
-        ears: document.querySelectorAll("#wFocus .lcd-ear").length, tabGap: Math.round(innerHeight - tb.bottom), lace: cs(".tabbar .in", "::before").backgroundImage, film: cs("#hInsight .film").backgroundColor, tail: document.querySelector("#hCat .cat-tail") ? cs("#hCat .cat-tail").animationName : "" }; });
-    check("Nét vẽ: nền kem, chữ nâu ấm (không đen), một giao diện sáng duy nhất", lk.bg === "rgb(255, 246, 222)" && lk.ink === "rgb(91, 59, 46)" && lk.scheme === "light", JSON.stringify(lk));
-    check("Nét vẽ: tiêu đề chữ nghiêng đậm màu cam đất viền kem, chữ thường Nunito", /^"?Nunito/.test(lk.hello) && lk.helloStyle === "italic" && lk.helloW === "900" && /^"?Nunito/.test(lk.body) && lk.title === "rgb(196, 97, 28)" && /rgb\(255, 253, 246\)/.test(lk.halo), JSON.stringify(lk));
-    check("Nét vẽ: Hôm nay mở đầu bằng bức tranh hiên gỗ ban ngày, phủ hết chiều ngang thẻ, tỉ lệ 9:5", lk.day && lk.paths > 80 && Math.abs(lk.ratio - 1.8) < .05 && lk.heroW - lk.sceneW <= 6, JSON.stringify({ day: lk.day, paths: lk.paths, ratio: lk.ratio, sceneW: lk.sceneW, heroW: lk.heroW }));
-    check("Nét vẽ: nét trong tranh là nét run tay (đường thẳng đã được uốn thành đường cong nhỏ)", lk.wob > 60, `${lk.wob}/${lk.paths}`);
-    check("Nét vẽ: lời mèo nằm trên dải ruy băng kem có hai đuôi, đè lên mép dưới bức tranh, không chạm viền thẻ", lk.ribbon === "rgb(255, 248, 227)" && lk.tails === 2 && lk.sayIn && lk.sayOver >= 10 && lk.sayOver <= 34 && lk.sayStyle === "italic", JSON.stringify({ ribbon: lk.ribbon, tails: lk.tails, sayIn: lk.sayIn, sayOver: lk.sayOver }));
-    check("Nét vẽ: đồng hồ có 2 tai mèo; cuộn phim tuần màu vàng bơ", lk.ears === 2 && lk.film === "rgb(249, 220, 140)", JSON.stringify({ ears: lk.ears, film: lk.film }));
-    check("Nét vẽ: thanh điều hướng nằm dưới đáy màn hình, có viền ren", lk.tabGap >= 0 && lk.tabGap <= 40 && /gradient/.test(lk.lace), JSON.stringify({ gap: lk.tabGap, lace: lk.lace.slice(0, 60) }));
-    check(PIC ? "Mèo: chưa học thì mèo vươn vai chờ, 5 tim rỗng, lời thoại mời học" : "Mèo: chưa học thì ngồi chờ, 5 tim rỗng, lời thoại mời học, đuôi ve vẩy", (await d.getAttribute("#hCat", "data-mood")) === "idle" && (await vis(d, "#hCat svg.cat-idle")) && /Hôm nay học gì nè/.test(await txt(d, "#hCat .cat-say")) && (PIC || lk.tail === "cat-tail"), (await txt(d, "#hCat .cat-say")) + " | " + lk.tail);
-    if (PIC) { const h = await heroPic(d); check("Mèo ảnh trong tranh (vươn vai): nằm trọn trong tranh, bốn chân ở phía trên dải ruy băng, không lẫn bản vẽ nét", !!h && !h.err && h.name === "stretch" && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3 && h.fxOut === 0 && h.bub === 0, JSON.stringify(h)); }
+        ears: document.querySelectorAll("#wFocus .lcd-ear").length, lcd: cs(".lcd").backgroundColor, tabGap: Math.round(innerHeight - tb.bottom), lace: cs(".tabbar .in", "::before").backgroundImage, film: cs("#hInsight .film").backgroundColor, tail: document.querySelector("#hCat .cat-tail") ? cs("#hCat .cat-tail").animationName : "" }; });
+    check("Giao diện: nền hồng phấn chấm bi trắng, chữ nâu ca cao (không đen), một giao diện sáng duy nhất", lk.bg === "rgb(255, 217, 227)" && lk.dots === 2 && lk.ink === "rgb(92, 58, 61)" && lk.scheme === "light", JSON.stringify(lk));
+    check("Giao diện: tiêu đề chữ nghiêng đậm màu hồng dâu viền trắng, chữ thường Nunito", /^"?Nunito/.test(lk.hello) && lk.helloStyle === "italic" && lk.helloW === "900" && /^"?Nunito/.test(lk.body) && lk.title === "rgb(217, 63, 114)" && /rgb\(255, 255, 255\)/.test(lk.halo), JSON.stringify(lk));
+    check("Giao diện: thẻ trắng sữa viền nâu ca cao dày 2 px, nút chính màu hồng chữ nâu đỏ đậm", lk.card === "rgb(255, 252, 253)" && lk.edge === "rgb(106, 66, 70)" && lk.edgeW === "2px" && lk.btn === "rgb(255, 169, 191)" && lk.btnInk === "rgb(90, 34, 52)", JSON.stringify({ card: lk.card, edge: lk.edge, edgeW: lk.edgeW, btn: lk.btn, btnInk: lk.btnInk }));
+    check("Giao diện: Hôm nay mở đầu bằng bức tranh nền hồng chấm bi (ban ngày), phủ hết chiều ngang thẻ, tỉ lệ 9:5", lk.day && lk.base === "#ffc4d2" && lk.pat === 2 && lk.patFill === 1 && Math.abs(lk.ratio - 1.8) < .05 && lk.heroW - lk.sceneW <= 6, JSON.stringify({ day: lk.day, base: lk.base, pat: lk.pat, patFill: lk.patFill, ratio: lk.ratio, sceneW: lk.sceneW, heroW: lk.heroW }));
+    check("Giao diện: bức tranh có viền sóng trắng ở mép trên (kèm 16 trái tim) và ở mép dưới" + (PIC ? ", không còn cảnh hiên gỗ nhiều nét" : ""), lk.laceH === 16 && lk.waveT === 18 && lk.waveB === 18 && (!PIC || lk.paths < 40), JSON.stringify({ laceH: lk.laceH, waveT: lk.waveT, waveB: lk.waveB, paths: lk.paths }));
+    check("Giao diện: lời nhân vật nằm trên dải ruy băng trắng có hai đuôi hồng, đè lên mép dưới bức tranh, không chạm viền thẻ", lk.ribbon === "rgb(255, 252, 253)" && lk.tails === 2 && lk.sayIn && lk.sayOver >= 10 && lk.sayOver <= 34 && lk.sayStyle === "italic", JSON.stringify({ ribbon: lk.ribbon, tails: lk.tails, sayIn: lk.sayIn, sayOver: lk.sayOver }));
+    check("Giao diện: đồng hồ màu hồng có 2 tai; cuộn phim tuần màu hồng", lk.ears === 2 && lk.lcd === "rgb(255, 169, 191)" && lk.film === "rgb(255, 185, 203)", JSON.stringify({ ears: lk.ears, lcd: lk.lcd, film: lk.film }));
+    check("Giao diện: thanh điều hướng nằm dưới đáy màn hình, có viền ren", lk.tabGap >= 0 && lk.tabGap <= 40 && /gradient/.test(lk.lace), JSON.stringify({ gap: lk.tabGap, lace: lk.lace.slice(0, 60) }));
+    check(PIC ? "Nhân vật: chưa học thì hình dán giơ tay quyết tâm, 5 tim rỗng, lời thoại mời học" : "Mèo: chưa học thì ngồi chờ, 5 tim rỗng, lời thoại mời học, đuôi ve vẩy", (await d.getAttribute("#hCat", "data-mood")) === "idle" && (await vis(d, "#hCat svg.cat-idle")) && /Hôm nay học gì nè/.test(await txt(d, "#hCat .cat-say")) && (PIC || lk.tail === "cat-tail"), (await txt(d, "#hCat .cat-say")) + " | " + lk.tail);
+    const aria0 = (await d.getAttribute("#hCat", "aria-label")) || "";
+    check("Hôm nay: nhãn đọc màn hình của bức tranh nói điểm và số tim, không gọi tên nhân vật", /^Điểm hôm nay 0 trên 100, 0 trên 5 trái tim/.test(aria0) && !/Mèo Tám/.test(aria0), aria0);
+    if (PIC) { const h = await heroPic(d), sway = await d.$eval("#hCat image.cat-img", (e) => getComputedStyle(e).animationName); check("Hình dán trong tranh (giơ tay quyết tâm): nằm trọn trong tranh, phía trên dải ruy băng, không lẫn bản vẽ nét, đung đưa nhè nhẹ", above(h, "suit") && sway === "st-sway", JSON.stringify(h) + " | " + sway); }
     await d.click("#hCat"); await d.waitForTimeout(250);
     check("Bảng điểm: mèo, 5 tim và lời giải thích mỗi tim 20 điểm", (await vis(d, "#sheetRoot .sc-cat svg.cat")) && (await d.$$("#sheetRoot .hearts .heart")).length === 5 && /Mỗi trái tim là 20 điểm/.test(await txt(d, "#sheetRoot")));
-    if (PIC) { const g = await picGeom(d, "#sheetRoot .sc-cat svg.cat-idle"); check("Mèo ảnh (bảng điểm, dáng vươn vai): ảnh hiện trọn trong khung, đúng tỉ lệ ảnh gốc, không kèm bong bóng hay chữ z", shown(g, "stretch") && g.bub === 0 && g.zz === 0, JSON.stringify(g)); }
+    if (PIC) { const g = await picGeom(d, "#sheetRoot .sc-cat svg.cat-idle"); check("Hình dán (bảng điểm, giơ tay quyết tâm): ảnh hiện trọn trong khung, đúng tỉ lệ ảnh gốc, không kèm bong bóng hay chữ z vẽ thêm", shown(g, "suit") && g.bub === 0 && g.zz === 0, JSON.stringify(g)); }
     else {
       const cg = await catGeom(d, "#sheetRoot .sc-cat svg.cat-idle");
       check("Mèo (dáng ngồi chờ): hình vẽ trọn trong khung, không có nét hỏng", drawn(cg), JSON.stringify(cg));
@@ -1573,23 +1647,28 @@ async function sec18() {
     await setStore(d, { "data/users/u1/stats": { days: { "2026-12-10": { f: 12, x: 1 } } } }); await reopen(d);
     const h19 = await d.$$eval("#hCat .heart-on", (h) => h.map((x) => x.style.width).join());
     check("Mèo: 19 điểm thì tim đầu tô 95%, mèo nhắc thêm chút nữa", h19 === "95%" && (await d.getAttribute("#hCat", "data-mood")) === "idle" && /19 điểm rồi, thêm chút nữa nha/.test(await txt(d, "#hCat .cat-say")), h19 + " | " + (await txt(d, "#hCat .cat-say")));
+    if (PIC) { const h = await heroPic(d); check("Hình dán trong tranh (19 điểm, 'tớ về rồi đây'): nằm trọn trong tranh, phía trên dải ruy băng", above(h, "back"), JSON.stringify(h)); }
     await setStore(d, { "data/users/u1/stats": { days: { "2026-12-10": { f: 25 } } } }); await reopen(d);
     const h60 = await d.$$eval("#hCat .heart-on", (h) => h.map((x) => x.style.width).join());
-    check("Mèo: 60 điểm thì mèo vui (thả tim), 3 tim đầy", (await vis(d, "#hCat svg.cat-happy")) && h60 === "100%,100%,100%" && /60 điểm rồi, giỏi ghê/.test(await txt(d, "#hCat .cat-say")), h60 + " | " + (await txt(d, "#hCat .cat-say")));
-    if (PIC) { const h = await heroPic(d); check("Mèo ảnh trong tranh (được thưởng bánh): cận cảnh áp sát mép trái và mép dưới tranh, có tim bay", !!h && !h.err && h.name === "treat" && h.imgs === 1 && h.vector === 0 && h.inside && Math.abs(h.left) <= 1 && Math.abs(h.gap) <= 1 && h.hearts === 1 && h.fxOut === 0, JSON.stringify(h)); }
+    check(PIC ? "Nhân vật: 60 điểm thì hình dán bắn tim, 3 tim đầy" : "Mèo: 60 điểm thì mèo vui (thả tim), 3 tim đầy", (await vis(d, "#hCat svg.cat-happy")) && h60 === "100%,100%,100%" && /60 điểm rồi, giỏi ghê/.test(await txt(d, "#hCat .cat-say")), h60 + " | " + (await txt(d, "#hCat .cat-say")));
+    if (PIC) { const h = await heroPic(d); check("Hình dán trong tranh (bắn tim): nằm trọn trong tranh, phía trên dải ruy băng, hai chùm tim hai bên không tràn khỏi tranh", above(h, "heart") && h.hearts === 2, JSON.stringify(h)); }
+    await setStore(d, { "data/users/u1/stats": { days: { "2026-12-10": { f: 25, r: 10, p: 1 } } } }); await reopen(d);
+    const h100 = await d.$$eval("#hCat .heart-on", (h) => h.map((x) => x.style.width).join());
+    check("Nhân vật: đủ 100 điểm thì 5 tim đầy, lời khen trọn điểm", h100 === "100%,100%,100%,100%,100%" && /Trọn 100 điểm! Đỉnh quá!/.test(await txt(d, "#hCat .cat-say")), h100 + " | " + (await txt(d, "#hCat .cat-say")));
+    if (PIC) { const h = await heroPic(d); check("Hình dán trong tranh (100 điểm, cười ha ha, ảnh gốc chỉ có nửa người): dán sát đáy tranh, mép cắt khuất sau viền sóng trắng và dải ruy băng", tucked(h, "haha") && h.hearts === 2, JSON.stringify(h)); }
     await d.click("#hStart"); await d.waitForTimeout(300); await d.click('#v-focus [data-go="home"]'); await d.waitForTimeout(1200);
-    check(PIC ? "Mèo: đang tập trung thì mèo nằm gục trên cuốn vở" : "Mèo: đang tập trung thì mèo đeo kính nằm đọc vở", (await vis(d, "#hCat svg.cat-study")) && /Đang tập trung nè/.test(await txt(d, "#hCat .cat-say")), await txt(d, "#hCat .cat-say"));
-    if (PIC) { const h = await heroPic(d); check("Mèo ảnh trong tranh (nằm trên vở): nằm trọn trong tranh, phía trên dải ruy băng", !!h && !h.err && h.name === "notebook" && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3, JSON.stringify(h)); }
+    check(PIC ? "Nhân vật: đang tập trung thì hình dán chạy bộ, nền tranh đổi sang xanh bạc hà" : "Mèo: đang tập trung thì mèo đeo kính nằm đọc vở, nền tranh đổi sang xanh bạc hà", (await vis(d, "#hCat svg.cat-study")) && (await vis(d, "#hCat svg.scene-study")) && (await d.$eval("#hCat svg.scene rect", (e) => e.getAttribute("fill"))) === "#bfe8d2" && /Đang tập trung nè/.test(await txt(d, "#hCat .cat-say")), await txt(d, "#hCat .cat-say"));
+    if (PIC) { const h = await heroPic(d); check("Hình dán trong tranh (chạy bộ): nằm trọn trong tranh, phía trên dải ruy băng", above(h, "run"), JSON.stringify(h)); }
     await d.close();
     const n = await open({ seed: true, clock: NIGHT });
-    check("Mèo: khuya thì mèo ngủ và nhắc đi ngủ", (await vis(n, "#hCat svg.cat-sleep")) && /Khuya rồi, ngủ thôi/.test(await txt(n, "#hCat .cat-say")) && /Khuya rồi/.test(await txt(n, "#hHello")), (await txt(n, "#hHello")) + " | " + (await txt(n, "#hCat .cat-say")));
-    check("Nét vẽ: khuya thì bức tranh chuyển sang cảnh đêm (không còn cảnh ngày)", (await vis(n, "#hCat svg.scene-night")) && !(await n.$("#hCat svg.scene-day")));
-    if (PIC) { const h = await heroPic(n); const br = await n.$eval("#hCat image.cat-img", (e) => getComputedStyle(e).animationName); check("Mèo ảnh trong tranh đêm (nằm ngủ): nằm trọn trong tranh, phía trên dải ruy băng, 3 chữ z, bụng phập phồng nhẹ", !!h && !h.err && h.name === "nap" && h.imgs === 1 && h.vector === 0 && h.inside && h.over !== null && h.over <= -3 && h.zz === 3 && h.fxOut === 0 && br === "cat-breathe", JSON.stringify(h) + " | " + br); }
+    check(PIC ? "Nhân vật: khuya thì hình dán ôm nhau ngủ và nhắc đi ngủ" : "Mèo: khuya thì mèo ngủ và nhắc đi ngủ", (await vis(n, "#hCat svg.cat-sleep")) && /Khuya rồi, ngủ thôi/.test(await txt(n, "#hCat .cat-say")) && /Khuya rồi/.test(await txt(n, "#hHello")), (await txt(n, "#hHello")) + " | " + (await txt(n, "#hCat .cat-say")));
+    check("Giao diện: khuya thì bức tranh chuyển sang nền tím có trăng sao (không còn nền ngày)", (await vis(n, "#hCat svg.scene-night")) && !(await n.$("#hCat svg.scene-day")) && (await n.$eval("#hCat svg.scene rect", (e) => e.getAttribute("fill"))) === "#6e4b7e");
+    if (PIC) { const h = await heroPic(n); check("Hình dán trong tranh đêm (ôm nhau ngủ): nằm trọn trong tranh, phía trên dải ruy băng, không kèm chữ z vẽ thêm", above(h, "hug"), JSON.stringify(h)); }
     await look(n, "Hôm nay lúc khuya");
     await n.close();
-    const rm = await open({ seed: true, clock: PIC ? NIGHT : DAY, reduce: true }); // mèo ảnh chỉ có hoạt hình ở dáng ngủ (bụng phập phồng, chữ z)
-    const still = await rm.evaluate((pic) => (pic ? ["cat-img.breathe", "cat-zz"] : ["cat-tail", "cat-eye"]).map((k) => { const e = document.querySelector("#hCat ." + k); return e ? getComputedStyle(e).animationName : "thiếu"; }).join(), PIC);
-    check(PIC ? "Giảm chuyển động: mèo ảnh đứng yên (bụng không phập phồng, chữ z không trôi)" : "Giảm chuyển động: mèo đứng yên (đuôi và mắt không chạy hoạt hình)", still === "none,none", still);
+    const rm = await open({ seed: true, clock: DAY, reduce: true });
+    const still = await rm.evaluate((pic) => (pic ? ["cat-img.sway", "scene-fx"] : ["cat-tail", "cat-eye"]).map((k) => { const e = document.querySelector("#hCat ." + k); return e ? getComputedStyle(e).animationName : "thiếu"; }).join(), PIC);
+    check(PIC ? "Giảm chuyển động: hình dán đứng yên (không đung đưa), sao lấp lánh trong tranh không nhấp nháy" : "Giảm chuyển động: mèo đứng yên (đuôi và mắt không chạy hoạt hình)", still === "none,none", still);
     await rm.close();
   }
 

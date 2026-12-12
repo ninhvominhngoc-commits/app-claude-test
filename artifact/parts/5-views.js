@@ -45,7 +45,7 @@ function nextCard() {
   $("#sCount").textContent = `${Math.min(sess.done + 1, sess.total)}/${sess.total}`;
   if (!sess.cur) {
     $("#sCardWrap").hidden = true; $("#sDone").hidden = false;
-    $("#sDoneMascot").innerHTML = catSvg("five"); // ôn xong: đập tay với Mèo Tám
+    $("#sDoneMascot").innerHTML = catSvg("five"); // ôn xong: hình dán vỗ tay chúc mừng
     confetti();
     $("#sDoneText").textContent = `Bạn đã ôn ${sess.total} thẻ. Những thẻ khó sẽ quay lại sớm hơn. Hẹn gặp lại ngày mai nhé.`;
     $("#sCount").textContent = `${sess.total}/${sess.total}`;
@@ -251,7 +251,7 @@ function renderStudy() {
   if (studySeg === "exams") return renderExams();
   const el = $("#sList");
   if (!state.courses.length) {
-    el.innerHTML = `<div class="empty">${catSvg("gossip")}<h3>Chưa có tài liệu nào</h3><p>Thêm slide hoặc giáo trình (PDF, ảnh). Mèo Tám kể lại bài thành drama hóng hớt cho dễ nhớ, rồi tới lượt bạn kể lại.</p><button class="btn primary" data-act="add-course">${icon("upload")} Thêm tài liệu</button></div>`;
+    el.innerHTML = `<div class="empty">${catSvg("gossip", { as: "look" })}<h3>Chưa có tài liệu nào</h3><p>Thêm slide hoặc giáo trình (PDF, ảnh). Mèo Tám kể lại bài thành drama hóng hớt cho dễ nhớ, rồi tới lượt bạn kể lại.</p><button class="btn primary" data-act="add-course">${icon("upload")} Thêm tài liệu</button></div>`;
     return;
   }
   const sorted = [...state.courses].sort((a, b) => (b.lastStudied || b.createdAt || "").localeCompare(a.lastStudied || a.createdAt || ""));

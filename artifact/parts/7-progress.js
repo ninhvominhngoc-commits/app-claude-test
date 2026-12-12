@@ -2,7 +2,7 @@
 // Dựa trên cách học có bằng chứng: tập trung theo phiên (Pomodoro), ôn ngắt quãng, luyện truy hồi (làm đề, kể lại bài theo cách mình hiểu),
 // ghi rõ mục tiêu phiên (implementation intention) và ghi lại việc chợt nhớ thay vì bỏ dở để làm ngay.
 
-const SB_INK = "#6b4e42"; // màu nét chậu cây
+const SB_INK = "#6a4246"; // màu nét chậu cây
 
 // --- môn học & thời gian theo môn (tên dữ liệu "atoms" giữ nguyên để không mất số liệu cũ: min = phút, n = số phiên) ---
 const FREE = "free";
@@ -22,7 +22,7 @@ function lastSubject() {
 function quests() {
   const d = state.stats.days[todayISO()] || {}, f = d.f || 0, r = d.r || 0, fe = d.fe || 0, pr = d.p || 0;
   return [
-    { k: "focus", t: "Tập trung 25 phút", v: f >= 25 ? `${f} phút` : `${f}/25 phút`, p: Math.min(1, f / 25), act: f < 25 ? ["focus-open", state.focus?.endAt ? "Mở" : "Bắt đầu"] : null, col: "#ff7a59" },
+    { k: "focus", t: "Tập trung 25 phút", v: f >= 25 ? `${f} phút` : `${f}/25 phút`, p: Math.min(1, f / 25), act: f < 25 ? ["focus-open", state.focus?.endAt ? "Mở" : "Bắt đầu"] : null, col: "#ff6f96" },
     { k: "review", t: "Ôn 10 thẻ hoặc hết thẻ đến hạn", v: `${r} thẻ`, p: r >= 10 || (r > 0 && totalDue() === 0) ? 1 : Math.min(1, r / 10), act: totalDue() ? ["review-all", "Ôn"] : null, col: "#3fa565" },
     { k: "practice", t: "Luyện 1 bài: làm đề hoặc kể lại drama", v: fe || pr ? "Xong" : "Luyện đề hoặc kể lại", p: fe || pr ? 1 : 0, act: fe || pr ? null : ["go-drill", "Luyện"], col: "#a855f7" },
   ];
@@ -65,7 +65,7 @@ function plantSvg(m) {
   if (k >= 3) top += leaf(40, 44, 9, false) + leaf(40, 40, 9, true);
   if (k === 4) top += `<ellipse cx="40" cy="${70 - 12 - k * 6}" rx="5" ry="6.5" fill="#ffc3d3" stroke="${I}" stroke-width="1.5"/>`;
   if (k === 5) top += `<g transform="translate(40 ${70 - 12 - k * 6})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-6.5" rx="4.6" ry="6.5" transform="rotate(${a})" fill="#ff9db8" stroke="${I}" stroke-width="1.3"/>`).join("")}<circle r="3.6" fill="#ffe17a" stroke="${I}" stroke-width="1.2"/></g><path d="M62 18l1.2 2.8 2.8 1.2-2.8 1.2L62 26l-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#ffd54d"/>`;
-  return `<svg class="plant" viewBox="0 0 80 96" aria-hidden="true">${top}<path d="M22 70h36l-5 22H27z" fill="#e8a07a" stroke="${I}" stroke-width="2" stroke-linejoin="round"/><rect x="19" y="66" width="42" height="8" rx="3" fill="#f0b48e" stroke="${I}" stroke-width="2"/></svg>`;
+  return `<svg class="plant" viewBox="0 0 80 96" aria-hidden="true">${top}<path d="M22 70h36l-5 22H27z" fill="#ffa9bf" stroke="${I}" stroke-width="2" stroke-linejoin="round"/><rect x="19" y="66" width="42" height="8" rx="3" fill="#ffc3d2" stroke="${I}" stroke-width="2"/></svg>`;
 }
 function nextAction(s, p) {
   if (p.due) return { t: `Ôn ${p.due} thẻ đến hạn`, act: `data-act="deck-start" data-deck="${esc(s.id)}"` };
@@ -128,8 +128,8 @@ function renderFocus() {
   const subj = subjOf(f ? f.subject : focusPick.subject);
   $("#fLevel").textContent = subj.name;
   $("#fSetup").hidden = !!f; $("#fRun").hidden = !f;
-  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: Mèo Tám ngủ gục trên vở bên cạnh (bản vẽ nét dự phòng: mèo đeo kính nằm đọc vở)
-  if (fc.dataset.mood !== fm) { fc.innerHTML = catSvg(fm); fc.dataset.mood = fm; }
+  const fm = f ? "study" : "idle", fc = $("#fCat"); // chưa chạy: hình dán "tớ đi đây"; đang chạy: cả nhóm chạy rầm rập (bản vẽ nét dự phòng: mèo ngồi chờ, mèo đeo kính nằm đọc vở)
+  if (fc.dataset.mood !== fm) { fc.innerHTML = catSvg(fm, f ? {} : { as: "fly" }); fc.dataset.mood = fm; }
   $("#fBadge").hidden = !f?.strict;
   $("#fElem").textContent = f ? "Chợt nhớ việc khác thì ghi vào sổ bên dưới, đừng bỏ dở để làm ngay." : "Chọn môn, ghi một mục tiêu cụ thể, rồi bắt đầu.";
   if (!f) {

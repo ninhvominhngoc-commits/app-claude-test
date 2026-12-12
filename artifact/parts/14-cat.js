@@ -1,8 +1,9 @@
-// ================= Mèo Tám và góc hiên gỗ =================
-// Mèo Tám là con mèo trắng cam cắt nguyên từ bức tranh mẫu của người dùng (mỗi dáng một ảnh trong thư mục cat/, xuất bản kèm trang, không nằm trong kho mã).
-// Góc hiên gỗ phía sau do app tự vẽ bằng nét. Bộ mèo vẽ nét bên dưới chỉ còn là phương án dự phòng khi ảnh không tải được.
+// ================= Nhân vật của app và bức tranh nền =================
+// Nhân vật là bộ hình dán người dùng tự chọn: mỗi dáng một ảnh trong thư mục st/, xuất bản kèm trang, không nằm trong kho mã.
+// Nền phía sau do app tự vẽ: mảng màu pastel phẳng có chấm bi, viền sóng, tim và hoa, cho hợp nét của bộ hình dán.
+// Bộ mèo vẽ nét bên dưới chỉ còn là phương án dự phòng khi ảnh không tải được.
 const CAT = { line: "#7d5139", fur: "#fffaf0", shade: "#c98a50", gin: "#f6c283", gin2: "#e6a462", ear: "#f7b5aa", ear2: "#ea968e", ink: "#4b3024", nose: "#ee8f8a", blush: "#f5a297",
-  gold: "#f9cd5e", gold2: "#fde39a", wood: "#e6bb89", wood2: "#d19f6b", wood3: "#bd8956", leaf: "#a9c98b", leaf2: "#88b06e", leaf3: "#c9dfa6", pot: "#de9569", pot2: "#e9ab82", cream: "#fff8e3", butter: "#fbe2a0", paper: "#fffdf4" };
+  gold: "#f9cd5e", pot2: "#e9ab82", cream: "#fff8e3", butter: "#fbe2a0", paper: "#fffdf4" };
 let catN = 0;
 const ln = (w = 1.55, c = CAT.line) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 const HEART = "M12 20.5s-8-4.8-8-10.7A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.9-8 10.7-8 10.7z";
@@ -157,15 +158,15 @@ const catArt = (mood, n, o = {}) => hand(mood === "sleep" || mood === "study" ? 
 // khung nhìn của từng dáng, dời sao cho hình nằm giữa ô vuông (dáng nằm thấp hơn dáng ngồi, dáng giơ chân lệch trái hơn)
 const CAT_BOX = { idle: "20 14", happy: "12 14", gossip: "4 14", sad: "20 14", study: "0 46", sleep: "10 28" };
 function catSvg(mood = "idle", o = {}) {
-  if (catRaster) return `<svg class="cat cat-${mood} cat-pic ${o.cls || ""}"${catAttr("cat", mood, o)} viewBox="0 0 200 200" aria-hidden="true">${catPic(mood, ++catN, o)}</svg>`;
+  if (catRaster) return `<svg class="cat cat-${mood} cat-pic ${o.cls || ""}"${catAttr("cat", mood, o)} viewBox="0 0 200 200" aria-hidden="true">${catPic(mood, o)}</svg>`;
   if (mood === "five") mood = "happy"; // bản vẽ nét không có dáng đập tay
   return `<svg class="cat cat-${mood} ${o.cls || ""}" viewBox="${CAT_BOX[mood] || "20 14"} 200 200" aria-hidden="true">${catArt(mood, ++catN, o)}</svg>`;
 }
 // khuôn mặt nhỏ (ảnh đại diện trong khung chat): chỉ đầu và tai, nét dày hơn để nhìn rõ ở cỡ 24–32px
 function catFace(mood = "idle") {
-  if (catRaster) { // ảnh đại diện tròn: khuôn mặt mèo trong tranh
+  if (catRaster) { // ảnh đại diện tròn: bạn mèo tai xanh trong bộ hình dán, trên nền hồng nhạt
     const k = ++catN;
-    return `<svg class="cat-face cat-pic"${catAttr("face", mood)} viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cfc${k}"><circle cx="32" cy="32" r="29.4"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="${CAT.butter}"/><g clip-path="url(#cfc${k})">${catImg("face", -1, 0, 66)}</g><circle cx="32" cy="32" r="30" fill="none" stroke="${CAT.line}" stroke-width="2.6"/></svg>`;
+    return `<svg class="cat-face cat-pic"${catAttr("face", mood)} viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cfc${k}"><circle cx="32" cy="32" r="29.4"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="${SC.day[0]}"/><g clip-path="url(#cfc${k})">${catImg("face", -1, -1, 66)}</g><circle cx="32" cy="32" r="30" fill="none" stroke="${SC.line}" stroke-width="3"/></svg>`;
   }
   const C = CAT, n = ++catN, S = `stroke="${C.line}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`, E = `fill="none" stroke="${C.ink}" stroke-width="3.2" stroke-linecap="round"`;
   const M = `fill="none" stroke="${C.line}" stroke-width="2.3" stroke-linecap="round"`;
@@ -178,97 +179,64 @@ function catFace(mood = "idle") {
 <path d="${HEAD}" fill="${C.fur}" ${S}/><g clip-path="url(#cth${n})"><path d="${CAP}" fill="${C.gin}"/><ellipse cx="-22.5" cy="12.5" rx="5.4" ry="3.4" fill="${C.blush}" opacity=".6"/><ellipse cx="22.5" cy="12.5" rx="5.4" ry="3.4" fill="${C.blush}" opacity=".6"/></g>
 <path d="${HEAD}" fill="none" ${S}/>${eyes}${mouth}<path d="M-2.8 8.6q2.8-1.4 5.6 0-.9 3.2-2.8 3.8-1.9-.6-2.8-3.8z" fill="${C.nose}"/></svg>`;
 }
-// ---------- góc hiên gỗ ở màn Hôm nay: tường kem, cửa sổ, lan can có chậu cây, cột gỗ, khoảng vườn; mèo ngồi giữa sàn ----------
-const leafAt = (x, y, l, deg, w, f) => `<path transform="translate(${x} ${y}) rotate(${deg})" d="M0 0C${w} ${-l * .3} ${w} ${-l * .78} 0 ${-l}C${-w} ${-l * .78} ${-w} ${-l * .3} 0 0z" fill="${f}" stroke="${CAT.line}" stroke-width="1.05" stroke-linejoin="round"/>`;
-const flowerAt = (x, y, r, f) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(r * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(-r * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="${(r * .74).toFixed(1)}" fill="${f}"/>`).join("")}<circle r="${(r * .5).toFixed(1)}" fill="${CAT.gold}"/></g>`;
+// ---------- bức tranh ở màn Hôm nay: nền pastel phẳng chấm bi như giấy gói kẹo, viền sóng trắng ở mép trên và mép dưới, vài trái tim, bông hoa, ngôi sao; nhân vật dán ở giữa ----------
+// Màu nền đổi theo tình hình: ban ngày hồng, đang tập trung xanh bạc hà, giờ ngủ tím mận có trăng sao. Mỗi nền là [màu nền, màu chấm bi].
+const SC = { line: "#6a4246", white: "#fffcfd", rose: "#ff9db6", heart: "#ff6f96", butter: "#ffe28a", moon: "#ffe9a8", day: ["#ffc4d2", "#ffdbe4"], study: ["#bfe8d2", "#dbf5e7"], night: ["#6e4b7e", "#7e5c8f"] };
+const STAR = "M0-10l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L0 5l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z";
+const MOON = "M.3-14A14 14 0 1 0 13 5.1A11.5 11.5 0 1 1 .3-14z";
+// trái tim, ngôi sao, bông hoa có viền nâu ca cao dày như nét của hình dán (độ dày viền không đổi theo cỡ hình)
+const olHeart = (x, y, s, deg = 0, f = SC.heart) => `<g transform="translate(${x} ${y}) rotate(${deg}) scale(${s}) translate(-12 -13.6)"><path d="${HEART}" fill="${f}" stroke="${SC.line}" stroke-width="${r1(1.8 / s)}" stroke-linejoin="round"/><path d="M8.3 9.5a2.8 2.8 0 0 1 2.8 1.1" fill="none" stroke="#fff" stroke-width="${r1(1.6 / s)}" stroke-linecap="round"/></g>`;
+const olStar = (x, y, s, deg = 0, f = SC.butter) => `<path transform="translate(${x} ${y}) rotate(${deg}) scale(${s})" d="${STAR}" fill="${f}" stroke="${SC.line}" stroke-width="${r1(1.8 / s)}" stroke-linejoin="round"/>`;
+// bông hoa 5 cánh tròn: vẽ viền cả 5 cánh trước rồi tô lại phần ruột, để chỉ còn một đường viền bao ngoài
+const olFlower = (x, y, r, deg = 0, f = "#ffffff") => {
+  const pr = r1(r * .72), pts = [0, 72, 144, 216, 288].map((a) => [r1(r * Math.sin((a + deg) * Math.PI / 180)), r1(-r * Math.cos((a + deg) * Math.PI / 180))]);
+  return `<g transform="translate(${x} ${y})">${pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${f}" stroke="${SC.line}" stroke-width="3.6"/>`).join("")}${pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${f}"/>`).join("")}<circle r="${r1(r * .5)}" fill="${SC.butter}" stroke="${SC.line}" stroke-width="1.6"/></g>`;
+};
 function sceneSvg(mood = "idle", o = {}) {
-  const n = ++catN, C = CAT, night = mood === "sleep", L = ln(1.4), F = L.replace('fill="none" ', ""), T = ln(1.05), TF = T.replace('fill="none" ', "");
-  const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
-  const defs = `<defs><linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf8e6"/><stop offset="1" stop-color="#fbeec4"/></linearGradient>
-<radialGradient id="glw${n}"><stop offset="0" stop-color="#ffd978" stop-opacity=".85"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>
-<linearGradient id="bem${n}" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  // khoảng vườn bên phải: trời nắng nhạt, hàng rào, tán cây, bụi cây
-  const garden = `<path d="${box(290, -6, 78, 150)}" fill="url(#sky${n})"/>
-<path d="M290 106c5-8 15-9 21-3 6-8 18-8 24-1 7-6 18-5 25 3l8 2v31h-78z" fill="${C.leaf3}"/>
-<path d="${box(290, 114, 78, 24)}" fill="#f0d9ad"/><path d="M290 114h78M300 114v24M311 114v24M322 114v24M333 114v24M344 114v24M355 114v24" ${T} opacity=".5"/>
-<path d="M337 138c0-20-4-38-1-56 2-11 6-21 12-30l6 3c-6 9-9 17-10.5 27-2 16 1 34 2 56z" fill="#cfa174" ${TF}/>
-<path d="M296 10c-9 9-10 28-1 36 3 10 15 15 25 10 7 8 21 8 28 0 5 2 12 1 20-1V10z" fill="${C.leaf}"/>
-<path d="M303 31c4-6 12-7 17-2M327 41c5-5 12-5 17 0M309 47c3-3 8-3 11 0" ${ln(5, C.leaf3)}/>
-<path d="M295 46c3 10 15 15 25 10 7 8 21 8 28 0 5 2 12 1 20-1" ${ln(1.3, C.leaf2)}/>
-<path d="M290 138c-1-9 5-16 12-15 4-7 14-7 18 0 6-2 12 3 12 10v5z" fill="${C.leaf2}"/><path d="M291 127c3-3 7-4 11-4 4-7 14-7 18 0 6-2 12 3 12 10" ${T}/>`;
-  // tường nhà: ván ngang, xà gỗ sát mái, cửa sổ có rèm ren
-  const wall = `<path d="${box(-6, -6, 300, 150)}" fill="#fbecc9"/><path d="M-6 44h280M-6 62h280M-6 80h280M-6 98h280M-6 116h280" ${ln(1.2, "#ecd3a6")}/>
-<path d="${box(-6, 25, 296, 7)}" fill="#e8cc9c" opacity=".55"/><path d="${box(-6, 10, 372, 15)}" fill="${C.wood2}"/><path d="M-6 25h372" ${L}/>
-<path d="${box(22, 40, 60, 56)}" fill="${C.wood2}" ${F}/><path d="${box(28, 46, 48, 44)}" fill="${night ? "#ffdf86" : "#fdf6d6"}" ${TF}/>
-${night ? "" : `<path d="M28 90V72c10-4 16-12 20-26h28v18c-8 11-18 19-28 26z" fill="#e3ecc4" opacity=".75"/><path d="M33 61l9-10M36 66l12-13" ${ln(2, "#fff")} opacity=".8"/>`}
-<path d="M52 46v44M28 68h48" ${ln(3.6, C.wood2)}/><path d="M50.2 46v44M53.8 46v44M28 66.2h48M28 69.8h48" ${ln(1)} opacity=".55"/>
-<path d="M28 46h48v5c-3 5-9 5-12 0-3 5-9 5-12 0-3 5-9 5-12 0-3 5-9 5-12 0z" fill="${C.cream}" ${TF}/>
-<path d="${box(18, 96, 68, 5.5)}" fill="${C.wood}" ${F}/>`;
-  const post = `<path d="${box(274, 10, 16, 128)}" fill="${C.wood}"/><path d="${box(274, 25, 5, 113)}" fill="${C.wood2}" opacity=".5"/><path d="M274 25v113M290 25v113" ${L}/><path d="M281 44v20M285 84v26" ${T} opacity=".6"/>`;
-  // sàn hiên: ván gỗ chạy ngang, vệt nắng, mép sàn, bãi cỏ
-  const deck = `<path d="${box(-6, 138, 372, 46)}" fill="#edc896"/><path d="M366 150H258l-46 34h154z" fill="#f9e2b6" opacity=".8"/><path d="M-6 138h162l-9 8H-6z" fill="#d6a971" opacity=".5"/>
-<path d="M-6 148h372M-6 160h372M-6 173h372M66 138v10M196 148v12M118 160v13M262 160v13M312 138v10M38 173v11M214 173v11" ${ln(1.2, "#d2a06a")}/>
-<path d="${box(-6, 184, 372, 9)}" fill="${C.wood2}"/><path d="M-6 138h372M-6 184h372" ${L}/><path d="${box(-6, 193, 372, 14)}" fill="#d3df9f"/><path d="M-6 193h372" ${T} opacity=".6"/><ellipse cx="324" cy="182" rx="21" ry="3.6" fill="${C.wood3}" opacity=".35"/>`;
-  // lan can và ba chậu cây đặt trên tay vịn
-  const rail = `${[10, 34, 58, 82, 106, 130].map((x) => `<path d="${box(x, 116, 6, 22)}" fill="${C.wood2}" ${TF}/>`).join("")}<path d="${box(-3, 110, 152, 6.5)}" fill="${C.wood}" ${F}/><path d="${box(146, 104, 9, 34)}" fill="${C.wood}" ${F}/><path d="M144 104h13" ${L}/>`;
-  const potA = `${[[-52, 19], [-24, 25], [3, 28], [27, 24], [54, 18]].map(([a, l], i) => leafAt(30, 93, l, a, 5.5, i % 2 ? C.leaf2 : C.leaf)).join("")}<path d="M20 96.5h20l-2.5 13.5h-15z" fill="${C.pot}" ${F}/><path d="${box(18, 92, 24, 4.8)}" fill="${C.pot2}" ${F}/>`;
-  const potB = `<path d="M64 95c-1-8-4-12-7-16M64 95c1-9 3-14 7-19" ${ln(1.4, C.leaf2)}/>${[[56.5, 78.5], [59.5, 86], [71.5, 75.5], [68.5, 83.5], [63, 89.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${C.leaf}" stroke="${C.line}" stroke-width="1.2"/>`).join("")}<path d="M57.5 98h13l-1.6 12h-9.8z" fill="#fff5dc" ${F}/><path d="${box(56, 94.5, 16, 4)}" fill="#fff5dc" ${F}/>`;
-  const boxC = `<path d="M92 101c-4-6 0-13 7-13 2-7 11-9 16-4 4-6 13-6 17 0 6-2 12 2 12 9 3 3 2 6 0 8z" fill="${C.leaf}" ${TF}/><path d="M101 95c2-3 6-4 9-2M119 92c3-3 7-3 10-1" ${ln(3.2, C.leaf3)}/>
-${flowerAt(100, 91, 2.6, "#f8b490")}${flowerAt(113, 86, 2.8, "#f6a39c")}${flowerAt(126, 92, 2.6, "#f8b490")}${flowerAt(136, 89, 2.4, "#f6a39c")}
-<path d="${box(93, 100, 48, 10)}" fill="${C.wood3}" ${F}/><path d="M93 105h48" ${T} opacity=".55"/>
-<path d="M95 108c-4 6-1 12-4 18-2 4 0 7-2 11" ${ln(1.4, C.leaf2)}/>${[[92.5, 115, -40], [93, 122, 50], [89.5, 128, -35], [90.5, 134, 55]].map(([x, y, a]) => leafAt(x, y, 6.5, a, 2.6, C.leaf)).join("")}`;
-  const potR = `${[[-60, 28], [-34, 37], [-10, 43], [13, 40], [37, 32], [62, 24]].map(([a, l], i) => leafAt(323, 157, l, a, 4.6, i % 2 ? C.leaf : C.leaf2)).join("")}<path d="M309 160h28l-3.5 21h-21z" fill="${C.pot}" ${F}/><path d="${box(306, 155, 34, 5.5)}" fill="${C.pot2}" ${F}/>`;
-  const bush = `<path d="M-8 170c-6-13 3-26 15-25 4-10 19-13 27-5 10-3 20 4 20 14 6 4 6 12 0 16z" fill="${C.leaf2}" ${F}/><path d="M4 156c3-5 10-7 15-4M29 150c4-3 10-3 14 0" ${ln(4, C.leaf)}/>
-${flowerAt(9, 163, 3, "#f8b490")}${flowerAt(24, 148, 3.2, "#fbd784")}${flowerAt(40, 160, 3, "#f8b490")}${flowerAt(50, 151, 2.6, "#f6a39c")}
-<path d="${box(-4, 169, 62, 36)}" fill="${C.wood3}" ${F}/><path d="M-4 181h62M-4 193h62" ${T} opacity=".55"/>`;
-  // đồ vật cạnh mèo đổi theo tình hình: đêm thì đệm ngủ và đèn lồng (vẽ ở lớp tối bên dưới), đang học thì cây bút chì cạnh cuốn vở mèo đang đọc, còn lại là cuốn vở gấp với cây bút chì
-  const pencil = (x, y, deg) => `<g transform="translate(${x} ${y}) rotate(${deg})"><path d="M0-1.9h20l5.5 1.9-5.5 1.9H0z" fill="${C.gold}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/><path d="M20-1.9v3.8" fill="none" stroke="${C.line}" stroke-width="1"/><path d="M0-1.9h3.6v3.8H0z" fill="${C.ear}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
-  const prop = night || mood === "gossip" ? ""
-    : mood === "study" ? pencil(96, 181, -14)
-    : `<g transform="translate(-12 -8)"><path d="M126 171l27-4.5 3.5 9-27 4.5z" fill="${C.pot2}" ${F}/><path d="M129.5 180l27-4.5 .8 2.2-27 4.5z" fill="${C.paper}" ${TF}/>${pencil(136, 187, -7)}</g>`;
-  const dark = night ? `<path d="${box(-6, -6, 372, 212)}" fill="#49314f" opacity=".5"/><circle cx="318" cy="80" r="26" fill="url(#glw${n})" opacity=".45"/><circle cx="318" cy="80" r="9.5" fill="#fff3c9"/>
-${sparkAt(300, 64, .5, "#fff3c9")}${sparkAt(348, 98, .42, "#fff3c9")}${sparkAt(336, 66, .3, "#fff3c9")}
-<path d="${box(28, 46, 48, 44)}" fill="#ffe08a" opacity=".9"/><path d="M52 46v44M28 68h48" ${ln(3.6, C.wood3)}/><circle cx="52" cy="68" r="50" fill="url(#glw${n})" opacity=".4"/>
-<circle cx="112" cy="161" r="46" fill="url(#glw${n})" opacity=".75"/><path d="M106 147c0-8 12-8 12 0" ${L}/><path d="${box(104, 147, 16, 4)}" fill="${C.wood3}" ${F}/><path d="${box(105.5, 151, 13, 17)}" fill="#fff0b3" ${F}/><path d="${box(103.5, 168, 17, 3.6)}" fill="${C.wood3}" ${F}/><path d="M112 151v17" ${T} opacity=".6"/><path d="M128 171c0-9 34-14 78-14s78 5 78 14-34 12-78 12-78-3-78-12z" fill="${C.butter}" ${F}/><path d="M142 173c16 5 40 6.5 64 6.5s48-1.5 64-6.5" ${ln(1.2)} stroke-dasharray="3 5" opacity=".55"/>`
-    : `<path d="M360 25h-58L206 200h82z" fill="url(#bem${n})" opacity=".55"/>`;
-  const fx = night ? "" : mood === "sad" ? `<g class="scene-fx">${leafAt(252, 74, 10, 52, 3.6, "#eaa65a")}${leafAt(118, 178, 9, 108, 3.2, "#e9b76a")}</g>` : `<g class="scene-fx">${mood === "happy" ? "" : heartAt(124, 64, .62) + heartAt(256, 78, .46)}${sparkAt(106, 86, .55)}${sparkAt(254, 48, .8)}${sparkAt(170, 40, .4)}</g>`;
-  // viền ren trên cùng: dải kem có hàng tim vàng, mép múi tròn lót một lớp vàng bơ
-  let sc = "", hs = "";
-  for (let x = 10; x < 360; x += 20) { sc += `<circle cx="${x}" cy="10" r="10.6"/>`; if (x > 10 && x < 350) hs += `<path transform="translate(${x} 9.6) scale(.4) translate(-12 -13.6)" d="${HEART}" fill="${C.gold}"/>`; } // hai múi ngoài cùng bị góc bo của thẻ che, nên không đặt tim ở đó
-  const lace = `<g fill="${C.butter}"><rect width="360" height="12.5"/>${sc.replace(/cy="10" r="10.6"/g, 'cy="11.6" r="12.2"')}</g><g fill="${C.cream}"><rect width="360" height="10"/>${sc}</g>${hs}`;
-  if (catRaster) return `<svg class="scene scene-${night ? "night" : "day"} cat-${mood} cat-pic"${catAttr("scene", mood, o)} viewBox="0 0 360 200" aria-hidden="true">${defs}${catShade(n)}${hand(wall + garden + post + deck + rail + potA + potB + boxC + potR + (mood === "happy" ? "" : bush) + (mood === "idle" ? prop : ""), 1)}${hand(dark, 1)}${scenePic(mood, n, o)}${mood === "happy" ? "" : fx}${lace}</svg>`;
-  const cat = `<g transform="translate(${night ? 116 : mood === "study" ? 118 : 108} ${night ? 13 : 10}) scale(.85)">${catArt(mood, n, o)}</g>`;
-  return `<svg class="scene scene-${night ? "night" : "day"} cat-${mood}" viewBox="0 0 360 200" aria-hidden="true">${defs}${hand(wall + garden + post + deck + rail + potA + potB + boxC + potR + bush + prop, 1)}${hand(dark, 1)}${cat}${fx}${lace}</svg>`;
+  const n = ++catN, night = mood === "sleep", kind = night ? "night" : mood === "study" ? "study" : "day", [base, dot] = SC[kind], W = "#ffffff";
+  const defs = `<defs><pattern id="pd${n}" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="translate(2 -7)"><circle cx="11" cy="11" r="6.6" fill="${dot}"/><circle cx="33" cy="33" r="6.6" fill="${dot}"/></pattern>
+<radialGradient id="glw${n}"><stop offset="0" stop-color="${SC.moon}" stop-opacity=".5"/><stop offset="1" stop-color="${SC.moon}" stop-opacity="0"/></radialGradient></defs>`;
+  const wall = `<rect width="360" height="200" fill="${base}"/><rect width="360" height="200" fill="url(#pd${n})"/>`;
+  // đồ trang trí chỉ nằm ở hai bên (x < 82 và x > 278), chừa khoảng giữa cho nhân vật
+  const decor = night ? `<circle cx="54" cy="72" r="34" fill="url(#glw${n})"/><path transform="translate(54 72) rotate(-18)" d="${MOON}" fill="${SC.moon}"/><g class="scene-fx">${sparkAt(84, 118, .7, SC.moon)}${sparkAt(34, 136, .55, SC.moon)}${sparkAt(302, 62, .95, SC.moon)}${sparkAt(328, 108, .6, SC.moon)}${sparkAt(296, 148, .75, SC.moon)}</g>`
+    : kind === "study" ? `${olStar(46, 72, 1.2, -12)}${olStar(322, 118, 1.25, 14)}<g class="scene-fx">${sparkAt(72, 122, .9, W)}${sparkAt(36, 150, .6, W)}${sparkAt(300, 64, 1, W)}${sparkAt(296, 156, .65, W)}</g>`
+    : mood === "happy" ? `<g class="cat-hearts">${olHeart(44, 66, 1.3, -14)}${olHeart(70, 116, .78, 12, SC.rose)}${olHeart(36, 150, .95, -8)}</g><g class="cat-hearts">${olHeart(320, 62, 1, 12)}${olHeart(294, 108, .78, -10, SC.rose)}${olHeart(324, 142, 1.3, 14)}</g><g class="scene-fx">${sparkAt(74, 76, .6, W)}${sparkAt(290, 152, .6, W)}</g>`
+    : `${olHeart(46, 70, 1.25, -14)}${olFlower(38, 146, 7.6, 10)}${olFlower(318, 64, 8, -8)}${olHeart(322, 140, 1.05, 12)}<g class="scene-fx">${sparkAt(72, 118, .9, W)}${sparkAt(292, 104, .8, W)}</g>`;
+  // viền sóng: mép trên là dải trắng rủ xuống có hàng tim hồng, mép dưới là hàng múi trắng nối liền vào thân thẻ; mỗi dải lót một lớp hồng đậm hơn
+  let top = "", bot = "", hs = "";
+  for (let x = 10; x < 360; x += 20) { top += `<circle cx="${x}" cy="10" r="10.6"/>`; bot += `<circle cx="${x}" cy="200" r="10.6"/>`; if (x > 10 && x < 350) hs += `<path transform="translate(${x} 9.6) scale(.4) translate(-12 -13.6)" d="${HEART}" fill="${SC.heart}"/>`; } // hai múi ngoài cùng bị góc bo của thẻ che, nên không đặt tim ở đó
+  const lace = `<g fill="${SC.rose}"><rect width="360" height="12.5"/>${top.replace(/cy="10" r="10.6"/g, 'cy="11.6" r="12.2"')}</g><g fill="${SC.white}"><rect width="360" height="10"/>${top}</g>${hs}`;
+  const wave = `<g fill="${SC.rose}">${bot.replace(/r="10.6"/g, 'r="12.4"')}</g><g fill="${SC.white}">${bot}</g>`;
+  const cls = `scene scene-${kind} cat-${mood}`;
+  if (catRaster) return `<svg class="${cls} cat-pic"${catAttr("scene", mood, o)} viewBox="0 0 360 200" aria-hidden="true">${defs}${wall}${decor}${scenePic(mood, o)}${wave}${lace}</svg>`;
+  const cat = `<g transform="translate(${night ? 110 : mood === "study" ? 112 : 102} ${night ? 13 : 10}) scale(.85)">${catArt(mood, n, o)}</g>`;
+  return `<svg class="${cls}" viewBox="0 0 360 200" aria-hidden="true">${defs}${wall}${decor}${cat}${wave}${lace}</svg>`;
 }
-// ---------- Mèo Tám bản ảnh: các dáng có sẵn trong tranh (vươn vai, ngủ, ngủ gục trên vở, được cho ăn bánh, đập tay) ----------
-// [rộng, cao] của từng ảnh, để đặt vào hình mà không méo. Ba ảnh f1–f3 là ba khung phim của tranh, giữ nguyên cả viền khung vẽ tay.
-const CAT_IMG = { stretch: [385, 552], nap: [592, 394], notebook: [754, 468], treat: [705, 473], f1: [736, 583], f2: [747, 578], f3: [660, 579], face: [200, 200] };
+// ---------- Nhân vật bản hình dán: mỗi dáng là một hình dán cắt rời (nền trong suốt, viền trắng, có sẵn bóng đổ nhẹ) ----------
+// [rộng, cao] của từng ảnh, để đặt vào hình mà không méo. "face" là bạn mèo tai xanh cho ảnh đại diện tròn trong khung trò chuyện.
+const CAT_IMG = { suit: [600, 566], back: [600, 567], heart: [600, 432], haha: [600, 500], run: [600, 525], hug: [600, 522], baby: [600, 527], peek: [600, 583], look: [582, 600], clap: [600, 503], fly: [600, 535], squish: [600, 518], welcome: [600, 547], startle: [600, 599], confident: [600, 510], face: [240, 240] };
+// hình dán mặc định của từng nét mặt; chỗ nào cần hình khác thì truyền o.as, vd catSvg("gossip", { as: "look" })
+const CAT_AS = { idle: "suit", happy: "heart", five: "clap", study: "run", sleep: "hug", gossip: "peek", sad: "squish" };
+const stickerOf = (mood, o) => (o && o.as !== "face" && CAT_IMG[o.as] ? o.as : CAT_AS[mood] || "suit");
 let catRaster = true; // tắt khi có ảnh không tải được: mọi chỗ quay về mèo vẽ nét
-const catImg = (name, x, y, w, cls) => { const [iw, ih] = CAT_IMG[name]; return `<image class="cat-img${cls ? " " + cls : ""}" href="cat/${name}.webp" x="${x}" y="${y}" width="${w}" height="${Math.round(w * ih / iw * 10) / 10}"/>`; };
+const r1 = (v) => Math.round(v * 10) / 10;
+const catImg = (name, x, y, w, cls) => { const [iw, ih] = CAT_IMG[name]; return `<image class="cat-img${cls ? " " + cls : ""}" href="st/${name}.webp" x="${x}" y="${y}" width="${w}" height="${r1(w * ih / iw)}"/>`; };
 const catAttr = (kind, mood, o) => ` data-catk="${kind}" data-mood="${mood}"${o && Object.keys(o).length ? ` data-o="${esc(JSON.stringify(o))}"` : ""}`;
-const catShade = (n) => `<defs><radialGradient id="cgr${n}"><stop offset="0" stop-color="${CAT.ink}" stop-opacity=".28"/><stop offset="1" stop-color="${CAT.ink}" stop-opacity="0"/></radialGradient></defs>`;
-const ground = (n, cx, cy, rx, ry = 6, deg = 0) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#cgr${n})"${deg ? ` transform="rotate(${deg} ${cx} ${cy})"` : ""}/>`;
-// bong bóng lời thoại nhỏ: ba chấm nhún nhảy (đang tám chuyện) hoặc ba chấm lặng (chờ lâu quá)
-const catBubble = (x, y, live) => `<g class="cat-bub" transform="translate(${x} ${y})"><path d="M9 0h32a9 9 0 0 1 9 9v11a9 9 0 0 1-9 9h-3l1.5 8.5-9.5-8.5H9a9 9 0 0 1-9-9V9a9 9 0 0 1 9-9z" fill="${CAT.paper}" stroke="${CAT.line}" stroke-width="1.6" stroke-linejoin="round"/>${[13, 25, 37].map((cx, i) => `<circle${live ? ` class="cat-dot" style="animation-delay:${(i * .18).toFixed(2)}s"` : ""} cx="${cx}" cy="14.5" r="2.7" fill="${live ? CAT.pot : CAT.wood3}"/>`).join("")}</g>`;
-const catZz = (pts, o = {}) => `<g class="cat-zz" fill="${o.zz || CAT.line}" stroke="${o.zzOut || CAT.cream}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="'Nunito', system-ui, sans-serif" font-weight="900" font-style="italic">${pts.map(([x, y, fs]) => `<text x="${x}" y="${y}" font-size="${fs}">z</text>`).join("")}</g>`;
-// một khung phim của tranh, đặt hơi nghiêng như tấm ảnh dán vào sổ, có bóng đổ nhẹ
-const catPhoto = (name, w, deg) => { const [iw, ih] = CAT_IMG[name], h = Math.round(w * ih / iw * 10) / 10, x = (200 - w) / 2, y = Math.round((200 - h) / 2 * 10) / 10; return `<g transform="rotate(${deg} 100 100)"><rect x="${x + 2.5}" y="${y + 4}" width="${w}" height="${h}" rx="11" fill="${CAT.line}" opacity=".17"/>${catImg(name, x, y, w)}</g>`; };
-// hình mèo đứng riêng trong ô vuông 200×200 (bảng điểm, màn trống, bảng kết quả, màn giờ ngủ…)
-function catPic(mood, n, o = {}) {
-  if (mood === "happy") return `${catPhoto("f1", 184, -3)}<g class="cat-hearts">${heartAt(172, 30, 1.05)}${heartAt(24, 40, .72)}${sparkAt(184, 170, .8)}${sparkAt(18, 164, .55)}</g>`;
-  if (mood === "five") return `${catPhoto("f3", 174, 3)}<g class="cat-hearts">${sparkAt(22, 30, .95)}${sparkAt(184, 172, .7)}${heartAt(178, 30, .8)}</g>`;
-  if (mood === "study") return catPhoto("f2", 182, 2);
-  if (mood === "sleep" || mood === "sad") return `${catShade(n)}${ground(n, 104, 174, 80, 7)}${catImg("nap", 12, 64, 178, "breathe")}${mood === "sleep" ? catZz([[84, 54, 20], [104, 35, 15], [120, 20, 11]], o) : catBubble(14, 14, false)}`;
-  return `${catShade(n)}${ground(n, 100, 181, 58)}${catImg("stretch", 39, 12, 122)}${mood === "gossip" ? catBubble(22, 62, true) : ""}`;
+// hình dán đứng riêng trong ô vuông 200×200 (bảng điểm, màn trống, bảng kết quả, màn giờ ngủ…): nằm giữa ô, đúng tỉ lệ ảnh gốc
+function catPic(mood, o = {}) {
+  const name = stickerOf(mood, o), [iw, ih] = CAT_IMG[name], k = 196 / Math.max(iw, ih), w = r1(iw * k);
+  return catImg(name, r1((200 - w) / 2), r1((200 - ih * k) / 2), w);
 }
-// mèo trong bức tranh hiên nhà (360×200): ngày thì vươn vai trên sàn, đang tập trung thì ngủ gục trên vở, đêm thì ngủ trên đệm, điểm cao thì được cho ăn bánh
-function scenePic(mood, n, o = {}) {
-  if (mood === "sleep") return `${ground(n, 206, 174, 62, 5)}${catImg("nap", 143, 95, 124, "breathe")}${catZz([[196, 89, 15], [210, 75, 11.5], [221, 64, 9]], o)}`;
-  if (mood === "study") return `${ground(n, 196, 170, 82, 6)}${catImg("notebook", 116, 77, 156, "breathe")}`;
-  if (mood === "happy") return `${catImg("treat", 0, 54, 217.6)}<g class="cat-hearts">${heartAt(238, 62, 1)}${heartAt(262, 96, .66)}${sparkAt(226, 104, .7)}${sparkAt(256, 40, .5)}</g>`;
-  return `${ground(n, 203, 160, 50, 6, -13)}${catImg("stretch", 150, 32, 98)}${mood === "gossip" ? catBubble(104, 89, true) : ""}`;
+// hình dán trong bức tranh nền (360×200): dán chính giữa, nằm gọn giữa viền sóng phía trên và dải ruy băng phía dưới, đung đưa nhè nhẹ
+const SCENE_BOX = { cx: 180, top: 27, bottom: 178, w: 196 };
+// hình nào bị cắt phẳng ở đáy (ảnh gốc chỉ có nửa người) thì dán thấp hẳn xuống, đáy ảnh nằm dưới mép tranh: mép cắt luôn khuất sau viền sóng trắng
+// (viền sóng vẽ đè lên hình dán), ở mọi bề rộng màn hình; phần khung cao thêm thì hình được phóng to cho vừa
+const SCENE_SINK = { haha: 27 };
+function scenePic(mood, o = {}) {
+  const name = stickerOf(mood, o), [iw, ih] = CAT_IMG[name], B = SCENE_BOX, sink = SCENE_SINK[name] || 0, k = Math.min(B.w / iw, (B.bottom + sink - B.top) / ih), w = r1(iw * k);
+  return catImg(name, r1(B.cx - w / 2), r1(B.bottom + sink - ih * k), w, "sway");
 }
-// đổi mọi hình mèo đang hiện sang bản vẽ nét (gọi một lần, khi phát hiện ảnh không tải được)
+// đổi mọi hình nhân vật đang hiện sang bản vẽ nét (gọi một lần, khi phát hiện ảnh không tải được)
 function catFallback() {
   if (!catRaster) return;
   catRaster = false;
@@ -279,23 +247,40 @@ function catFallback() {
     el.outerHTML = el.dataset.catk === "scene" ? sceneSvg(mood, o) : el.dataset.catk === "face" ? catFace(mood) : catSvg(mood, o);
   });
 }
-// thử tải cả bộ ảnh ngay lúc mở app (cũng là để lúc đổi dáng ảnh hiện ra tức thì); thiếu một ảnh là chuyển hẳn sang mèo vẽ nét, không để ô trống
+// thử tải cả bộ hình dán ngay lúc mở app (cũng là để lúc đổi dáng hình hiện ra tức thì). Ảnh nào hỏng thì thử lại một lần sau giây lát;
+// vẫn hỏng thì chuyển hẳn sang mèo vẽ nét, không để ô trống.
+const catOk = {};
 (function probeCat() {
-  let left = Object.keys(CAT_IMG).length;
-  for (const k of Object.keys(CAT_IMG)) {
+  const names = Object.keys(CAT_IMG), src = (k) => `st/${k}.webp`; let left = names.length;
+  const fail = (k, again) => { if (again) catFallback(); else setTimeout(() => { if (catRaster) load(k, true); }, 1200); };
+  function load(k, again) {
     const im = new Image();
-    im.onload = () => { if (im.naturalWidth < 2) return catFallback(); if (!--left && catRaster) document.documentElement.dataset.cat = "img"; };
-    im.onerror = catFallback;
-    im.src = `cat/${k}.webp`;
+    im.onload = () => {
+      if (im.naturalWidth < 2) return fail(k, again);
+      catOk[k] = true;
+      // hình đang hiện mà lúc nãy tải hỏng: vẽ lại, giờ ảnh đã có sẵn
+      document.querySelectorAll(`image.cat-img[data-bad][href="${src(k)}"]`).forEach((el) => { const c = el.cloneNode(true); c.removeAttribute("data-bad"); el.replaceWith(c); });
+      if (!--left && catRaster) document.documentElement.dataset.cat = "img";
+    };
+    im.onerror = () => fail(k, again);
+    im.src = src(k);
   }
-  document.addEventListener("error", (e) => { if (e.target instanceof SVGElement && e.target.classList.contains("cat-img")) catFallback(); }, true);
+  names.forEach((k) => load(k, false));
+  // ảnh đang hiện bị hỏng: nếu ảnh ấy đã từng tải được (vd mất bộ nhớ đệm lúc rớt mạng) thì chuyển sang mèo vẽ nét; còn đang thử tải thì đánh dấu, để phần thử ở trên quyết định
+  document.addEventListener("error", (e) => {
+    const t = e.target; if (!(t instanceof SVGElement) || !t.classList.contains("cat-img")) return;
+    if (catOk[(t.getAttribute("href") || "").replace(/^st\/|\.webp$/g, "")]) catFallback(); else t.setAttribute("data-bad", "1");
+  }, true);
 })();
-// nét mặt của mèo ở màn Hôm nay theo tình hình: đang tập trung → học, giờ ngủ → ngủ, điểm cao → vui
+// nét mặt của nhân vật ở màn Hôm nay theo tình hình: đang tập trung → học, giờ ngủ → ngủ, điểm cao → vui
 function catMood(score) {
   if (state.focus?.endAt) return "study";
   if (liveRule("sleep") || greeting().mood === "sleep") return "sleep";
   return score >= 60 ? "happy" : "idle";
 }
+// hình dán ở màn Hôm nay và bảng điểm còn đổi theo điểm: chưa có điểm → giơ tay quyết tâm, có điểm → "tớ về rồi đây", từ 60 → bắn tim, đủ 100 → cười ha ha
+const catPose = (score, mood) => (mood === "idle" && score > 0 ? { as: "back" } : mood === "happy" && score >= 100 ? { as: "haha" } : {});
+const catToday = (score) => { const mood = catMood(score); return catSvg(mood, catPose(score, mood)); };
 function catSays(score, mood) {
   if (mood === "study") return "Đang tập trung nè, cố lên!";
   if (mood === "sleep") return "Khuya rồi, ngủ thôi…";

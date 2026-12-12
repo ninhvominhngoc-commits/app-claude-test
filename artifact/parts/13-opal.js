@@ -150,7 +150,7 @@ function checkSleep() {
 const gateSiblings = () => [...$("#sleepGate").parentElement.children].filter((x) => !["sleepGate", "sheetRoot", "toast"].includes(x.id) && !["SCRIPT", "STYLE", "LINK", "TEMPLATE"].includes(x.tagName));
 function openSleepGate(r) {
   const gate = $("#sleepGate");
-  $("#sgCat").innerHTML = catSvg("sleep", { zz: "#ffe9a8", zzOut: "none" });
+  $("#sgCat").innerHTML = catSvg("sleep", { as: "baby", zz: "#ffe9a8", zzOut: "none" });
   gate.dataset.rule = r.id; gate.hidden = false;
   document.body.classList.add("sleeping");
   gateSiblings().forEach((x) => { x.inert = true; });

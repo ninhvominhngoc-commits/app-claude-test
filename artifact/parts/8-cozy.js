@@ -94,7 +94,7 @@ function askAway(at, back) {
     if (!state.focus?.endAt) return;
     if (Date.now() >= state.focus.endAt) finishFocus(true); else toast("Phiên tập trung vẫn đang chạy");
   };
-  openSheet({ title: "Bạn vừa đi đâu thế?", html: `<div class="reward"><div class="sc-cat">${catSvg("gossip")}</div>
+  openSheet({ title: "Bạn vừa đi đâu thế?", html: `<div class="reward"><div class="sc-cat">${catSvg("gossip", { as: "welcome" })}</div>
     <p>Bạn rời app <b>${esc(awayTxt(back - at))}</b>${ended ? ", phiên đã hết giờ trong lúc đó" : ""}. Khoá màn hình để làm bài trên giấy thì vẫn tính là đang tập trung.</p>
     <p class="muted small">Nếu lỡ mở app khác (mạng xã hội, game…), hãy thành thật nhé: phiên này sẽ dừng ở lúc bạn rời app.</p>
     <div class="two" style="width:100%"><button class="btn" id="awOther">Mình mở app khác</button><button class="btn primary" id="awLock">Mình chỉ khoá màn hình</button></div></div>`,
@@ -110,7 +110,7 @@ function failFocus(awayMs, at) {
   recordFocus(f, minutes, true);
   sfx("fail");
   if (state.view === "focus") renderFocus(); else render();
-  openSheet({ title: "Phiên tập trung đã dừng", html: `<div class="reward"><div class="sc-cat">${catSvg("sad")}</div>
+  openSheet({ title: "Phiên tập trung đã dừng", html: `<div class="reward"><div class="sc-cat">${catSvg("sad", { as: "startle" })}</div>
     <p>Bạn rời app ${esc(awayTxt(awayMs))} để mở app khác nên phiên nghiêm dừng lại (−10 điểm hôm nay).</p>
     ${minutes ? `<p class="small"><b>${minutes} phút</b> trước lúc rời app vẫn được ghi lại.</p>` : ""}
     <p class="muted small">Không sao cả, thử lại một phiên ngắn 15 phút nhé?</p>

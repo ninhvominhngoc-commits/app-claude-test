@@ -47,13 +47,13 @@ function renderHero() {
   if (n) box.className = "now-card k-" + n.k;
   if (n) box.innerHTML = `<span class="now-ic">${icon(n.ic)}</span><div class="now-txt"><span class="label">Việc nên làm bây giờ</span><strong>${esc(n.t)}</strong><span class="small">${esc(n.s)}</span></div>`
     + (n.acts.length ? `<div class="now-acts">${n.acts.map(([a, l, c, id]) => `<button class="btn sm ${c}" data-act="${a}"${id ? ` data-id="${esc(id)}"` : ""}>${esc(l)}</button>`).join("")}</div>` : "");
-  // bức tranh hiên nhà: mèo Tám đổi dáng theo tình hình (đêm thì cả cảnh chuyển sang tối, có đèn lồng) + 5 trái tim theo điểm hôm nay + hàng số liệu (điểm, phút tập trung, mục tiêu)
+  // bức tranh nền chấm bi: hình dán đổi theo tình hình và theo điểm (nền hồng ban ngày, xanh bạc hà khi đang tập trung, tím có trăng sao ban đêm) + 5 trái tim theo điểm hôm nay + hàng số liệu (điểm, phút tập trung, mục tiêu)
   const sc = dayScore(), done = quests().filter((x) => x.p >= 1).length, cat = $("#hCat"), mood = catMood(sc.score), key = `${mood}:${sc.score}`;
   if (cat.dataset.k !== key) {
-    cat.innerHTML = `<span class="cat-scene">${sceneSvg(mood)}</span><span class="cat-say">${esc(catSays(sc.score, mood))}</span>${heartsHtml(sc.score)}`;
+    cat.innerHTML = `<span class="cat-scene">${sceneSvg(mood, catPose(sc.score, mood))}</span><span class="cat-say">${esc(catSays(sc.score, mood))}</span>${heartsHtml(sc.score)}`;
     cat.dataset.k = key; cat.dataset.mood = mood; cat.dataset.lvl = String(sc.score);
   }
-  cat.setAttribute("aria-label", `Mèo Tám: điểm hôm nay ${sc.score} trên 100, ${Math.floor(sc.score / 20)} trên 5 trái tim. Xem cách tính điểm`);
+  cat.setAttribute("aria-label", `Điểm hôm nay ${sc.score} trên 100, ${Math.floor(sc.score / 20)} trên 5 trái tim. Xem cách tính điểm`);
   $("#hStats").innerHTML = `<span><small>Điểm</small><b>${sc.score}</b></span><span><small>Tập trung</small><b>${sc.f < 60 ? `${sc.f}<em>phút</em>` : esc(shortMin(sc.f))}</b></span><span><small>Mục tiêu</small><b>${done}<em>/3</em></b></span>`;
   $("#hStats").setAttribute("aria-label", `Điểm hôm nay ${sc.score}, tập trung ${fmtMin(sc.f)}, mục tiêu ${done} trên 3. Xem chi tiết`);
   // đồng hồ LCD: chưa chạy thì hiện số phút đã chọn, đang chạy thì đếm ngược
@@ -98,7 +98,7 @@ function openQuests() {
   }
   const rows = q.map((x, i) => `<li><span class="qdot ${x.p >= 1 ? "done" : ""}" style="--p:${x.p.toFixed(2)};--chart:${x.col}">${x.p >= 1 ? icon("check") : ""}</span><span>${esc(x.t)}<small>${esc(x.v)} · <b>+${sc.parts[i]}</b>/${MAX[i]} điểm</small></span>${x.p < 1 && x.act ? `<button class="btn sm" data-act="${x.act[0]}">${esc(x.act[1])}</button>` : ""}</li>`).join("");
   openSheet({ title: "Điểm hôm nay", html: `<div class="qpanel">
-    <div class="sc-top"><div class="sc-cat">${catSvg(catMood(sc.score))}</div><div><b class="sc-num">${sc.score}</b><small>/100</small><div>${heartsHtml(sc.score)}</div><p class="small muted">Mỗi trái tim là 20 điểm: tập trung 60, ôn thẻ 25, luyện 15. Phiên nghiêm bỏ dở bị trừ 10.</p></div></div>
+    <div class="sc-top"><div class="sc-cat">${catToday(sc.score)}</div><div><b class="sc-num">${sc.score}</b><small>/100</small><div>${heartsHtml(sc.score)}</div><p class="small muted">Mỗi trái tim là 20 điểm: tập trung 60, ôn thẻ 25, luyện 15. Phiên nghiêm bỏ dở bị trừ 10.</p></div></div>
     <ul class="quests">${rows}</ul>
     ${sc.br ? `<p class="small pen">${icon("x")} ${sc.br} phiên bỏ dở hôm nay: −${sc.pen} điểm</p>` : ""}
     <button class="btn soft block" data-go="prog">${icon("target")} Xem tiến độ từng môn</button>

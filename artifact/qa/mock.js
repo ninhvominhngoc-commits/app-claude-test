@@ -44,7 +44,7 @@
   sample.json = async (input, opts = {}) => {
     const s = typeof input === "string" ? input : input[input.length - 1].content;
     window.__calls.push({ kind: "json", head: s.slice(0, 80), images: opts.images ? (opts.images.length ?? 1) : 0 });
-    await wait(60);
+    await wait(cfg.slowJson || 60); // cfg.slowJson: Claude trả lời chậm (để thử màn chờ)
     if (cfg.jsonFail) throw { code: cfg.jsonFail, message: "mock" };
     if (s.includes("correcteur de français")) return /comprends pas/.test(s) ? { is_french: true, errors: [{ original: "je comprends pas", correction: "je ne comprends pas", rule: "La négation a deux parties : ne … pas.", vi: "Phủ định cần cả ne và pas.", astuce: "ne et pas, inséparables comme un sandwich" }], encouragement: "Presque !" } : { is_french: true, errors: [], encouragement: "" };
     if (s.includes("mails universitaires")) return { mails: [{ ref: 0, resume_vi: "AG Jussieu kêu gọi biểu tình chiều nay.", importance: "haute", action_vi: "Tránh khu Panthéon từ 13h" }, { ref: "1", resume_vi: "Phòng TP đổi lịch.", importance: "moyenne", action_vi: "" }],

@@ -1,11 +1,11 @@
 <title>Sorbonne Copilot</title>
-<meta name="claude:search" content="Sorbonne Copilot là sổ tay học tập cho sinh viên L1 EEA ở Sorbonne (Jussieu): đồng hồ tập trung, điểm mỗi ngày bằng 5 trái tim, khung giờ học và giờ ngủ, thẻ ôn tập, luyện đề thi, lịch Moodle và tóm tắt mail trường. Mèo Tám kể lại bài học thành drama hóng hớt cho dễ nhớ. Giao diện tranh vẽ tay ấm áp: mèo trắng cam vươn vai ở hiên gỗ có chậu cây, viền ren tim vàng, màu kem, bơ và cam đất. Study planner, focus timer, flashcards, gossip tutor.">
+<meta name="claude:search" content="Sorbonne Copilot là sổ tay học tập cho sinh viên L1 EEA ở Sorbonne (Jussieu): đồng hồ tập trung, điểm mỗi ngày bằng 5 trái tim, khung giờ học và giờ ngủ, thẻ ôn tập, luyện đề thi, lịch Moodle và tóm tắt mail trường. Mèo Tám kể lại bài học thành drama hóng hớt cho dễ nhớ. Giao diện hồng pastel dễ thương: nền hồng chấm bi trắng, thẻ trắng viền nâu ca cao, viền sóng có tim, nút và ruy băng hồng, điểm thêm vàng bơ và xanh bạc hà; nhân vật là bộ hình dán đổi theo tình huống (quyết tâm, bắn tim, vỗ tay, giật mình). Kawaii pink study planner, focus timer, flashcards, gossip tutor, cute stickers.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,500;0,600;0,700;0,800;0,900;1,900&display=swap">
 <style>
-/* Layout: hiên nhà mèo vẽ tay. Nền kem chấm bi, thẻ giấy viền nâu mảnh; Hôm nay mở đầu bằng bức tranh hiên gỗ của mèo Tám (viền ren tim vàng, lời mèo trên dải ruy băng, 5 trái tim điểm), đồng hồ LCD tai mèo, việc nên làm ghi trên giấy nhớ, tuần là một cuộn phim; thanh tab ở đáy; Học, Ôn, Tập trung là màn toàn màn hình */
+/* Layout: tiệm kẹo hồng. Nền hồng chấm bi trắng, thẻ trắng sữa viền nâu ca cao dày; Hôm nay mở đầu bằng bức tranh nền hồng chấm bi có dán hình nhân vật (viền sóng trắng có hàng tim, lời thoại trên dải ruy băng, 5 trái tim điểm), đồng hồ LCD tai mèo màu hồng trên nền xanh bạc hà, việc nên làm ghi trên giấy nhớ, tuần là một cuộn phim; thanh tab ở đáy; Học, Ôn, Tập trung là màn toàn màn hình */
 :root {
   --bg: #fbf3e4;
   --grid: rgba(120, 80, 50, .07);
@@ -890,32 +890,33 @@ body.immersive #toast { top: calc(env(safe-area-inset-top, 0px) + 16px); bottom:
 .todo .i { color: var(--accent); }
 .mail a.small { font-size: 12.5px; justify-self: start; }
 @media (max-width: 380px) { .g-tile { padding: 10px; } .g-tile b { font-size: 16px; } .g-tile small { font-size: 10.5px; } #hHello { font-size: 18px; } .streak-chip { padding: 0 10px; } .now-card { grid-template-columns: 1fr; } .now-ic { display: none; } .now-acts { grid-column: 1; } }
-/* ===== Hiên nhà mèo (lớp giao diện cuối): kem – bơ – cam đất – xanh lá nhạt, nét nâu mảnh vẽ tay, viền ren tim vàng, ruy băng, cuộn phim =====
-   Một giao diện sáng duy nhất (chủ ý): tông ấm hợp mệnh Hỏa, không dùng đen hay xanh nước biển. */
+/* ===== Tiệm kẹo hồng (lớp giao diện cuối): hồng dâu – trắng sữa – vàng bơ – xanh bạc hà, nét nâu ca cao dày và tròn, nền chấm bi, viền sóng, ruy băng, cuộn phim =====
+   Một giao diện sáng duy nhất (chủ ý): tông hồng ấm hợp mệnh Hỏa và hợp bộ hình dán, không dùng đen hay xanh nước biển. */
 :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
-  --bg: #fff6de; --grid: rgba(134, 89, 63, .1); --surface: #fffdf6; --surface-2: #fdf1d6;
-  --ink: #5b3b2e; --ink-2: #724d3e; --ink-3: #7e5949; --line: #efdcb8; --outline: #86593f;
-  --chunk: #e9cda2; --accent: #a04817; --accent-btn: #ffc680; --accent-chunk: #e39f4e; --accent-ink: #5a3210; --accent-soft: #ffe9c9;
-  --chart: #e8862a; --hl: rgba(255, 214, 102, .6); --danger: #b3262f; --danger-ink: #ffffff; --danger-chunk: #7f1820; --x-chunk: #e9cda2;
-  --t-lav: #f1e6f6; --k-lav: #6c3a8f; --t-peach: #ffe1cc; --k-peach: #98410f; --t-mint: #e1efcf; --k-mint: #3a6b2a;
-  --t-sky: #f7e6f4; --k-sky: #862f7c; --t-butter: #fff0b8; --k-butter: #6e4e00; --t-rose: #ffe0d6; --k-rose: #a5382b;
-  --sky-1: transparent; --sky-2: transparent; --sky-ink: #5b3b2e; --sky-ink-2: #724d3e; --cloud: transparent; --res-body: #f3dcc4;
-  --butter: #ffe08a; --butter-chunk: #e3b548; --band: #fbe2a0; --peach: #ffcfa8; --mint: #cfe6b8; --cream: #fff8e3; --film: #f9dc8c; --heart: #f7a93f; --title: #c4611c; --ear: #f7bcb1; --tan: #e9bd7e;
+  --bg: #ffd9e3; --grid: rgba(255, 255, 255, .85); --surface: #fffcfd; --surface-2: #fff0f4;
+  --ink: #5c3a3d; --ink-2: #75494f; --ink-3: #7d5057; --line: #f9cdd8; --outline: #6a4246;
+  --chunk: #f3b3c3; --accent: #ad2a5a; --accent-btn: #ffa9bf; --accent-chunk: #e2718f; --accent-ink: #5a2234; --accent-soft: #ffdce6;
+  --chart: #f0668d; --hl: rgba(255, 214, 102, .6); --danger: #b5241b; --danger-ink: #ffffff; --danger-chunk: #8a1a12; --x-chunk: #f3b3c3;
+  --t-lav: #f0e8fb; --k-lav: #6c3a8f; --t-peach: #ffe4d2; --k-peach: #98410f; --t-mint: #dcf3e6; --k-mint: #2c6a48;
+  --t-sky: #f9e1f4; --k-sky: #8a2f7a; --t-butter: #fff1bd; --k-butter: #6e4e00; --t-rose: #ffe9ee; --k-rose: #a82a55;
+  --sky-1: transparent; --sky-2: transparent; --sky-ink: #5c3a3d; --sky-ink-2: #75494f; --cloud: transparent; --res-body: #f7dccd;
+  --butter: #ffe28a; --butter-chunk: #e6b94c; --band: #ffc3d2; --peach: #ffd0b0; --mint: #c9ecd6; --cream: #fffcfd; --film: #ffb9cb; --heart: #ff6f96; --title: #d93f72; --ear: #ffe3ea; --tan: #f7a9bd;
+  --pick: #ffc3d2; --pick-chunk: #e88aa4; /* ô đang chọn */
   --shadow-card: 0 4px 0 var(--chunk); --shadow-float: 0 4px 0 var(--chunk);
   --font: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --display: "Baloo 2", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r-m: 18px; --r-l: 22px;
-  --bw: 1.7px; /* độ dày nét viền của giao diện, bằng nét bút trong tranh */
-  --pill-bg: transparent; --mocha: #86593f; --mocha-ink: #fffaf0; --x-red: #fffdf6; --dim: transparent;
+  --bw: 2px; /* độ dày nét viền của giao diện: dày và tròn như nét bút của bộ hình dán */
+  --pill-bg: transparent; --mocha: #6a4246; --mocha-ink: #fffcfd; --x-red: #fffcfd; --dim: transparent;
   --glass-blur: none; --gloss: var(--accent-btn);
-  --out: #fffdf6; /* viền kem quanh chữ tiêu đề, như chữ trên dải ruy băng */
+  --out: #ffffff; /* viền trắng quanh chữ tiêu đề, như chữ trên hình dán */
   --halo: 2px 0 var(--out), -2px 0 var(--out), 0 2px var(--out), 0 -2px var(--out), 1.5px 1.5px var(--out), -1.5px 1.5px var(--out), 1.5px -1.5px var(--out), -1.5px -1.5px var(--out);
-  --dots: radial-gradient(circle, rgba(233, 189, 126, .34) 1.3px, transparent 1.9px);
+  --dots: radial-gradient(circle, var(--grid) 4.2px, transparent 4.9px), radial-gradient(circle, var(--grid) 4.2px, transparent 4.9px); /* chấm bi trắng xếp so le */
   /* một giao diện sáng duy nhất: ở chế độ tối, trình xem đặt color-scheme: dark ngay trên thẻ gốc, nên phải ghi đè để thanh cuộn và ô nhập không bị tối lệch tông */
   color-scheme: light !important;
 }
-html { background-color: var(--bg); background-image: var(--dots); background-size: 22px 22px; }
-body { background-color: var(--bg); background-image: var(--dots); background-size: 22px 22px; font-weight: 600; letter-spacing: 0; }
+html { background-color: var(--bg); background-image: var(--dots); background-size: 36px 36px; background-position: 0 0, 18px 18px; }
+body { background-color: var(--bg); background-image: var(--dots); background-size: 36px 36px; background-position: 0 0, 18px 18px; font-weight: 600; letter-spacing: 0; }
 body::after { content: none; display: none; }
 body::before { background: var(--bg); }
 ::placeholder { color: var(--ink-3); opacity: 1; }
@@ -923,7 +924,7 @@ body::before { background: var(--bg); }
 
 /* --- chữ --- */
 .label { font: 800 11.5px/1.2 var(--font); letter-spacing: .08em; color: var(--ink-3); }
-#hHello, .page-h h1, .pv-title, .starter h2 { font-family: var(--font); font-style: italic; font-weight: 900; letter-spacing: 0; color: var(--title); text-shadow: var(--halo), 0 3px 0 rgba(196, 97, 28, .2); }
+#hHello, .page-h h1, .pv-title, .starter h2 { font-family: var(--font); font-style: italic; font-weight: 900; letter-spacing: 0; color: var(--title); text-shadow: var(--halo), 0 3px 0 rgba(217, 63, 114, .22); }
 .page-h h1, .pv-title { display: inline-block; padding-right: .12em; }
 #hHello { font-size: 24px; line-height: 1.15; }
 .page-h h1, .pv-title { font-size: 28px; line-height: 1.15; }
@@ -933,13 +934,13 @@ body::before { background: var(--bg); }
 .muted { color: var(--ink-2); } .faint { color: var(--ink-3); }
 .err { color: var(--danger); }
 
-/* --- thẻ kiểu giấy dán: viền nâu mềm, bóng đáy, góc hơi lệch như cắt tay --- */
+/* --- thẻ kiểu hình dán: nền trắng sữa, viền nâu ca cao dày, bóng đáy hồng, góc hơi lệch như cắt tay --- */
 .tile, .card, .now-card, .ev, .deck-row, .course-card, .exam-card, .empty, .msg.a .md, .pg-top, .mail, .rule, .insight-card, .timer-card, .pg-card, .starter-grid button, .period {
   -webkit-backdrop-filter: none; backdrop-filter: none; border: var(--bw) solid var(--outline); box-shadow: 0 4px 0 var(--chunk); }
 .tile, .card, .now-card, .timer-card, .insight-card, .empty, .course-card, .exam-card, .pg-card { border-radius: 24px 20px 26px 22px / 22px 26px 20px 24px; }
 .ev, .deck-row, .mail, .rule { border-radius: 18px 20px 17px 21px / 20px 17px 21px 18px; }
 .empty { border-style: dashed; background: var(--surface); }
-.tile.tinted::after { display: block; content: ""; position: absolute; inset: 5px; border: 2px dashed rgba(138, 90, 68, .22); border-radius: 18px; pointer-events: none; }
+.tile.tinted::after { display: block; content: ""; position: absolute; inset: 5px; border: 2px dashed rgba(106, 66, 70, .2); border-radius: 18px; pointer-events: none; }
 .badge-ic, .empty-ic, .now-ic, .ex-ic, .fr-glyph, .cover, .ev-date, .rule-ic, .fs-ic { border: var(--bw) solid var(--outline); }
 .empty-ic { background: var(--t-butter); color: var(--k-peach); border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; }
 .notice, .flame { background: var(--t-butter); border: var(--bw) solid var(--outline); }
@@ -949,7 +950,7 @@ body::before { background: var(--bg); }
 .btn { border-radius: 999px; border: var(--bw) solid var(--outline); background: var(--surface); color: var(--ink); font-weight: 800; box-shadow: 0 3px 0 var(--chunk); padding: 10px 15px; }
 .btn:active:not(:disabled), .btn.primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--chunk); }
 .btn.primary, .btn.go, .icon-btn.solid, .pill-start { background: var(--accent-btn); color: var(--accent-ink); border-color: var(--outline); box-shadow: 0 3px 0 var(--accent-chunk); }
-.btn.soft { background: var(--t-butter); color: var(--ink); }
+.btn.soft { background: var(--accent-soft); color: var(--ink); }
 .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--ink-2); }
 .btn.glass, .btn.quiet { background: var(--surface); }
 .btn.danger { background: var(--danger); color: var(--danger-ink); box-shadow: 0 3px 0 var(--danger-chunk); }
@@ -969,17 +970,17 @@ body::before { background: var(--bg); }
 .chip { border: var(--bw) solid var(--outline); background: var(--surface); color: var(--ink); font-weight: 800; box-shadow: 0 2px 0 var(--chunk); }
 .send { border: var(--bw) solid var(--outline); background: var(--accent-btn); color: var(--accent-ink); }
 
-/* --- ô chọn: đang chọn thì tô vàng bơ --- */
+/* --- ô chọn: đang chọn thì tô hồng --- */
 .segmented, .stats-tabs, .pv .stats-tabs { background: var(--surface); border: var(--bw) solid var(--outline); border-radius: 999px; padding: 3px; box-shadow: 0 3px 0 var(--chunk); }
 .segmented button, .stats-tabs button { border-radius: 999px; font-weight: 800; color: var(--ink-2); }
-.segmented button[aria-selected="true"], .stats-tabs button[aria-selected="true"], .pv .stats-tabs button[aria-selected="true"] { background: var(--butter); color: var(--ink); box-shadow: inset 0 0 0 var(--bw) var(--outline); }
+.segmented button[aria-selected="true"], .stats-tabs button[aria-selected="true"], .pv .stats-tabs button[aria-selected="true"] { background: var(--pick); color: var(--ink); box-shadow: inset 0 0 0 var(--bw) var(--outline); }
 .pills button { border: var(--bw) solid var(--outline); background: var(--surface); color: var(--ink-2); font-weight: 800; }
-.pills button[aria-pressed="true"], .rule-form .pills button[aria-pressed="true"] { background: var(--butter); color: var(--ink); border-color: var(--outline); }
+.pills button[aria-pressed="true"], .rule-form .pills button[aria-pressed="true"] { background: var(--pick); color: var(--ink); border-color: var(--outline); }
 .seg { background: var(--surface); border: var(--bw) solid var(--outline); border-radius: 999px; }
 .seg button { border-radius: 999px; }
-.seg button[aria-pressed="true"] { background: var(--butter); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--pick); color: var(--ink); }
 .f-pick button { border: var(--bw) solid var(--outline); }
-.f-pick button[aria-pressed="true"] { background: var(--butter); color: var(--ink); box-shadow: 0 3px 0 var(--butter-chunk); }
+.f-pick button[aria-pressed="true"] { background: var(--pick); color: var(--ink); box-shadow: 0 3px 0 var(--pick-chunk); }
 .type-pick .tag { border-width: var(--bw); }
 .tag { border: 1.5px solid var(--outline); }
 .switch { background: var(--surface-2); border: var(--bw) solid var(--outline); }
@@ -994,16 +995,16 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .drop { border: var(--bw) dashed var(--outline); background: var(--t-butter); }
 .pick-row { border: var(--bw) solid var(--outline); background: var(--surface); }
 
-/* --- thanh tab dưới đáy: dải kem có viền ren phía trên --- */
+/* --- thanh tab dưới đáy: dải trắng sữa có viền sóng phía trên --- */
 .tabbar .in { position: relative; background: var(--surface); border: var(--bw) solid var(--outline); border-radius: 26px; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 4px 0 var(--chunk); }
 .tabbar .in::before { content: ""; position: absolute; left: 24px; right: 24px; top: -9px; height: 10px; pointer-events: none;
   background: radial-gradient(circle at 50% 100%, var(--surface) 5.2px, var(--outline) 5.6px 7.2px, transparent 7.6px) 0 0 / 15px 9px round no-repeat; }
 .tab { color: var(--ink-2); font-weight: 800; }
 .tab[aria-current="page"] { background: var(--accent-btn); color: var(--accent-ink); box-shadow: inset 0 0 0 var(--bw) var(--outline); font-weight: 800; }
 .badge { box-shadow: 0 0 0 2px var(--surface); }
-#toast { background: var(--ink); color: #fffaf0; border: 2px solid #ffffff; border-radius: 999px; font-weight: 800; box-shadow: 0 4px 0 rgba(91, 59, 46, .25); }
+#toast { background: var(--ink); color: #ffffff; border: 2px solid #ffffff; border-radius: 999px; font-weight: 800; box-shadow: 0 4px 0 rgba(92, 58, 61, .25); }
 
-/* --- thanh trên của màn toàn màn hình: dải vàng bơ có viền ren --- */
+/* --- thanh trên của màn toàn màn hình: dải hồng có viền sóng --- */
 .topbar { background: var(--band); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; }
 .topbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; pointer-events: none;
   background: radial-gradient(circle at 50% 0, var(--band) 6.4px, var(--outline) 6.8px 8.2px, transparent 8.6px) 0 0 / 17px 10px round no-repeat; }
@@ -1013,9 +1014,9 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .tb-sub { color: var(--ink); }
 .thread { padding-top: 28px; }
 
-/* --- bảng (hộp thoại giữa màn hình): dải vàng bơ viền ren --- */
-.backdrop { background: rgba(91, 59, 46, .4); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.sheet { background: var(--surface); border: var(--bw) solid var(--outline); border-bottom: var(--bw) solid var(--outline); border-radius: 26px; padding-top: 0; overflow: hidden; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 6px 0 rgba(91, 59, 46, .28); }
+/* --- bảng (hộp thoại giữa màn hình): dải hồng viền sóng --- */
+.backdrop { background: rgba(92, 58, 61, .42); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sheet { background: var(--surface); border: var(--bw) solid var(--outline); border-bottom: var(--bw) solid var(--outline); border-radius: 26px; padding-top: 0; overflow: hidden; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 6px 0 rgba(92, 58, 61, .28); }
 .sheet-h { position: relative; z-index: 1; flex: none; background: var(--band); padding: 11px max(10px, env(safe-area-inset-right, 0px)) 9px max(18px, env(safe-area-inset-left, 0px)); }
 .sheet-h::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; pointer-events: none;
   background: radial-gradient(circle at 50% 0, var(--band) 6.4px, var(--outline) 6.8px 8.2px, transparent 8.6px) 0 0 / 17px 10px round no-repeat; }
@@ -1024,17 +1025,17 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .sheet-b { padding-top: 22px; }
 .menu-i:hover { background: var(--surface-2); }
 
-/* --- Hôm nay: bức tranh hiên nhà của mèo Tám (viền ren tim vàng, hiên gỗ, chậu cây), ruy băng lời mèo, 5 trái tim, hàng số liệu --- */
+/* --- Hôm nay: bức tranh nền hồng chấm bi có dán hình nhân vật (viền sóng trắng trên dưới, tim hồng), ruy băng lời thoại, 5 trái tim, hàng số liệu --- */
 .cat-hero { position: relative; display: grid; justify-items: center; gap: 10px; padding: 0 0 12px; border: var(--bw) solid var(--outline); border-radius: 26px 24px 28px 24px / 24px 28px 24px 26px; background: var(--surface); box-shadow: 0 4px 0 var(--chunk); overflow: hidden; }
 .cat-btn { display: grid; justify-items: center; gap: 9px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cat-btn:focus-visible { outline-offset: -5px; border-radius: 24px; }
-.cat-scene { display: block; width: 100%; border-bottom: var(--bw) solid var(--outline); background: #fbecc9; }
+.cat-scene { display: block; width: 100%; background: #ffc4d2; }
 .scene { display: block; width: 100%; height: auto; aspect-ratio: 360 / 200; }
-/* lời mèo nằm trên dải ruy băng kem có đường khâu, hai đuôi ruy băng gấp ra sau */
+/* lời thoại nằm trên dải ruy băng trắng có đường khâu hồng, hai đuôi ruy băng hồng gấp ra sau */
 .cat-say { position: relative; isolation: isolate; max-width: calc(100% - 68px); margin-top: -23px; padding: 7px 16px 8px; font: italic 900 14.5px/1.25 var(--font); color: var(--accent); text-align: center; overflow-wrap: anywhere; }
 .cat-say::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--cream); border: var(--bw) solid var(--outline); border-radius: 5px 6px 5px 7px; outline: 1.5px dashed var(--tan); outline-offset: -6px; }
 .cat-say::after { content: ""; position: absolute; left: -15px; right: -15px; top: 8px; bottom: -6px; z-index: -2;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' preserveAspectRatio='none'%3E%3Cpath d='M23 1.5H2l6.5 14.5L2 30.5h21z' fill='%23e9bd7e' stroke='%2386593f' stroke-width='1.7' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M15 25.5h8v5z' fill='%23c4925a'/%3E%3C/svg%3E") left center / 24px 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' preserveAspectRatio='none'%3E%3Cpath d='M1 1.5h21l-6.5 14.5L22 30.5H1z' fill='%23e9bd7e' stroke='%2386593f' stroke-width='1.7' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M9 25.5H1v5z' fill='%23c4925a'/%3E%3C/svg%3E") right center / 24px 100% no-repeat; }
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' preserveAspectRatio='none'%3E%3Cpath d='M23 1.5H2l6.5 14.5L2 30.5h21z' fill='%23ffa9bf' stroke='%236a4246' stroke-width='2' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M15 25.5h8v5z' fill='%23d9708d'/%3E%3C/svg%3E") left center / 24px 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' preserveAspectRatio='none'%3E%3Cpath d='M1 1.5h21l-6.5 14.5L22 30.5H1z' fill='%23ffa9bf' stroke='%236a4246' stroke-width='2' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M9 25.5H1v5z' fill='%23d9708d'/%3E%3C/svg%3E") right center / 24px 100% no-repeat; }
 .cat-btn:active .cat-say { transform: translateY(1px); }
 .cat { display: block; overflow: visible; }
 .cat-tail.wag { transform-box: fill-box; transform-origin: 4% 88%; animation: cat-tail 3.4s ease-in-out infinite; }
@@ -1043,10 +1044,11 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .cat-hearts { transform-box: fill-box; transform-origin: center; animation: cat-pop 2.6s ease-in-out infinite; }
 .cat-steam { animation: cat-steam 2.4s ease-in-out infinite; }
 .scene-fx { animation: cat-zz 4.2s ease-in-out infinite; }
-.cat-img.breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: cat-breathe 4.4s ease-in-out infinite; }
-.cat-dot { transform-box: fill-box; transform-origin: center; animation: cat-dot 1.3s ease-in-out infinite; }
-@keyframes cat-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.01, 1.026); } }
-@keyframes cat-dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-3.2px); } }
+/* hình dán ở bức tranh Hôm nay đung đưa nhè nhẹ quanh chân, như tờ giấy dán bị gió lay */
+.cat-img.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: st-sway 5.6s ease-in-out infinite; }
+@keyframes st-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+/* ảnh hình dán đang tải hỏng (chờ thử lại): ẩn đi, không để hiện biểu tượng ảnh vỡ */
+.cat-img[data-bad] { visibility: hidden; }
 @keyframes cat-tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
 @keyframes cat-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 @keyframes cat-zz { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(-4px); opacity: .55; } }
@@ -1054,7 +1056,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 @keyframes cat-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 .hearts { display: inline-flex; gap: 3px; }
 .heart { --hs: 22px; position: relative; display: inline-block; width: var(--hs); height: var(--hs); flex: none; }
-.heart svg { display: block; width: var(--hs); height: var(--hs); fill: #fffdf6; stroke: var(--outline); stroke-width: 1.8; stroke-linejoin: round; }
+.heart svg { display: block; width: var(--hs); height: var(--hs); fill: #ffffff; stroke: var(--outline); stroke-width: 2; stroke-linejoin: round; }
 .heart-on { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
 .heart-on svg { fill: var(--heart); }
 .stat-row { width: calc(100% - 24px); margin-top: 2px; padding: 10px 0 2px; border-top: 2px dashed var(--line); }
@@ -1063,23 +1065,23 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .stat-row b { font: 800 23px/1.05 var(--display); letter-spacing: 0; color: var(--ink); }
 .stat-row b em { font: 800 12px/1 var(--font); font-style: normal; color: var(--ink-3); margin-left: 2px; letter-spacing: 0; }
 
-/* --- đồng hồ tai mèo: máy LCD màu bơ, màn hình kem, số nâu, đặt trên nền xanh lá nhạt --- */
+/* --- đồng hồ tai mèo: máy LCD màu hồng, màn hình trắng sữa, số nâu ca cao, đặt trên nền xanh bạc hà --- */
 .timer-card { position: relative; display: grid; justify-items: center; gap: 12px; padding: 14px 14px 16px; background: var(--t-mint); }
-.timer-card::after { content: ""; position: absolute; inset: 5px; border: 2px dashed rgba(138, 90, 68, .22); border-radius: 19px 15px 21px 17px / 17px 21px 15px 19px; pointer-events: none; }
+.timer-card::after { content: ""; position: absolute; inset: 5px; border: 2px dashed rgba(106, 66, 70, .2); border-radius: 19px 15px 21px 17px / 17px 21px 15px 19px; pointer-events: none; }
 .timer-card > * { position: relative; z-index: 1; }
 .t-cap { font: 800 12px/1.2 var(--font); letter-spacing: .1em; color: var(--ink-2); background: var(--surface); border: var(--bw) solid var(--outline); padding: 5px 12px; }
-.lcd { position: relative; margin-top: 22px; padding: 10px; border: var(--bw) solid var(--outline); border-radius: 26px; background: var(--butter); box-shadow: 0 5px 0 var(--butter-chunk); overflow: visible; }
-.lcd:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--butter-chunk); }
-.lcd.big:active { transform: none; box-shadow: 0 5px 0 var(--butter-chunk); }
+.lcd { position: relative; margin-top: 22px; padding: 10px; border: var(--bw) solid var(--outline); border-radius: 26px; background: var(--accent-btn); box-shadow: 0 5px 0 var(--accent-chunk); overflow: visible; }
+.lcd:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-chunk); }
+.lcd.big:active { transform: none; box-shadow: 0 5px 0 var(--accent-chunk); }
 .timer-card .lcd { width: min(100%, 310px); }
 .timer-card .t-ctrl { width: min(100%, 360px); }
-.lcd-screen { border: var(--bw) solid var(--outline); border-radius: 17px; padding: 12px 16px; background: #fffbe9; box-shadow: inset 0 4px 0 rgba(138, 90, 68, .1); }
-.lcd.on .lcd-screen { background: #fff3d6; }
+.lcd-screen { border: var(--bw) solid var(--outline); border-radius: 17px; padding: 12px 16px; background: #fffcfd; box-shadow: inset 0 4px 0 rgba(106, 66, 70, .09); }
+.lcd.on .lcd-screen { background: #fff5c9; }
 .lcd-svg .on { fill: var(--ink); }
 .lcd-svg .off { fill: var(--ink); opacity: .08; }
 .lcd-ear { position: absolute; top: -26px; width: 50px; height: 28px; pointer-events: none; overflow: visible; }
 .lcd-ear.l { left: 24px; } .lcd-ear.r { right: 24px; transform: scaleX(-1); }
-.lcd-ear .e1 { fill: var(--butter); stroke: var(--outline); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.lcd-ear .e1 { fill: var(--accent-btn); stroke: var(--outline); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .lcd-ear .e2 { fill: var(--ear); }
 .stepper .step { border: var(--bw) solid var(--outline); background: var(--surface); color: var(--ink); font-weight: 800; box-shadow: 0 3px 0 var(--chunk); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .stepper .step:active { transform: translateY(3px); box-shadow: 0 0 0 var(--chunk); }
@@ -1096,7 +1098,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 /* --- việc nên làm bây giờ: tờ giấy nhớ dán băng keo --- */
 .now-card { position: relative; background: var(--t-butter); margin-top: 6px; }
 .now-card::before { content: ""; position: absolute; top: -10px; left: 50%; width: 78px; height: 18px; transform: translateX(-50%) rotate(-2.5deg); border-radius: 3px; opacity: .92;
-  background: repeating-linear-gradient(90deg, #f8cf8a 0 9px, #fde6b6 9px 18px); box-shadow: 0 1px 0 rgba(134, 89, 63, .25); }
+  background: repeating-linear-gradient(90deg, #ff9db6 0 9px, #ffd3de 9px 18px); box-shadow: 0 1px 0 rgba(106, 66, 70, .22); }
 .now-ic { background: var(--surface); color: var(--accent); border-radius: 50%; }
 .now-card.k-soon { background: var(--t-rose); } .now-card.k-soon .now-ic { background: var(--surface); color: var(--k-rose); }
 .now-card.k-review { background: var(--t-mint); } .now-card.k-review .now-ic { background: var(--surface); color: var(--k-mint); }
@@ -1142,7 +1144,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .wk { display: grid; justify-items: center; gap: 3px; min-width: 0; padding: 5px 0 6px; border-radius: 8px; background: var(--surface); }
 .wk small { font: 800 10.5px/1 var(--font); color: var(--ink-2); letter-spacing: .02em; }
 .wk .heart { --hs: 20px; }
-.wk.today { background: var(--accent-btn); box-shadow: inset 0 0 0 1.5px var(--outline); }
+.wk.today { background: var(--butter); box-shadow: inset 0 0 0 1.5px var(--outline); }
 .wk.today small { color: var(--ink); }
 .wk.fut .heart { opacity: .45; }
 .insight { display: grid; gap: 12px; }
@@ -1177,7 +1179,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .sc-gain b { color: var(--accent); }
 .heat i { background: var(--surface-2); border: 1.5px solid var(--line); }
 .heat i.pad { background: none; border: 0; }
-.heat i.l1 { background: #ffe7bf; } .heat i.l2 { background: #ffc77e; } .heat i.l3 { background: #ee9338; }
+.heat i.l1 { background: #ffd9e3; } .heat i.l2 { background: #ffa3bb; } .heat i.l3 { background: #f0668d; }
 .heat i.gold { border: 2.5px solid var(--butter-chunk); }
 .heat i.today { outline: var(--bw) solid var(--outline); outline-offset: 1px; }
 .goal-check, .notes-after { background: var(--surface-2); border: var(--bw) solid var(--outline); }
@@ -1189,7 +1191,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .rule-form input[type="time"] { font-variant-numeric: tabular-nums; }
 .rk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .rk-days button { min-width: 0; padding: 10px 0; border-radius: 12px; border: var(--bw) solid var(--outline); background: var(--surface); color: var(--ink); font: 800 13px/1 var(--font); cursor: pointer; }
-.rk-days button[aria-pressed="true"] { background: var(--butter); color: var(--ink); }
+.rk-days button[aria-pressed="true"] { background: var(--pick); color: var(--ink); }
 .rk-quick { gap: 16px; margin-top: 4px; }
 .rk-quick .link { padding: 4px 0; font-size: 13px; }
 .rule-form .rk-subj button { font-size: 13px; padding: 7px 12px; }
@@ -1222,7 +1224,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .f-clock .lcd.big { margin-top: 26px; }
 .f-goal-show { background: var(--surface); border: var(--bw) dashed var(--outline); color: var(--ink); }
 .f-notes { background: var(--surface); border: var(--bw) solid var(--outline); }
-.f-prog .fr-bg { stroke: rgba(138, 90, 68, .2); }
+.f-prog .fr-bg { stroke: rgba(106, 66, 70, .18); }
 .f-prog .fr-on { stroke: var(--heart); }
 
 /* --- giờ ngủ: trời tím mận có sao và trăng, mèo ngủ (không dùng đen hay xanh navy) --- */
@@ -1239,7 +1241,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .sleep-gate #sgTime { font-weight: 800; font-variant-numeric: tabular-nums; color: #ffe9a8; }
 .sg-btn { margin-top: 10px; width: 100%; padding: 14px 18px; border-radius: 999px; border: 2px solid #3a1f42; background: var(--butter); color: var(--ink); font: 800 16px/1.15 var(--font); cursor: pointer; box-shadow: 0 4px 0 #3a1f42; }
 .sg-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #3a1f42; }
-.sg-btn:disabled { background: #e9d7e6; color: #5b3b2e; cursor: default; }
+.sg-btn:disabled { background: #e9d7e6; color: #5c3a3d; cursor: default; }
 .sg-link { padding: 8px; border: 0; background: none; color: #ffeef2; font: 700 14px/1 var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 body.sleeping { overflow: hidden; }
 
@@ -1256,6 +1258,8 @@ body.sleeping { overflow: hidden; }
 .empty .cat { width: 128px; height: 128px; margin: -6px auto -2px; }
 details.card > summary.label { margin: 0; cursor: pointer; }
 #sDoneMascot .cat { width: 150px; height: 150px; margin: 0 auto; }
+.dr-wait .cat { display: block; width: 132px; height: 132px; margin: 0 auto 4px; }
+.dr-wait .typing { justify-content: center; }
 .starter-grid button { background: var(--surface); border-radius: 18px 20px 17px 21px / 20px 17px 21px 18px; }
 .starter-grid button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--chunk); }
 .mode-banner { background: var(--t-butter); color: var(--ink); border: var(--bw) dashed var(--outline); }
@@ -1290,12 +1294,13 @@ details.card > summary.label { margin: 0; cursor: pointer; }
 .pv .rec, .pv .rec.mint, .pv .rec.sky, .pv .rec.peach { border: var(--bw) solid var(--outline); box-shadow: 0 3px 0 var(--chunk); }
 .pv .rec { background: var(--t-butter); } .pv .rec.mint { background: var(--t-mint); } .pv .rec.sky { background: var(--t-lav); } .pv .rec.peach { background: var(--t-peach); }
 .pv .rec span { color: var(--ink-2); } .pv .rec b { color: var(--ink); }
-.tip { background: var(--ink); color: #fffaf0; }
+.tip { background: var(--ink); color: #ffffff; }
 .subj-bars .trk { border: var(--bw) solid var(--outline); background: var(--surface); }
 .pg-top { background: var(--surface); }
 .dr-errs li { background: var(--surface-2); border: 2px dashed var(--line); }
 #drThumbs img, .thumbs img { border: var(--bw) solid var(--outline); }
 .stage { border: var(--bw) solid var(--outline); }
+.cover i { box-shadow: 0 2px 0 rgba(106, 66, 70, .16); }
 
 /* --- dải báo kỳ thi ở đầu trang Hôm nay: ô đếm ngược + tên + ngày giờ phòng; chữ dài thì cắt bằng dấu … chứ không tràn --- */
 .exam-bar { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 11px; width: 100%; min-width: 0; text-align: left; padding: 8px 12px 8px 8px; font: inherit; color: var(--ink); cursor: pointer;
@@ -1337,7 +1342,7 @@ details.card > summary.label { margin: 0; cursor: pointer; }
 .pick-t s { text-decoration-thickness: 1.5px; }
 .pick-row[data-k="del"] strong { color: var(--ink-2); }
 
-@media (prefers-reduced-motion: reduce) { .cat-tail.wag, .cat-eye, .cat-zz, .cat-hearts, .cat-steam, .scene-fx, .cat-img.breathe, .cat-dot { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cat-tail.wag, .cat-eye, .cat-zz, .cat-hearts, .cat-steam, .scene-fx, .cat-img.sway { animation: none; } }
 @media (max-width: 380px) {
   .tab { font-size: 10.5px; }
   #hHello { font-size: 20px; }
@@ -2618,7 +2623,7 @@ function nextCard() {
   $("#sCount").textContent = `${Math.min(sess.done + 1, sess.total)}/${sess.total}`;
   if (!sess.cur) {
     $("#sCardWrap").hidden = true; $("#sDone").hidden = false;
-    $("#sDoneMascot").innerHTML = catSvg("five"); // ôn xong: đập tay với Mèo Tám
+    $("#sDoneMascot").innerHTML = catSvg("five"); // ôn xong: hình dán vỗ tay chúc mừng
     confetti();
     $("#sDoneText").textContent = `Bạn đã ôn ${sess.total} thẻ. Những thẻ khó sẽ quay lại sớm hơn. Hẹn gặp lại ngày mai nhé.`;
     $("#sCount").textContent = `${sess.total}/${sess.total}`;
@@ -2824,7 +2829,7 @@ function renderStudy() {
   if (studySeg === "exams") return renderExams();
   const el = $("#sList");
   if (!state.courses.length) {
-    el.innerHTML = `<div class="empty">${catSvg("gossip")}<h3>Chưa có tài liệu nào</h3><p>Thêm slide hoặc giáo trình (PDF, ảnh). Mèo Tám kể lại bài thành drama hóng hớt cho dễ nhớ, rồi tới lượt bạn kể lại.</p><button class="btn primary" data-act="add-course">${icon("upload")} Thêm tài liệu</button></div>`;
+    el.innerHTML = `<div class="empty">${catSvg("gossip", { as: "look" })}<h3>Chưa có tài liệu nào</h3><p>Thêm slide hoặc giáo trình (PDF, ảnh). Mèo Tám kể lại bài thành drama hóng hớt cho dễ nhớ, rồi tới lượt bạn kể lại.</p><button class="btn primary" data-act="add-course">${icon("upload")} Thêm tài liệu</button></div>`;
     return;
   }
   const sorted = [...state.courses].sort((a, b) => (b.lastStudied || b.createdAt || "").localeCompare(a.lastStudied || a.createdAt || ""));
@@ -2903,7 +2908,7 @@ ${text || "(voir images)"}`, { images: files.length ? files : undefined, cache: 
 // Dựa trên cách học có bằng chứng: tập trung theo phiên (Pomodoro), ôn ngắt quãng, luyện truy hồi (làm đề, kể lại bài theo cách mình hiểu),
 // ghi rõ mục tiêu phiên (implementation intention) và ghi lại việc chợt nhớ thay vì bỏ dở để làm ngay.
 
-const SB_INK = "#6b4e42"; // màu nét chậu cây
+const SB_INK = "#6a4246"; // màu nét chậu cây
 
 // --- môn học & thời gian theo môn (tên dữ liệu "atoms" giữ nguyên để không mất số liệu cũ: min = phút, n = số phiên) ---
 const FREE = "free";
@@ -2923,7 +2928,7 @@ function lastSubject() {
 function quests() {
   const d = state.stats.days[todayISO()] || {}, f = d.f || 0, r = d.r || 0, fe = d.fe || 0, pr = d.p || 0;
   return [
-    { k: "focus", t: "Tập trung 25 phút", v: f >= 25 ? `${f} phút` : `${f}/25 phút`, p: Math.min(1, f / 25), act: f < 25 ? ["focus-open", state.focus?.endAt ? "Mở" : "Bắt đầu"] : null, col: "#ff7a59" },
+    { k: "focus", t: "Tập trung 25 phút", v: f >= 25 ? `${f} phút` : `${f}/25 phút`, p: Math.min(1, f / 25), act: f < 25 ? ["focus-open", state.focus?.endAt ? "Mở" : "Bắt đầu"] : null, col: "#ff6f96" },
     { k: "review", t: "Ôn 10 thẻ hoặc hết thẻ đến hạn", v: `${r} thẻ`, p: r >= 10 || (r > 0 && totalDue() === 0) ? 1 : Math.min(1, r / 10), act: totalDue() ? ["review-all", "Ôn"] : null, col: "#3fa565" },
     { k: "practice", t: "Luyện 1 bài: làm đề hoặc kể lại drama", v: fe || pr ? "Xong" : "Luyện đề hoặc kể lại", p: fe || pr ? 1 : 0, act: fe || pr ? null : ["go-drill", "Luyện"], col: "#a855f7" },
   ];
@@ -2966,7 +2971,7 @@ function plantSvg(m) {
   if (k >= 3) top += leaf(40, 44, 9, false) + leaf(40, 40, 9, true);
   if (k === 4) top += `<ellipse cx="40" cy="${70 - 12 - k * 6}" rx="5" ry="6.5" fill="#ffc3d3" stroke="${I}" stroke-width="1.5"/>`;
   if (k === 5) top += `<g transform="translate(40 ${70 - 12 - k * 6})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-6.5" rx="4.6" ry="6.5" transform="rotate(${a})" fill="#ff9db8" stroke="${I}" stroke-width="1.3"/>`).join("")}<circle r="3.6" fill="#ffe17a" stroke="${I}" stroke-width="1.2"/></g><path d="M62 18l1.2 2.8 2.8 1.2-2.8 1.2L62 26l-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#ffd54d"/>`;
-  return `<svg class="plant" viewBox="0 0 80 96" aria-hidden="true">${top}<path d="M22 70h36l-5 22H27z" fill="#e8a07a" stroke="${I}" stroke-width="2" stroke-linejoin="round"/><rect x="19" y="66" width="42" height="8" rx="3" fill="#f0b48e" stroke="${I}" stroke-width="2"/></svg>`;
+  return `<svg class="plant" viewBox="0 0 80 96" aria-hidden="true">${top}<path d="M22 70h36l-5 22H27z" fill="#ffa9bf" stroke="${I}" stroke-width="2" stroke-linejoin="round"/><rect x="19" y="66" width="42" height="8" rx="3" fill="#ffc3d2" stroke="${I}" stroke-width="2"/></svg>`;
 }
 function nextAction(s, p) {
   if (p.due) return { t: `Ôn ${p.due} thẻ đến hạn`, act: `data-act="deck-start" data-deck="${esc(s.id)}"` };
@@ -3029,8 +3034,8 @@ function renderFocus() {
   const subj = subjOf(f ? f.subject : focusPick.subject);
   $("#fLevel").textContent = subj.name;
   $("#fSetup").hidden = !!f; $("#fRun").hidden = !f;
-  const fm = f ? "study" : "idle", fc = $("#fCat"); // đang chạy: Mèo Tám ngủ gục trên vở bên cạnh (bản vẽ nét dự phòng: mèo đeo kính nằm đọc vở)
-  if (fc.dataset.mood !== fm) { fc.innerHTML = catSvg(fm); fc.dataset.mood = fm; }
+  const fm = f ? "study" : "idle", fc = $("#fCat"); // chưa chạy: hình dán "tớ đi đây"; đang chạy: cả nhóm chạy rầm rập (bản vẽ nét dự phòng: mèo ngồi chờ, mèo đeo kính nằm đọc vở)
+  if (fc.dataset.mood !== fm) { fc.innerHTML = catSvg(fm, f ? {} : { as: "fly" }); fc.dataset.mood = fm; }
   $("#fBadge").hidden = !f?.strict;
   $("#fElem").textContent = f ? "Chợt nhớ việc khác thì ghi vào sổ bên dưới, đừng bỏ dở để làm ngay." : "Chọn môn, ghi một mục tiêu cụ thể, rồi bắt đầu.";
   if (!f) {
@@ -3230,7 +3235,7 @@ function askAway(at, back) {
     if (!state.focus?.endAt) return;
     if (Date.now() >= state.focus.endAt) finishFocus(true); else toast("Phiên tập trung vẫn đang chạy");
   };
-  openSheet({ title: "Bạn vừa đi đâu thế?", html: `<div class="reward"><div class="sc-cat">${catSvg("gossip")}</div>
+  openSheet({ title: "Bạn vừa đi đâu thế?", html: `<div class="reward"><div class="sc-cat">${catSvg("gossip", { as: "welcome" })}</div>
     <p>Bạn rời app <b>${esc(awayTxt(back - at))}</b>${ended ? ", phiên đã hết giờ trong lúc đó" : ""}. Khoá màn hình để làm bài trên giấy thì vẫn tính là đang tập trung.</p>
     <p class="muted small">Nếu lỡ mở app khác (mạng xã hội, game…), hãy thành thật nhé: phiên này sẽ dừng ở lúc bạn rời app.</p>
     <div class="two" style="width:100%"><button class="btn" id="awOther">Mình mở app khác</button><button class="btn primary" id="awLock">Mình chỉ khoá màn hình</button></div></div>`,
@@ -3246,7 +3251,7 @@ function failFocus(awayMs, at) {
   recordFocus(f, minutes, true);
   sfx("fail");
   if (state.view === "focus") renderFocus(); else render();
-  openSheet({ title: "Phiên tập trung đã dừng", html: `<div class="reward"><div class="sc-cat">${catSvg("sad")}</div>
+  openSheet({ title: "Phiên tập trung đã dừng", html: `<div class="reward"><div class="sc-cat">${catSvg("sad", { as: "startle" })}</div>
     <p>Bạn rời app ${esc(awayTxt(awayMs))} để mở app khác nên phiên nghiêm dừng lại (−10 điểm hôm nay).</p>
     ${minutes ? `<p class="small"><b>${minutes} phút</b> trước lúc rời app vẫn được ghi lại.</p>` : ""}
     <p class="muted small">Không sao cả, thử lại một phiên ngắn 15 phút nhé?</p>
@@ -3447,13 +3452,13 @@ function renderHero() {
   if (n) box.className = "now-card k-" + n.k;
   if (n) box.innerHTML = `<span class="now-ic">${icon(n.ic)}</span><div class="now-txt"><span class="label">Việc nên làm bây giờ</span><strong>${esc(n.t)}</strong><span class="small">${esc(n.s)}</span></div>`
     + (n.acts.length ? `<div class="now-acts">${n.acts.map(([a, l, c, id]) => `<button class="btn sm ${c}" data-act="${a}"${id ? ` data-id="${esc(id)}"` : ""}>${esc(l)}</button>`).join("")}</div>` : "");
-  // bức tranh hiên nhà: mèo Tám đổi dáng theo tình hình (đêm thì cả cảnh chuyển sang tối, có đèn lồng) + 5 trái tim theo điểm hôm nay + hàng số liệu (điểm, phút tập trung, mục tiêu)
+  // bức tranh nền chấm bi: hình dán đổi theo tình hình và theo điểm (nền hồng ban ngày, xanh bạc hà khi đang tập trung, tím có trăng sao ban đêm) + 5 trái tim theo điểm hôm nay + hàng số liệu (điểm, phút tập trung, mục tiêu)
   const sc = dayScore(), done = quests().filter((x) => x.p >= 1).length, cat = $("#hCat"), mood = catMood(sc.score), key = `${mood}:${sc.score}`;
   if (cat.dataset.k !== key) {
-    cat.innerHTML = `<span class="cat-scene">${sceneSvg(mood)}</span><span class="cat-say">${esc(catSays(sc.score, mood))}</span>${heartsHtml(sc.score)}`;
+    cat.innerHTML = `<span class="cat-scene">${sceneSvg(mood, catPose(sc.score, mood))}</span><span class="cat-say">${esc(catSays(sc.score, mood))}</span>${heartsHtml(sc.score)}`;
     cat.dataset.k = key; cat.dataset.mood = mood; cat.dataset.lvl = String(sc.score);
   }
-  cat.setAttribute("aria-label", `Mèo Tám: điểm hôm nay ${sc.score} trên 100, ${Math.floor(sc.score / 20)} trên 5 trái tim. Xem cách tính điểm`);
+  cat.setAttribute("aria-label", `Điểm hôm nay ${sc.score} trên 100, ${Math.floor(sc.score / 20)} trên 5 trái tim. Xem cách tính điểm`);
   $("#hStats").innerHTML = `<span><small>Điểm</small><b>${sc.score}</b></span><span><small>Tập trung</small><b>${sc.f < 60 ? `${sc.f}<em>phút</em>` : esc(shortMin(sc.f))}</b></span><span><small>Mục tiêu</small><b>${done}<em>/3</em></b></span>`;
   $("#hStats").setAttribute("aria-label", `Điểm hôm nay ${sc.score}, tập trung ${fmtMin(sc.f)}, mục tiêu ${done} trên 3. Xem chi tiết`);
   // đồng hồ LCD: chưa chạy thì hiện số phút đã chọn, đang chạy thì đếm ngược
@@ -3498,7 +3503,7 @@ function openQuests() {
   }
   const rows = q.map((x, i) => `<li><span class="qdot ${x.p >= 1 ? "done" : ""}" style="--p:${x.p.toFixed(2)};--chart:${x.col}">${x.p >= 1 ? icon("check") : ""}</span><span>${esc(x.t)}<small>${esc(x.v)} · <b>+${sc.parts[i]}</b>/${MAX[i]} điểm</small></span>${x.p < 1 && x.act ? `<button class="btn sm" data-act="${x.act[0]}">${esc(x.act[1])}</button>` : ""}</li>`).join("");
   openSheet({ title: "Điểm hôm nay", html: `<div class="qpanel">
-    <div class="sc-top"><div class="sc-cat">${catSvg(catMood(sc.score))}</div><div><b class="sc-num">${sc.score}</b><small>/100</small><div>${heartsHtml(sc.score)}</div><p class="small muted">Mỗi trái tim là 20 điểm: tập trung 60, ôn thẻ 25, luyện 15. Phiên nghiêm bỏ dở bị trừ 10.</p></div></div>
+    <div class="sc-top"><div class="sc-cat">${catToday(sc.score)}</div><div><b class="sc-num">${sc.score}</b><small>/100</small><div>${heartsHtml(sc.score)}</div><p class="small muted">Mỗi trái tim là 20 điểm: tập trung 60, ôn thẻ 25, luyện 15. Phiên nghiêm bỏ dở bị trừ 10.</p></div></div>
     <ul class="quests">${rows}</ul>
     ${sc.br ? `<p class="small pen">${icon("x")} ${sc.br} phiên bỏ dở hôm nay: −${sc.pen} điểm</p>` : ""}
     <button class="btn soft block" data-go="prog">${icon("target")} Xem tiến độ từng môn</button>
@@ -3544,7 +3549,7 @@ function renderExams() {
   const el = $("#sList");
   const intro = `<p class="muted small">Tải đề thi cũ (PDF hoặc ảnh chụp). Claude soạn bài <b>tương tự</b> (khác số liệu, cùng dạng), bạn làm bài rồi được chấm như giám khảo, nhất là <b>cách trình bày</b>: định luật, biểu thức chữ trước khi thay số, đơn vị, kết luận.</p>`;
   if (!state.exams.length) {
-    el.innerHTML = `<div class="empty">${emptyIc("upload")}<h3>Chưa có đề thi nào</h3>${intro}<button class="btn primary" data-act="add-exam">${icon("upload")} Thêm đề thi</button></div>`;
+    el.innerHTML = `<div class="empty">${catSvg("idle", { as: "confident" })}<h3>Chưa có đề thi nào</h3>${intro}<button class="btn primary" data-act="add-exam">${icon("upload")} Thêm đề thi</button></div>`;
     return;
   }
   el.innerHTML = intro + state.exams.map((e) => {
@@ -3656,7 +3661,7 @@ function renderDrill() {
   $("#drTitle").textContent = e.title;
   $("#drSub").textContent = `Bài tương tự · bài ${(examData[e.id]?.exercises[dr.n]?.n) || dr.n + 1}`;
   $("#drNew").disabled = dr.phase === "gen" || dr.phase === "grading";
-  if (dr.phase === "gen") { body.innerHTML = `<div class="card center">${emptyIc("pencil")}${thinking("Claude đang soạn bài tương tự…")}</div>`; return; }
+  if (dr.phase === "gen") { body.innerHTML = `<div class="card center dr-wait">${catSvg("idle", { as: "confident" })}${thinking("Claude đang soạn bài tương tự…")}</div>`; return; }
   if (dr.phase === "err") { body.innerHTML = `<div class="card"><p class="err">${esc(dr.err)}</p><button class="btn primary" id="drRetryGen">Thử lại</button></div>`; return; }
   const p = dr.problem;
   const prob = `<article class="card dr-prob"><span class="label">Đề luyện</span><div class="md" id="drStatement">${md(p.statement)}</div></article>
@@ -3913,7 +3918,7 @@ function checkSleep() {
 const gateSiblings = () => [...$("#sleepGate").parentElement.children].filter((x) => !["sleepGate", "sheetRoot", "toast"].includes(x.id) && !["SCRIPT", "STYLE", "LINK", "TEMPLATE"].includes(x.tagName));
 function openSleepGate(r) {
   const gate = $("#sleepGate");
-  $("#sgCat").innerHTML = catSvg("sleep", { zz: "#ffe9a8", zzOut: "none" });
+  $("#sgCat").innerHTML = catSvg("sleep", { as: "baby", zz: "#ffe9a8", zzOut: "none" });
   gate.dataset.rule = r.id; gate.hidden = false;
   document.body.classList.add("sleeping");
   gateSiblings().forEach((x) => { x.inert = true; });
@@ -3993,11 +3998,12 @@ function renderStatsInsight(on) {
     ${w.goals ? `<p class="small muted">Đạt mục tiêu phiên ${w.goalsDone}/${w.goals} lần · phiên trung bình ${esc(fmtMin(w.avgLen))}.</p>` : ""}
     <div class="ins-tip">${icon("bulb")}<p>${esc(s.t)}</p>${s.b}</div>`;
 }
-// ================= Mèo Tám và góc hiên gỗ =================
-// Mèo Tám là con mèo trắng cam cắt nguyên từ bức tranh mẫu của người dùng (mỗi dáng một ảnh trong thư mục cat/, xuất bản kèm trang, không nằm trong kho mã).
-// Góc hiên gỗ phía sau do app tự vẽ bằng nét. Bộ mèo vẽ nét bên dưới chỉ còn là phương án dự phòng khi ảnh không tải được.
+// ================= Nhân vật của app và bức tranh nền =================
+// Nhân vật là bộ hình dán người dùng tự chọn: mỗi dáng một ảnh trong thư mục st/, xuất bản kèm trang, không nằm trong kho mã.
+// Nền phía sau do app tự vẽ: mảng màu pastel phẳng có chấm bi, viền sóng, tim và hoa, cho hợp nét của bộ hình dán.
+// Bộ mèo vẽ nét bên dưới chỉ còn là phương án dự phòng khi ảnh không tải được.
 const CAT = { line: "#7d5139", fur: "#fffaf0", shade: "#c98a50", gin: "#f6c283", gin2: "#e6a462", ear: "#f7b5aa", ear2: "#ea968e", ink: "#4b3024", nose: "#ee8f8a", blush: "#f5a297",
-  gold: "#f9cd5e", gold2: "#fde39a", wood: "#e6bb89", wood2: "#d19f6b", wood3: "#bd8956", leaf: "#a9c98b", leaf2: "#88b06e", leaf3: "#c9dfa6", pot: "#de9569", pot2: "#e9ab82", cream: "#fff8e3", butter: "#fbe2a0", paper: "#fffdf4" };
+  gold: "#f9cd5e", pot2: "#e9ab82", cream: "#fff8e3", butter: "#fbe2a0", paper: "#fffdf4" };
 let catN = 0;
 const ln = (w = 1.55, c = CAT.line) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 const HEART = "M12 20.5s-8-4.8-8-10.7A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.9-8 10.7-8 10.7z";
@@ -4152,15 +4158,15 @@ const catArt = (mood, n, o = {}) => hand(mood === "sleep" || mood === "study" ? 
 // khung nhìn của từng dáng, dời sao cho hình nằm giữa ô vuông (dáng nằm thấp hơn dáng ngồi, dáng giơ chân lệch trái hơn)
 const CAT_BOX = { idle: "20 14", happy: "12 14", gossip: "4 14", sad: "20 14", study: "0 46", sleep: "10 28" };
 function catSvg(mood = "idle", o = {}) {
-  if (catRaster) return `<svg class="cat cat-${mood} cat-pic ${o.cls || ""}"${catAttr("cat", mood, o)} viewBox="0 0 200 200" aria-hidden="true">${catPic(mood, ++catN, o)}</svg>`;
+  if (catRaster) return `<svg class="cat cat-${mood} cat-pic ${o.cls || ""}"${catAttr("cat", mood, o)} viewBox="0 0 200 200" aria-hidden="true">${catPic(mood, o)}</svg>`;
   if (mood === "five") mood = "happy"; // bản vẽ nét không có dáng đập tay
   return `<svg class="cat cat-${mood} ${o.cls || ""}" viewBox="${CAT_BOX[mood] || "20 14"} 200 200" aria-hidden="true">${catArt(mood, ++catN, o)}</svg>`;
 }
 // khuôn mặt nhỏ (ảnh đại diện trong khung chat): chỉ đầu và tai, nét dày hơn để nhìn rõ ở cỡ 24–32px
 function catFace(mood = "idle") {
-  if (catRaster) { // ảnh đại diện tròn: khuôn mặt mèo trong tranh
+  if (catRaster) { // ảnh đại diện tròn: bạn mèo tai xanh trong bộ hình dán, trên nền hồng nhạt
     const k = ++catN;
-    return `<svg class="cat-face cat-pic"${catAttr("face", mood)} viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cfc${k}"><circle cx="32" cy="32" r="29.4"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="${CAT.butter}"/><g clip-path="url(#cfc${k})">${catImg("face", -1, 0, 66)}</g><circle cx="32" cy="32" r="30" fill="none" stroke="${CAT.line}" stroke-width="2.6"/></svg>`;
+    return `<svg class="cat-face cat-pic"${catAttr("face", mood)} viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="cfc${k}"><circle cx="32" cy="32" r="29.4"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="${SC.day[0]}"/><g clip-path="url(#cfc${k})">${catImg("face", -1, -1, 66)}</g><circle cx="32" cy="32" r="30" fill="none" stroke="${SC.line}" stroke-width="3"/></svg>`;
   }
   const C = CAT, n = ++catN, S = `stroke="${C.line}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`, E = `fill="none" stroke="${C.ink}" stroke-width="3.2" stroke-linecap="round"`;
   const M = `fill="none" stroke="${C.line}" stroke-width="2.3" stroke-linecap="round"`;
@@ -4173,97 +4179,64 @@ function catFace(mood = "idle") {
 <path d="${HEAD}" fill="${C.fur}" ${S}/><g clip-path="url(#cth${n})"><path d="${CAP}" fill="${C.gin}"/><ellipse cx="-22.5" cy="12.5" rx="5.4" ry="3.4" fill="${C.blush}" opacity=".6"/><ellipse cx="22.5" cy="12.5" rx="5.4" ry="3.4" fill="${C.blush}" opacity=".6"/></g>
 <path d="${HEAD}" fill="none" ${S}/>${eyes}${mouth}<path d="M-2.8 8.6q2.8-1.4 5.6 0-.9 3.2-2.8 3.8-1.9-.6-2.8-3.8z" fill="${C.nose}"/></svg>`;
 }
-// ---------- góc hiên gỗ ở màn Hôm nay: tường kem, cửa sổ, lan can có chậu cây, cột gỗ, khoảng vườn; mèo ngồi giữa sàn ----------
-const leafAt = (x, y, l, deg, w, f) => `<path transform="translate(${x} ${y}) rotate(${deg})" d="M0 0C${w} ${-l * .3} ${w} ${-l * .78} 0 ${-l}C${-w} ${-l * .78} ${-w} ${-l * .3} 0 0z" fill="${f}" stroke="${CAT.line}" stroke-width="1.05" stroke-linejoin="round"/>`;
-const flowerAt = (x, y, r, f) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(r * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(-r * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="${(r * .74).toFixed(1)}" fill="${f}"/>`).join("")}<circle r="${(r * .5).toFixed(1)}" fill="${CAT.gold}"/></g>`;
+// ---------- bức tranh ở màn Hôm nay: nền pastel phẳng chấm bi như giấy gói kẹo, viền sóng trắng ở mép trên và mép dưới, vài trái tim, bông hoa, ngôi sao; nhân vật dán ở giữa ----------
+// Màu nền đổi theo tình hình: ban ngày hồng, đang tập trung xanh bạc hà, giờ ngủ tím mận có trăng sao. Mỗi nền là [màu nền, màu chấm bi].
+const SC = { line: "#6a4246", white: "#fffcfd", rose: "#ff9db6", heart: "#ff6f96", butter: "#ffe28a", moon: "#ffe9a8", day: ["#ffc4d2", "#ffdbe4"], study: ["#bfe8d2", "#dbf5e7"], night: ["#6e4b7e", "#7e5c8f"] };
+const STAR = "M0-10l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L0 5l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z";
+const MOON = "M.3-14A14 14 0 1 0 13 5.1A11.5 11.5 0 1 1 .3-14z";
+// trái tim, ngôi sao, bông hoa có viền nâu ca cao dày như nét của hình dán (độ dày viền không đổi theo cỡ hình)
+const olHeart = (x, y, s, deg = 0, f = SC.heart) => `<g transform="translate(${x} ${y}) rotate(${deg}) scale(${s}) translate(-12 -13.6)"><path d="${HEART}" fill="${f}" stroke="${SC.line}" stroke-width="${r1(1.8 / s)}" stroke-linejoin="round"/><path d="M8.3 9.5a2.8 2.8 0 0 1 2.8 1.1" fill="none" stroke="#fff" stroke-width="${r1(1.6 / s)}" stroke-linecap="round"/></g>`;
+const olStar = (x, y, s, deg = 0, f = SC.butter) => `<path transform="translate(${x} ${y}) rotate(${deg}) scale(${s})" d="${STAR}" fill="${f}" stroke="${SC.line}" stroke-width="${r1(1.8 / s)}" stroke-linejoin="round"/>`;
+// bông hoa 5 cánh tròn: vẽ viền cả 5 cánh trước rồi tô lại phần ruột, để chỉ còn một đường viền bao ngoài
+const olFlower = (x, y, r, deg = 0, f = "#ffffff") => {
+  const pr = r1(r * .72), pts = [0, 72, 144, 216, 288].map((a) => [r1(r * Math.sin((a + deg) * Math.PI / 180)), r1(-r * Math.cos((a + deg) * Math.PI / 180))]);
+  return `<g transform="translate(${x} ${y})">${pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${f}" stroke="${SC.line}" stroke-width="3.6"/>`).join("")}${pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${f}"/>`).join("")}<circle r="${r1(r * .5)}" fill="${SC.butter}" stroke="${SC.line}" stroke-width="1.6"/></g>`;
+};
 function sceneSvg(mood = "idle", o = {}) {
-  const n = ++catN, C = CAT, night = mood === "sleep", L = ln(1.4), F = L.replace('fill="none" ', ""), T = ln(1.05), TF = T.replace('fill="none" ', "");
-  const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
-  const defs = `<defs><linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf8e6"/><stop offset="1" stop-color="#fbeec4"/></linearGradient>
-<radialGradient id="glw${n}"><stop offset="0" stop-color="#ffd978" stop-opacity=".85"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>
-<linearGradient id="bem${n}" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  // khoảng vườn bên phải: trời nắng nhạt, hàng rào, tán cây, bụi cây
-  const garden = `<path d="${box(290, -6, 78, 150)}" fill="url(#sky${n})"/>
-<path d="M290 106c5-8 15-9 21-3 6-8 18-8 24-1 7-6 18-5 25 3l8 2v31h-78z" fill="${C.leaf3}"/>
-<path d="${box(290, 114, 78, 24)}" fill="#f0d9ad"/><path d="M290 114h78M300 114v24M311 114v24M322 114v24M333 114v24M344 114v24M355 114v24" ${T} opacity=".5"/>
-<path d="M337 138c0-20-4-38-1-56 2-11 6-21 12-30l6 3c-6 9-9 17-10.5 27-2 16 1 34 2 56z" fill="#cfa174" ${TF}/>
-<path d="M296 10c-9 9-10 28-1 36 3 10 15 15 25 10 7 8 21 8 28 0 5 2 12 1 20-1V10z" fill="${C.leaf}"/>
-<path d="M303 31c4-6 12-7 17-2M327 41c5-5 12-5 17 0M309 47c3-3 8-3 11 0" ${ln(5, C.leaf3)}/>
-<path d="M295 46c3 10 15 15 25 10 7 8 21 8 28 0 5 2 12 1 20-1" ${ln(1.3, C.leaf2)}/>
-<path d="M290 138c-1-9 5-16 12-15 4-7 14-7 18 0 6-2 12 3 12 10v5z" fill="${C.leaf2}"/><path d="M291 127c3-3 7-4 11-4 4-7 14-7 18 0 6-2 12 3 12 10" ${T}/>`;
-  // tường nhà: ván ngang, xà gỗ sát mái, cửa sổ có rèm ren
-  const wall = `<path d="${box(-6, -6, 300, 150)}" fill="#fbecc9"/><path d="M-6 44h280M-6 62h280M-6 80h280M-6 98h280M-6 116h280" ${ln(1.2, "#ecd3a6")}/>
-<path d="${box(-6, 25, 296, 7)}" fill="#e8cc9c" opacity=".55"/><path d="${box(-6, 10, 372, 15)}" fill="${C.wood2}"/><path d="M-6 25h372" ${L}/>
-<path d="${box(22, 40, 60, 56)}" fill="${C.wood2}" ${F}/><path d="${box(28, 46, 48, 44)}" fill="${night ? "#ffdf86" : "#fdf6d6"}" ${TF}/>
-${night ? "" : `<path d="M28 90V72c10-4 16-12 20-26h28v18c-8 11-18 19-28 26z" fill="#e3ecc4" opacity=".75"/><path d="M33 61l9-10M36 66l12-13" ${ln(2, "#fff")} opacity=".8"/>`}
-<path d="M52 46v44M28 68h48" ${ln(3.6, C.wood2)}/><path d="M50.2 46v44M53.8 46v44M28 66.2h48M28 69.8h48" ${ln(1)} opacity=".55"/>
-<path d="M28 46h48v5c-3 5-9 5-12 0-3 5-9 5-12 0-3 5-9 5-12 0-3 5-9 5-12 0z" fill="${C.cream}" ${TF}/>
-<path d="${box(18, 96, 68, 5.5)}" fill="${C.wood}" ${F}/>`;
-  const post = `<path d="${box(274, 10, 16, 128)}" fill="${C.wood}"/><path d="${box(274, 25, 5, 113)}" fill="${C.wood2}" opacity=".5"/><path d="M274 25v113M290 25v113" ${L}/><path d="M281 44v20M285 84v26" ${T} opacity=".6"/>`;
-  // sàn hiên: ván gỗ chạy ngang, vệt nắng, mép sàn, bãi cỏ
-  const deck = `<path d="${box(-6, 138, 372, 46)}" fill="#edc896"/><path d="M366 150H258l-46 34h154z" fill="#f9e2b6" opacity=".8"/><path d="M-6 138h162l-9 8H-6z" fill="#d6a971" opacity=".5"/>
-<path d="M-6 148h372M-6 160h372M-6 173h372M66 138v10M196 148v12M118 160v13M262 160v13M312 138v10M38 173v11M214 173v11" ${ln(1.2, "#d2a06a")}/>
-<path d="${box(-6, 184, 372, 9)}" fill="${C.wood2}"/><path d="M-6 138h372M-6 184h372" ${L}/><path d="${box(-6, 193, 372, 14)}" fill="#d3df9f"/><path d="M-6 193h372" ${T} opacity=".6"/><ellipse cx="324" cy="182" rx="21" ry="3.6" fill="${C.wood3}" opacity=".35"/>`;
-  // lan can và ba chậu cây đặt trên tay vịn
-  const rail = `${[10, 34, 58, 82, 106, 130].map((x) => `<path d="${box(x, 116, 6, 22)}" fill="${C.wood2}" ${TF}/>`).join("")}<path d="${box(-3, 110, 152, 6.5)}" fill="${C.wood}" ${F}/><path d="${box(146, 104, 9, 34)}" fill="${C.wood}" ${F}/><path d="M144 104h13" ${L}/>`;
-  const potA = `${[[-52, 19], [-24, 25], [3, 28], [27, 24], [54, 18]].map(([a, l], i) => leafAt(30, 93, l, a, 5.5, i % 2 ? C.leaf2 : C.leaf)).join("")}<path d="M20 96.5h20l-2.5 13.5h-15z" fill="${C.pot}" ${F}/><path d="${box(18, 92, 24, 4.8)}" fill="${C.pot2}" ${F}/>`;
-  const potB = `<path d="M64 95c-1-8-4-12-7-16M64 95c1-9 3-14 7-19" ${ln(1.4, C.leaf2)}/>${[[56.5, 78.5], [59.5, 86], [71.5, 75.5], [68.5, 83.5], [63, 89.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${C.leaf}" stroke="${C.line}" stroke-width="1.2"/>`).join("")}<path d="M57.5 98h13l-1.6 12h-9.8z" fill="#fff5dc" ${F}/><path d="${box(56, 94.5, 16, 4)}" fill="#fff5dc" ${F}/>`;
-  const boxC = `<path d="M92 101c-4-6 0-13 7-13 2-7 11-9 16-4 4-6 13-6 17 0 6-2 12 2 12 9 3 3 2 6 0 8z" fill="${C.leaf}" ${TF}/><path d="M101 95c2-3 6-4 9-2M119 92c3-3 7-3 10-1" ${ln(3.2, C.leaf3)}/>
-${flowerAt(100, 91, 2.6, "#f8b490")}${flowerAt(113, 86, 2.8, "#f6a39c")}${flowerAt(126, 92, 2.6, "#f8b490")}${flowerAt(136, 89, 2.4, "#f6a39c")}
-<path d="${box(93, 100, 48, 10)}" fill="${C.wood3}" ${F}/><path d="M93 105h48" ${T} opacity=".55"/>
-<path d="M95 108c-4 6-1 12-4 18-2 4 0 7-2 11" ${ln(1.4, C.leaf2)}/>${[[92.5, 115, -40], [93, 122, 50], [89.5, 128, -35], [90.5, 134, 55]].map(([x, y, a]) => leafAt(x, y, 6.5, a, 2.6, C.leaf)).join("")}`;
-  const potR = `${[[-60, 28], [-34, 37], [-10, 43], [13, 40], [37, 32], [62, 24]].map(([a, l], i) => leafAt(323, 157, l, a, 4.6, i % 2 ? C.leaf : C.leaf2)).join("")}<path d="M309 160h28l-3.5 21h-21z" fill="${C.pot}" ${F}/><path d="${box(306, 155, 34, 5.5)}" fill="${C.pot2}" ${F}/>`;
-  const bush = `<path d="M-8 170c-6-13 3-26 15-25 4-10 19-13 27-5 10-3 20 4 20 14 6 4 6 12 0 16z" fill="${C.leaf2}" ${F}/><path d="M4 156c3-5 10-7 15-4M29 150c4-3 10-3 14 0" ${ln(4, C.leaf)}/>
-${flowerAt(9, 163, 3, "#f8b490")}${flowerAt(24, 148, 3.2, "#fbd784")}${flowerAt(40, 160, 3, "#f8b490")}${flowerAt(50, 151, 2.6, "#f6a39c")}
-<path d="${box(-4, 169, 62, 36)}" fill="${C.wood3}" ${F}/><path d="M-4 181h62M-4 193h62" ${T} opacity=".55"/>`;
-  // đồ vật cạnh mèo đổi theo tình hình: đêm thì đệm ngủ và đèn lồng (vẽ ở lớp tối bên dưới), đang học thì cây bút chì cạnh cuốn vở mèo đang đọc, còn lại là cuốn vở gấp với cây bút chì
-  const pencil = (x, y, deg) => `<g transform="translate(${x} ${y}) rotate(${deg})"><path d="M0-1.9h20l5.5 1.9-5.5 1.9H0z" fill="${C.gold}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/><path d="M20-1.9v3.8" fill="none" stroke="${C.line}" stroke-width="1"/><path d="M0-1.9h3.6v3.8H0z" fill="${C.ear}" stroke="${C.line}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
-  const prop = night || mood === "gossip" ? ""
-    : mood === "study" ? pencil(96, 181, -14)
-    : `<g transform="translate(-12 -8)"><path d="M126 171l27-4.5 3.5 9-27 4.5z" fill="${C.pot2}" ${F}/><path d="M129.5 180l27-4.5 .8 2.2-27 4.5z" fill="${C.paper}" ${TF}/>${pencil(136, 187, -7)}</g>`;
-  const dark = night ? `<path d="${box(-6, -6, 372, 212)}" fill="#49314f" opacity=".5"/><circle cx="318" cy="80" r="26" fill="url(#glw${n})" opacity=".45"/><circle cx="318" cy="80" r="9.5" fill="#fff3c9"/>
-${sparkAt(300, 64, .5, "#fff3c9")}${sparkAt(348, 98, .42, "#fff3c9")}${sparkAt(336, 66, .3, "#fff3c9")}
-<path d="${box(28, 46, 48, 44)}" fill="#ffe08a" opacity=".9"/><path d="M52 46v44M28 68h48" ${ln(3.6, C.wood3)}/><circle cx="52" cy="68" r="50" fill="url(#glw${n})" opacity=".4"/>
-<circle cx="112" cy="161" r="46" fill="url(#glw${n})" opacity=".75"/><path d="M106 147c0-8 12-8 12 0" ${L}/><path d="${box(104, 147, 16, 4)}" fill="${C.wood3}" ${F}/><path d="${box(105.5, 151, 13, 17)}" fill="#fff0b3" ${F}/><path d="${box(103.5, 168, 17, 3.6)}" fill="${C.wood3}" ${F}/><path d="M112 151v17" ${T} opacity=".6"/><path d="M128 171c0-9 34-14 78-14s78 5 78 14-34 12-78 12-78-3-78-12z" fill="${C.butter}" ${F}/><path d="M142 173c16 5 40 6.5 64 6.5s48-1.5 64-6.5" ${ln(1.2)} stroke-dasharray="3 5" opacity=".55"/>`
-    : `<path d="M360 25h-58L206 200h82z" fill="url(#bem${n})" opacity=".55"/>`;
-  const fx = night ? "" : mood === "sad" ? `<g class="scene-fx">${leafAt(252, 74, 10, 52, 3.6, "#eaa65a")}${leafAt(118, 178, 9, 108, 3.2, "#e9b76a")}</g>` : `<g class="scene-fx">${mood === "happy" ? "" : heartAt(124, 64, .62) + heartAt(256, 78, .46)}${sparkAt(106, 86, .55)}${sparkAt(254, 48, .8)}${sparkAt(170, 40, .4)}</g>`;
-  // viền ren trên cùng: dải kem có hàng tim vàng, mép múi tròn lót một lớp vàng bơ
-  let sc = "", hs = "";
-  for (let x = 10; x < 360; x += 20) { sc += `<circle cx="${x}" cy="10" r="10.6"/>`; if (x > 10 && x < 350) hs += `<path transform="translate(${x} 9.6) scale(.4) translate(-12 -13.6)" d="${HEART}" fill="${C.gold}"/>`; } // hai múi ngoài cùng bị góc bo của thẻ che, nên không đặt tim ở đó
-  const lace = `<g fill="${C.butter}"><rect width="360" height="12.5"/>${sc.replace(/cy="10" r="10.6"/g, 'cy="11.6" r="12.2"')}</g><g fill="${C.cream}"><rect width="360" height="10"/>${sc}</g>${hs}`;
-  if (catRaster) return `<svg class="scene scene-${night ? "night" : "day"} cat-${mood} cat-pic"${catAttr("scene", mood, o)} viewBox="0 0 360 200" aria-hidden="true">${defs}${catShade(n)}${hand(wall + garden + post + deck + rail + potA + potB + boxC + potR + (mood === "happy" ? "" : bush) + (mood === "idle" ? prop : ""), 1)}${hand(dark, 1)}${scenePic(mood, n, o)}${mood === "happy" ? "" : fx}${lace}</svg>`;
-  const cat = `<g transform="translate(${night ? 116 : mood === "study" ? 118 : 108} ${night ? 13 : 10}) scale(.85)">${catArt(mood, n, o)}</g>`;
-  return `<svg class="scene scene-${night ? "night" : "day"} cat-${mood}" viewBox="0 0 360 200" aria-hidden="true">${defs}${hand(wall + garden + post + deck + rail + potA + potB + boxC + potR + bush + prop, 1)}${hand(dark, 1)}${cat}${fx}${lace}</svg>`;
+  const n = ++catN, night = mood === "sleep", kind = night ? "night" : mood === "study" ? "study" : "day", [base, dot] = SC[kind], W = "#ffffff";
+  const defs = `<defs><pattern id="pd${n}" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="translate(2 -7)"><circle cx="11" cy="11" r="6.6" fill="${dot}"/><circle cx="33" cy="33" r="6.6" fill="${dot}"/></pattern>
+<radialGradient id="glw${n}"><stop offset="0" stop-color="${SC.moon}" stop-opacity=".5"/><stop offset="1" stop-color="${SC.moon}" stop-opacity="0"/></radialGradient></defs>`;
+  const wall = `<rect width="360" height="200" fill="${base}"/><rect width="360" height="200" fill="url(#pd${n})"/>`;
+  // đồ trang trí chỉ nằm ở hai bên (x < 82 và x > 278), chừa khoảng giữa cho nhân vật
+  const decor = night ? `<circle cx="54" cy="72" r="34" fill="url(#glw${n})"/><path transform="translate(54 72) rotate(-18)" d="${MOON}" fill="${SC.moon}"/><g class="scene-fx">${sparkAt(84, 118, .7, SC.moon)}${sparkAt(34, 136, .55, SC.moon)}${sparkAt(302, 62, .95, SC.moon)}${sparkAt(328, 108, .6, SC.moon)}${sparkAt(296, 148, .75, SC.moon)}</g>`
+    : kind === "study" ? `${olStar(46, 72, 1.2, -12)}${olStar(322, 118, 1.25, 14)}<g class="scene-fx">${sparkAt(72, 122, .9, W)}${sparkAt(36, 150, .6, W)}${sparkAt(300, 64, 1, W)}${sparkAt(296, 156, .65, W)}</g>`
+    : mood === "happy" ? `<g class="cat-hearts">${olHeart(44, 66, 1.3, -14)}${olHeart(70, 116, .78, 12, SC.rose)}${olHeart(36, 150, .95, -8)}</g><g class="cat-hearts">${olHeart(320, 62, 1, 12)}${olHeart(294, 108, .78, -10, SC.rose)}${olHeart(324, 142, 1.3, 14)}</g><g class="scene-fx">${sparkAt(74, 76, .6, W)}${sparkAt(290, 152, .6, W)}</g>`
+    : `${olHeart(46, 70, 1.25, -14)}${olFlower(38, 146, 7.6, 10)}${olFlower(318, 64, 8, -8)}${olHeart(322, 140, 1.05, 12)}<g class="scene-fx">${sparkAt(72, 118, .9, W)}${sparkAt(292, 104, .8, W)}</g>`;
+  // viền sóng: mép trên là dải trắng rủ xuống có hàng tim hồng, mép dưới là hàng múi trắng nối liền vào thân thẻ; mỗi dải lót một lớp hồng đậm hơn
+  let top = "", bot = "", hs = "";
+  for (let x = 10; x < 360; x += 20) { top += `<circle cx="${x}" cy="10" r="10.6"/>`; bot += `<circle cx="${x}" cy="200" r="10.6"/>`; if (x > 10 && x < 350) hs += `<path transform="translate(${x} 9.6) scale(.4) translate(-12 -13.6)" d="${HEART}" fill="${SC.heart}"/>`; } // hai múi ngoài cùng bị góc bo của thẻ che, nên không đặt tim ở đó
+  const lace = `<g fill="${SC.rose}"><rect width="360" height="12.5"/>${top.replace(/cy="10" r="10.6"/g, 'cy="11.6" r="12.2"')}</g><g fill="${SC.white}"><rect width="360" height="10"/>${top}</g>${hs}`;
+  const wave = `<g fill="${SC.rose}">${bot.replace(/r="10.6"/g, 'r="12.4"')}</g><g fill="${SC.white}">${bot}</g>`;
+  const cls = `scene scene-${kind} cat-${mood}`;
+  if (catRaster) return `<svg class="${cls} cat-pic"${catAttr("scene", mood, o)} viewBox="0 0 360 200" aria-hidden="true">${defs}${wall}${decor}${scenePic(mood, o)}${wave}${lace}</svg>`;
+  const cat = `<g transform="translate(${night ? 110 : mood === "study" ? 112 : 102} ${night ? 13 : 10}) scale(.85)">${catArt(mood, n, o)}</g>`;
+  return `<svg class="${cls}" viewBox="0 0 360 200" aria-hidden="true">${defs}${wall}${decor}${cat}${wave}${lace}</svg>`;
 }
-// ---------- Mèo Tám bản ảnh: các dáng có sẵn trong tranh (vươn vai, ngủ, ngủ gục trên vở, được cho ăn bánh, đập tay) ----------
-// [rộng, cao] của từng ảnh, để đặt vào hình mà không méo. Ba ảnh f1–f3 là ba khung phim của tranh, giữ nguyên cả viền khung vẽ tay.
-const CAT_IMG = { stretch: [385, 552], nap: [592, 394], notebook: [754, 468], treat: [705, 473], f1: [736, 583], f2: [747, 578], f3: [660, 579], face: [200, 200] };
+// ---------- Nhân vật bản hình dán: mỗi dáng là một hình dán cắt rời (nền trong suốt, viền trắng, có sẵn bóng đổ nhẹ) ----------
+// [rộng, cao] của từng ảnh, để đặt vào hình mà không méo. "face" là bạn mèo tai xanh cho ảnh đại diện tròn trong khung trò chuyện.
+const CAT_IMG = { suit: [600, 566], back: [600, 567], heart: [600, 432], haha: [600, 500], run: [600, 525], hug: [600, 522], baby: [600, 527], peek: [600, 583], look: [582, 600], clap: [600, 503], fly: [600, 535], squish: [600, 518], welcome: [600, 547], startle: [600, 599], confident: [600, 510], face: [240, 240] };
+// hình dán mặc định của từng nét mặt; chỗ nào cần hình khác thì truyền o.as, vd catSvg("gossip", { as: "look" })
+const CAT_AS = { idle: "suit", happy: "heart", five: "clap", study: "run", sleep: "hug", gossip: "peek", sad: "squish" };
+const stickerOf = (mood, o) => (o && o.as !== "face" && CAT_IMG[o.as] ? o.as : CAT_AS[mood] || "suit");
 let catRaster = true; // tắt khi có ảnh không tải được: mọi chỗ quay về mèo vẽ nét
-const catImg = (name, x, y, w, cls) => { const [iw, ih] = CAT_IMG[name]; return `<image class="cat-img${cls ? " " + cls : ""}" href="cat/${name}.webp" x="${x}" y="${y}" width="${w}" height="${Math.round(w * ih / iw * 10) / 10}"/>`; };
+const r1 = (v) => Math.round(v * 10) / 10;
+const catImg = (name, x, y, w, cls) => { const [iw, ih] = CAT_IMG[name]; return `<image class="cat-img${cls ? " " + cls : ""}" href="st/${name}.webp" x="${x}" y="${y}" width="${w}" height="${r1(w * ih / iw)}"/>`; };
 const catAttr = (kind, mood, o) => ` data-catk="${kind}" data-mood="${mood}"${o && Object.keys(o).length ? ` data-o="${esc(JSON.stringify(o))}"` : ""}`;
-const catShade = (n) => `<defs><radialGradient id="cgr${n}"><stop offset="0" stop-color="${CAT.ink}" stop-opacity=".28"/><stop offset="1" stop-color="${CAT.ink}" stop-opacity="0"/></radialGradient></defs>`;
-const ground = (n, cx, cy, rx, ry = 6, deg = 0) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#cgr${n})"${deg ? ` transform="rotate(${deg} ${cx} ${cy})"` : ""}/>`;
-// bong bóng lời thoại nhỏ: ba chấm nhún nhảy (đang tám chuyện) hoặc ba chấm lặng (chờ lâu quá)
-const catBubble = (x, y, live) => `<g class="cat-bub" transform="translate(${x} ${y})"><path d="M9 0h32a9 9 0 0 1 9 9v11a9 9 0 0 1-9 9h-3l1.5 8.5-9.5-8.5H9a9 9 0 0 1-9-9V9a9 9 0 0 1 9-9z" fill="${CAT.paper}" stroke="${CAT.line}" stroke-width="1.6" stroke-linejoin="round"/>${[13, 25, 37].map((cx, i) => `<circle${live ? ` class="cat-dot" style="animation-delay:${(i * .18).toFixed(2)}s"` : ""} cx="${cx}" cy="14.5" r="2.7" fill="${live ? CAT.pot : CAT.wood3}"/>`).join("")}</g>`;
-const catZz = (pts, o = {}) => `<g class="cat-zz" fill="${o.zz || CAT.line}" stroke="${o.zzOut || CAT.cream}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="'Nunito', system-ui, sans-serif" font-weight="900" font-style="italic">${pts.map(([x, y, fs]) => `<text x="${x}" y="${y}" font-size="${fs}">z</text>`).join("")}</g>`;
-// một khung phim của tranh, đặt hơi nghiêng như tấm ảnh dán vào sổ, có bóng đổ nhẹ
-const catPhoto = (name, w, deg) => { const [iw, ih] = CAT_IMG[name], h = Math.round(w * ih / iw * 10) / 10, x = (200 - w) / 2, y = Math.round((200 - h) / 2 * 10) / 10; return `<g transform="rotate(${deg} 100 100)"><rect x="${x + 2.5}" y="${y + 4}" width="${w}" height="${h}" rx="11" fill="${CAT.line}" opacity=".17"/>${catImg(name, x, y, w)}</g>`; };
-// hình mèo đứng riêng trong ô vuông 200×200 (bảng điểm, màn trống, bảng kết quả, màn giờ ngủ…)
-function catPic(mood, n, o = {}) {
-  if (mood === "happy") return `${catPhoto("f1", 184, -3)}<g class="cat-hearts">${heartAt(172, 30, 1.05)}${heartAt(24, 40, .72)}${sparkAt(184, 170, .8)}${sparkAt(18, 164, .55)}</g>`;
-  if (mood === "five") return `${catPhoto("f3", 174, 3)}<g class="cat-hearts">${sparkAt(22, 30, .95)}${sparkAt(184, 172, .7)}${heartAt(178, 30, .8)}</g>`;
-  if (mood === "study") return catPhoto("f2", 182, 2);
-  if (mood === "sleep" || mood === "sad") return `${catShade(n)}${ground(n, 104, 174, 80, 7)}${catImg("nap", 12, 64, 178, "breathe")}${mood === "sleep" ? catZz([[84, 54, 20], [104, 35, 15], [120, 20, 11]], o) : catBubble(14, 14, false)}`;
-  return `${catShade(n)}${ground(n, 100, 181, 58)}${catImg("stretch", 39, 12, 122)}${mood === "gossip" ? catBubble(22, 62, true) : ""}`;
+// hình dán đứng riêng trong ô vuông 200×200 (bảng điểm, màn trống, bảng kết quả, màn giờ ngủ…): nằm giữa ô, đúng tỉ lệ ảnh gốc
+function catPic(mood, o = {}) {
+  const name = stickerOf(mood, o), [iw, ih] = CAT_IMG[name], k = 196 / Math.max(iw, ih), w = r1(iw * k);
+  return catImg(name, r1((200 - w) / 2), r1((200 - ih * k) / 2), w);
 }
-// mèo trong bức tranh hiên nhà (360×200): ngày thì vươn vai trên sàn, đang tập trung thì ngủ gục trên vở, đêm thì ngủ trên đệm, điểm cao thì được cho ăn bánh
-function scenePic(mood, n, o = {}) {
-  if (mood === "sleep") return `${ground(n, 206, 174, 62, 5)}${catImg("nap", 143, 95, 124, "breathe")}${catZz([[196, 89, 15], [210, 75, 11.5], [221, 64, 9]], o)}`;
-  if (mood === "study") return `${ground(n, 196, 170, 82, 6)}${catImg("notebook", 116, 77, 156, "breathe")}`;
-  if (mood === "happy") return `${catImg("treat", 0, 54, 217.6)}<g class="cat-hearts">${heartAt(238, 62, 1)}${heartAt(262, 96, .66)}${sparkAt(226, 104, .7)}${sparkAt(256, 40, .5)}</g>`;
-  return `${ground(n, 203, 160, 50, 6, -13)}${catImg("stretch", 150, 32, 98)}${mood === "gossip" ? catBubble(104, 89, true) : ""}`;
+// hình dán trong bức tranh nền (360×200): dán chính giữa, nằm gọn giữa viền sóng phía trên và dải ruy băng phía dưới, đung đưa nhè nhẹ
+const SCENE_BOX = { cx: 180, top: 27, bottom: 178, w: 196 };
+// hình nào bị cắt phẳng ở đáy (ảnh gốc chỉ có nửa người) thì dán thấp hẳn xuống, đáy ảnh nằm dưới mép tranh: mép cắt luôn khuất sau viền sóng trắng
+// (viền sóng vẽ đè lên hình dán), ở mọi bề rộng màn hình; phần khung cao thêm thì hình được phóng to cho vừa
+const SCENE_SINK = { haha: 27 };
+function scenePic(mood, o = {}) {
+  const name = stickerOf(mood, o), [iw, ih] = CAT_IMG[name], B = SCENE_BOX, sink = SCENE_SINK[name] || 0, k = Math.min(B.w / iw, (B.bottom + sink - B.top) / ih), w = r1(iw * k);
+  return catImg(name, r1(B.cx - w / 2), r1(B.bottom + sink - ih * k), w, "sway");
 }
-// đổi mọi hình mèo đang hiện sang bản vẽ nét (gọi một lần, khi phát hiện ảnh không tải được)
+// đổi mọi hình nhân vật đang hiện sang bản vẽ nét (gọi một lần, khi phát hiện ảnh không tải được)
 function catFallback() {
   if (!catRaster) return;
   catRaster = false;
@@ -4274,23 +4247,40 @@ function catFallback() {
     el.outerHTML = el.dataset.catk === "scene" ? sceneSvg(mood, o) : el.dataset.catk === "face" ? catFace(mood) : catSvg(mood, o);
   });
 }
-// thử tải cả bộ ảnh ngay lúc mở app (cũng là để lúc đổi dáng ảnh hiện ra tức thì); thiếu một ảnh là chuyển hẳn sang mèo vẽ nét, không để ô trống
+// thử tải cả bộ hình dán ngay lúc mở app (cũng là để lúc đổi dáng hình hiện ra tức thì). Ảnh nào hỏng thì thử lại một lần sau giây lát;
+// vẫn hỏng thì chuyển hẳn sang mèo vẽ nét, không để ô trống.
+const catOk = {};
 (function probeCat() {
-  let left = Object.keys(CAT_IMG).length;
-  for (const k of Object.keys(CAT_IMG)) {
+  const names = Object.keys(CAT_IMG), src = (k) => `st/${k}.webp`; let left = names.length;
+  const fail = (k, again) => { if (again) catFallback(); else setTimeout(() => { if (catRaster) load(k, true); }, 1200); };
+  function load(k, again) {
     const im = new Image();
-    im.onload = () => { if (im.naturalWidth < 2) return catFallback(); if (!--left && catRaster) document.documentElement.dataset.cat = "img"; };
-    im.onerror = catFallback;
-    im.src = `cat/${k}.webp`;
+    im.onload = () => {
+      if (im.naturalWidth < 2) return fail(k, again);
+      catOk[k] = true;
+      // hình đang hiện mà lúc nãy tải hỏng: vẽ lại, giờ ảnh đã có sẵn
+      document.querySelectorAll(`image.cat-img[data-bad][href="${src(k)}"]`).forEach((el) => { const c = el.cloneNode(true); c.removeAttribute("data-bad"); el.replaceWith(c); });
+      if (!--left && catRaster) document.documentElement.dataset.cat = "img";
+    };
+    im.onerror = () => fail(k, again);
+    im.src = src(k);
   }
-  document.addEventListener("error", (e) => { if (e.target instanceof SVGElement && e.target.classList.contains("cat-img")) catFallback(); }, true);
+  names.forEach((k) => load(k, false));
+  // ảnh đang hiện bị hỏng: nếu ảnh ấy đã từng tải được (vd mất bộ nhớ đệm lúc rớt mạng) thì chuyển sang mèo vẽ nét; còn đang thử tải thì đánh dấu, để phần thử ở trên quyết định
+  document.addEventListener("error", (e) => {
+    const t = e.target; if (!(t instanceof SVGElement) || !t.classList.contains("cat-img")) return;
+    if (catOk[(t.getAttribute("href") || "").replace(/^st\/|\.webp$/g, "")]) catFallback(); else t.setAttribute("data-bad", "1");
+  }, true);
 })();
-// nét mặt của mèo ở màn Hôm nay theo tình hình: đang tập trung → học, giờ ngủ → ngủ, điểm cao → vui
+// nét mặt của nhân vật ở màn Hôm nay theo tình hình: đang tập trung → học, giờ ngủ → ngủ, điểm cao → vui
 function catMood(score) {
   if (state.focus?.endAt) return "study";
   if (liveRule("sleep") || greeting().mood === "sleep") return "sleep";
   return score >= 60 ? "happy" : "idle";
 }
+// hình dán ở màn Hôm nay và bảng điểm còn đổi theo điểm: chưa có điểm → giơ tay quyết tâm, có điểm → "tớ về rồi đây", từ 60 → bắn tim, đủ 100 → cười ha ha
+const catPose = (score, mood) => (mood === "idle" && score > 0 ? { as: "back" } : mood === "happy" && score >= 100 ? { as: "haha" } : {});
+const catToday = (score) => { const mood = catMood(score); return catSvg(mood, catPose(score, mood)); };
 function catSays(score, mood) {
   if (mood === "study") return "Đang tập trung nè, cố lên!";
   if (mood === "sleep") return "Khuya rồi, ngủ thôi…";

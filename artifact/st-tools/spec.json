@@ -1,0 +1,20 @@
+{
+  "long": 600,
+  "stickers": {
+    "suit":      { "file": "suit.png", "crop": [100, 700, 1070, 1575], "upscale": false },
+    "back":      { "file": "back.png" },
+    "heart":     { "file": "heart.png" },
+    "haha":      { "file": "haha.png" },
+    "run":       { "file": "run.png" },
+    "hug":       { "file": "hug.png" },
+    "baby":      { "file": "baby.png" },
+    "peek":      { "file": "peek.png" },
+    "look":      { "file": "look.png" },
+    "clap":      { "file": "clap.png" },
+    "fly":       { "file": "fly.png" },
+    "squish":    { "file": "squish.png" },
+    "welcome":   { "file": "welcome.png" },
+    "startle":   { "file": "startle.png" },
+    "confident": { "file": "confident.png" }
+  }
+}

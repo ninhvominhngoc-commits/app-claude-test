@@ -1,4 +1,7 @@
-# Bộ ảnh Mèo Tám (`cat/*.webp`)
+# Bộ ảnh Mèo Tám (`cat/*.webp`), dùng ở bản 26–27
+
+> Từ bản 28, app dùng bộ hình dán `st/*.webp` (xem `../st-tools/README.md`) và không còn trỏ tới `cat/`.
+> Thư mục này giữ lại mã làm bộ ảnh cũ, phòng khi cần quay về giao diện bản 27. Phần dưới mô tả bản 26–27.
 
 Mèo Tám trong app là con mèo trắng cam cắt ra từ bức tranh mẫu mà chủ app đưa (tranh của tác giả khác, chỉ dùng cho app cá nhân).
 Kho mã này công khai, nên **tranh mẫu và các ảnh cắt ra không nằm trong kho**. Ở đây chỉ có mã để làm lại bộ ảnh từ tranh mẫu.
