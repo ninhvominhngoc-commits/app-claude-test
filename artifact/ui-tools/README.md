@@ -13,6 +13,12 @@ Muốn thử màu khác: `KHUNG_INK="#664650" python3 ui-tools/khung.py` (màu n
 
 - `khung.py` sinh mỗi loại viền thành một ảnh SVG nhỏ (một vòng nét tô kín, không có chữ hay hình của ai) và in ra các biến CSS `--hd-<tên>`
   dùng cho `border-image` (lát cắt 9 ô: bốn góc giữ nguyên, bốn cạnh kéo giãn theo cỡ khung).
+- Từ bản 31, phần giữa của mỗi ảnh chỉ là một đoạn nét thẳng 4 px (`MID` trong `khung.py`): trình duyệt chỉ việc kéo giãn đoạn đó.
+  Trước đó phần giữa dài 64 px, khung nào chỉ dư ra vài px (nút cao 43 px, ô ngày, ô chữ "Fr", thanh tab ở màn hẹp…) thì máy phải ép
+  64 px vào vài px; iPhone để lọt nét cung góc vào chỗ nối, thành vạch mờ chạy ngang nút hoặc chỗ gãy nhỏ trên nét viền.
+- Nút viên thuốc và nút tròn (`.btn`, chip, ô chọn, thanh chọn Tổng/Ngày/Tuần, nút Bắt đầu, nút tròn đầu trang, ô tròn chứa hình…)
+  không dùng ảnh viền: hình đơn giản nên dùng viền liền của trình duyệt (`border: var(--bw) solid var(--outline)`, `border-radius: 999px`),
+  nét trơn đều ở mọi chiều cao. Ghép 9 mảnh cho viên thuốc thì gãy nhẹ ở chỗ nối mảnh góc với mảnh cạnh (thấy rõ trên iPhone).
 - Đường giữa nét nằm đúng mép ngoài của khung (`border-image-outset: 2px`), nửa nét trong nửa nét ngoài, nên nền không lòi ra ngoài nét
   và chữ bên trong không bị nét đè. Khung vẫn có viền thường `--bw` (1,5 px) cùng màu để giữ bố cục, ảnh viền chỉ vẽ đè lên.
 - Ảnh viền không hiện được (trình duyệt cũ, lỗi ảnh) thì trình duyệt tự vẽ lại viền thường 1,5 px cùng màu.
@@ -30,16 +36,14 @@ Muốn thử màu khác: `KHUNG_INK="#664650" python3 ui-tools/khung.py` (màu n
 | `--hd-face` | `28px 24px 30px 26px / 26px 30px 24px 28px` | mặt thẻ ôn |
 | `--hd-md`, `--hd-bubble` | `22px 22px 22px 8px`, `22px 22px 8px 22px` | lời gia sư, câu hỏi của mình |
 | `--hd-soft` | `16px` | `.ins-grid div`, `.f-notes`, `.notice` |
-| `--hd-r18`, `--hd-r15`, `--hd-r12` | `18px`, `15px`, `12px` | nút chấm thẻ, ô kỷ lục, bìa môn, ô số ngày thi, ô icon vuông… |
+| `--hd-r18`, `--hd-r15`, `--hd-r12` | `18px`, `15px`, `12px` | nút chấm thẻ, hai ô nút ở đầu trang Lịch, ô kỷ lục, bìa môn, ô số ngày thi, ô icon vuông… |
 | `--hd-day`, `--hd-date` | `16px`, `14px` | ô ngày ở Lịch; ô ngày của từng việc và ô nhập |
 | `--hd-field` | `24px` | ô gõ câu hỏi |
 | `--hd-field-on`, `--hd-input-on` | như `field`, `date` | cùng hình nhưng nét hồng đậm, khi ô nhập đang được chọn |
-| `--hd-pill-xs`, `-s`, `-m`, `-l` | `14px`, `18px`, `21px`, `25px` | nút viên thuốc theo chiều cao (≈28, 32–36, 38–42, 45–50 px); CSS đặt đúng góc bo này thay cho `999px` |
-| `--hd-dot-s`, `--hd-dot-m`, `--hd-dot-ml`, `--hd-dot`, `--hd-dot-l` | tròn | nút tròn 36–38 px, 40–42 px, 44–46 px, 46–48 px, 50 px (ô tròn nhỏ hơn thì vòng thu đều, vẫn tròn) |
 | `--hd-blob-l` | `50% 46% 52% 48% / 48% 52% 46% 50%` | icon tròn méo của ô trống (96 px khi có hình các bé) |
 
 Đổi góc bo hay cỡ của một loại khung trong CSS thì sửa bảng `FRAMES` trong `khung.py` cho khớp
-(lát cắt S phải lớn hơn góc bo lớn nhất + 2; nút viên thuốc lấy góc bo = S − 2), rồi:
+(lát cắt S phải lớn hơn góc bo lớn nhất + 2), rồi:
 
 ```bash
 cd artifact
