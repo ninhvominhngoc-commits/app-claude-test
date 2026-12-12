@@ -95,15 +95,18 @@ def cut(rgb, close=.02, margin=.026, seeds=((.5, .5),), erase=(), flat=(), tol=2
     ys, xs = np.where(out[..., 3] > 4)
     return out[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
-def fit(rgba, size, pad):
-    """Thu vào ô vuông size × size (chừa pad mỗi cạnh), thu nhỏ với alpha nhân sẵn để mép không bị viền tối."""
-    im = Image.fromarray(rgba, "RGBA"); w, h = im.size; k = (size - 2 * pad) / max(w, h)
+def fit(rgba, size, pad, anchor=(.5, .5)):
+    """Thu vào ô vuông size × size (chừa pad mỗi cạnh), thu nhỏ với alpha nhân sẵn để mép không bị viền tối.
+    anchor: điểm (tỉ lệ trong khung hình) đặt vào giữa ô. Mặc định giữa khung hình; hình có phần lệch hẳn về một bên (đuôi, khăn giấy bay)
+    thì neo vào thân để mặt các bé nằm giữa ô (nhất là ô tròn), hình thu nhỏ vừa đủ cho phần lệch không chạm mép ô."""
+    im = Image.fromarray(rgba, "RGBA"); w, h = im.size; ax, ay = anchor
+    k = (size / 2 - pad) / max(ax * w, (1 - ax) * w, ay * h, (1 - ay) * h)
     pm = np.array(im).astype(np.float32); pm[..., :3] *= pm[..., 3:4] / 255
     pm = Image.fromarray(pm.astype(np.uint8), "RGBA").resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
     q = np.array(pm).astype(np.float32); al = np.maximum(q[..., 3:4], 1); q[..., :3] = np.clip(q[..., :3] * 255 / al, 0, 255)
     im2 = Image.fromarray(q.astype(np.uint8), "RGBA")
     cell = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    cell.paste(im2, ((size - im2.width) // 2, (size - im2.height) // 2))
+    cell.paste(im2, (round(size / 2 - ax * im2.width), round(size / 2 - ay * im2.height)))
     return cell
 
 def source(name):
@@ -138,7 +141,7 @@ if __name__ == "__main__":
     for i, k in enumerate(order):
         s = SPEC["icons"][k]; a = source(s["src"])
         if s.get("box"): x0, y0, x1, y1 = s["box"]; a = a[y0:y1, x0:x1]
-        c = fit(cut(a, **s.get("opt", {})), size, pad)
+        c = fit(cut(a, **s.get("opt", {})), size, pad, tuple(s.get("anchor", (.5, .5))))
         c.save(os.path.join(OUT, "ic", k + ".png"))
         sheet.paste(c, ((i % cols) * size, (i // cols) * size)); print(k, "ok")
     p = os.path.join(OUT, "st", "ic.webp"); sheet.save(p, "WEBP", quality=90, method=6)

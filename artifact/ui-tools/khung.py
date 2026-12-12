@@ -1,11 +1,17 @@
-# Viền khung "nét mực vẽ tay" cho thẻ, hàng, nút và ô của app: một vòng nét mực, đậm nhạt không đều (dày hơn ở cạnh dưới và cạnh phải như nét bút
-# lông ấn tay), hơi gợn, bám đúng góc bo của từng loại khung. Nét mảnh, cỡ nét viền của icon hình khi hiện trên máy (khoảng 1,1–1,5 px):
-# nét khung dày hơn nét icon thì icon trông rối như quá nhiều chi tiết. Xuất ra các biến CSS --hd-<tên> (ảnh SVG dạng data URI) để dùng với border-image.
+# Viền khung "nét mực vẽ tay" cho thẻ, hàng, nút và ô của app: một vòng nét mực mảnh, đều tay (chỉ đậm hơn một chút ở cạnh dưới,
+# gợn rất nhẹ), bám đúng góc bo của từng loại khung. Nét mảnh cỡ nét viền của icon hình khi hiện trên máy (khoảng 1,2–1,3 px) và màu nâu hồng
+# dịu: nét khung đậm hay dày hơn nét icon thì icon trông rối như quá nhiều chi tiết, nét run nhiều thì nhìn không ổn định.
+# Xuất ra các biến CSS --hd-<tên> (ảnh SVG dạng data URI) để dùng với border-image.
 # Dùng: python3 ui-tools/khung.py > /tmp/khung.css   rồi dán khối :root { --hd-… } vào mục "Nét mực vẽ tay" trong parts/1g-cozy.html
-import math, random, sys
+#   (KHUNG_INK=#rrggbb để thử màu nét khác mà không sửa tệp)
+import math, os, random, sys
 
-INK = "#3e2b2e"     # màu mực: nâu than rất đậm, gần màu nét của hình các bé nhưng không phải đen
-ACCENT = "#ad2a5a"  # màu nét khi ô nhập đang được chọn (--accent)
+INK = os.environ.get("KHUNG_INK", "#7a5560")        # màu nét: nâu hồng dịu (--outline), nhạt hơn nét đen của hình các bé
+ACCENT = os.environ.get("KHUNG_ACCENT", "#c04a78")  # màu nét khi ô nhập đang được chọn
+HALF = .61      # nửa độ dày nét (px): nét 1,22 px
+PRESS = .04     # cạnh dưới, cạnh phải đậm hơn tối đa 2 × PRESS (px)
+VARY = .02      # đậm nhạt dọc theo nét (px, nửa độ dày)
+WOBBLE = .06    # gợn: đường giữa nét lệch tối đa ~WOBBLE px
 OUT = 2             # border-image-outset (px): nét nằm vắt lên mép ngoài của khung, nửa trong nửa ngoài
 
 def same(r): return ((r, r),) * 4
@@ -87,9 +93,9 @@ def ring(radii, S, seed, mid=64, ink=INK):
         return amp * sum(math.sin(f * s + ph[off + j]) / (j + 1) for j, f in enumerate(fs)) / sum(1 / (j + 1) for j in range(len(fs)))
     outer, inner = [], []
     for i, (x, y, nx, ny) in enumerate(pts):
-        w = wave(i, (3, 7), .22, 0)                                   # gợn: lệch đường giữa tối đa ~0.2 px (nét mảnh nên gợn nhẹ)
+        w = wave(i, (3, 7), WOBBLE, 0)                                # gợn rất nhẹ: nét nhìn đều, ổn định
         press = max(0.0, nx * .42 + ny * .91)                          # cạnh dưới và cạnh phải ấn bút mạnh hơn
-        hw = .56 + .16 * press + wave(i, (5, 11), .06, 2)              # nửa độ dày: ~.56 (nét 1.1 px, cạnh trên, trái) đến ~.72 (nét 1.45 px, cạnh dưới)
+        hw = HALF + PRESS * press + wave(i, (5, 11), VARY, 2)         # nửa độ dày: 1,22 px ở cạnh trên đến ~1,3 px ở cạnh dưới
         cx_, cy_ = x + nx * w, y + ny * w
         outer.append((cx_ + nx * hw, cy_ + ny * hw)); inner.append((cx_ - nx * hw, cy_ - ny * hw))
     d = poly(outer) + poly(list(reversed(inner)))

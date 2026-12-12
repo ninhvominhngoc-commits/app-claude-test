@@ -76,6 +76,10 @@ cd artifact/st-tools
   `close` (độ khép các khe hở giữa nét), `flat` (cạnh mà ảnh gốc đã cắt phẳng sẵn, như hình nửa người),
   `speck` (bỏ các vạch, chấm rời nhỏ hơn số điểm ảnh này rải quanh hình, để chúng không bám vào viền hình dán).
   Lòng hình kín nét hở (như đám mây vẽ phác) được tự lấp trắng: hình dán không có lỗ thủng.
+- `pad` (đầu tệp) là lề trong mỗi ô 144 px. Lề nhỏ thì hình to hơn trong ô tròn; hiện là 3 px.
+- `anchor` `[x, y]` (tuỳ chọn, mặc định `[0.5, 0.5]`) là điểm của hình được đặt vào tâm ô, tính theo tỉ lệ chiều ngang và chiều dọc của hình.
+  Dùng cho hình lệch một bên, như hình có đuôi xù dài bên phải: `[0.42, 0.5]` kéo hình sang phải để mặt nằm giữa ô tròn.
+  Hình được thu nhỏ vừa đủ để cả phần xa tâm nhất vẫn nằm trong lề.
 - Khung cắt phải ôm trọn nét viền của nhân vật. Nếu khung cắt ngang qua mặt hay thân (vốn trắng như nền), nền bên ngoài lọt vào và khoét lủng chỗ đó.
   Muốn bỏ chữ hay hình nằm sát bên thì nới khung cho trọn nhân vật rồi xoá phần thừa bằng `erase`.
   Ngược lại, mảnh hình bên cạnh lọt vào mép khung sẽ dính vào viền và bị cắt thành mép thẳng: xoá nó bằng `erase`.

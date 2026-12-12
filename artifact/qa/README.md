@@ -11,7 +11,7 @@ Chạy toàn bộ kịch bản trên trang thật (thư viện thật, Claude v�
 - phiên tập trung: phiên nghiêm (rời app, hết giờ khi vắng mặt, tải lại trang), phiên vắt qua nửa đêm, thống kê ngày / tuần / tháng / năm;
 - lịch: dữ liệu kho chỉ đọc sau khi tải lại, thêm / sửa / xoá việc, dùng chung giữa các máy, đồng bộ Moodle (.ics), dải báo kỳ thi sắp tới, chẩn đoán hộp mail đang kết nối;
 - khung giờ học tự bắt đầu, giờ ngủ che app, phân tích tuần;
-- giao diện "tiệm kẹo hồng" (nền hồng chấm bi, thẻ trắng, nút và ô nhập viền nét mực nâu than vẽ tay như nét của icon hình, góc bo nút khớp ảnh viền, nút và ruy băng hồng): bố cục 320–820px, chữ không tràn khỏi khung, hàng nút đồng hồ không nằm sát ngưỡng nhảy dòng, bảng màu không có đen và xanh nước biển, kiểm tra truy cập axe;
+- giao diện "tiệm kẹo hồng" (nền hồng chấm bi, thẻ trắng, nút và ô nhập viền nét nâu hồng dịu vẽ tay như nét của icon hình, góc bo nút khớp ảnh viền, nút và ruy băng hồng): bố cục 320–820px, chữ không tràn khỏi khung, hàng nút đồng hồ không nằm sát ngưỡng nhảy dòng, bảng màu không có đen và xanh nước biển, kiểm tra truy cập axe;
 - biểu mẫu ở màn hẹp (320–390px): ô giờ và ô ngày đủ rộng cho chữ kèm nút chọn (hẹp quá thì xếp dọc), thẻ gập không dư khoảng trống, phần do trình duyệt tự vẽ (vùng chữ bôi chọn, ô đánh dấu, nút chọn giờ / ngày) cũng theo tông hồng và nâu.
 
 ```bash
@@ -31,5 +31,5 @@ node qa.cjs
   Thử giờ khác: `CLOCK=2026-12-10T22:20:00Z node qa.cjs` (ban đêm) hoặc `CLOCK=real node qa.cjs` (giờ thật).
 - Hai gói `@fontsource` chỉ để trang thử dùng đúng phông Baloo 2 và Nunito (cả kiểu nghiêng đậm của tiêu đề) khi máy không vào được Google Fonts.
   Không cài thì trang dùng phông dự phòng và bài thử về phông được bỏ qua.
-- Nét viền của giao diện mảnh 1,5px (`--bw`), viền khung vẽ tay 1,1–1,45px. Muốn thử ở mật độ điểm ảnh của điện thoại thật (viền, chấm bi và chữ được làm tròn theo điểm ảnh thiết bị):
+- Nét viền của giao diện mảnh 1,5px (`--bw`), viền khung vẽ tay đều 1,1–1,35px (cạnh dưới chỉ đậm hơn tối đa 0,2px). Muốn thử ở mật độ điểm ảnh của điện thoại thật (viền, chấm bi và chữ được làm tròn theo điểm ảnh thiết bị):
   `LARGS="--force-device-scale-factor=3" DSF=3 node qa.cjs` (chậm hơn vì ảnh chụp lớn gấp 9).
