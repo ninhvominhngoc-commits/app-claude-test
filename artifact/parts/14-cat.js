@@ -182,7 +182,7 @@ function catFace(mood = "idle") {
 // ---------- bức tranh ở màn Hôm nay: nền pastel phẳng chấm bi như giấy gói kẹo, viền sóng trắng ở mép trên và mép dưới; nhân vật dán ở giữa ----------
 // Chi tiết trang trí lấy theo bộ ảnh của chủ app: mây suy nghĩ có trái tim, ngôi sao có cánh, lấp lánh bốn cánh, nốt nhạc, cỏ bốn lá, dải cỏ điểm hoa cúc trắng,
 // chồng sách kẹp giấy nhớ. Màu nền đổi theo tình hình: ban ngày hồng, đang tập trung xanh bạc hà, giờ ngủ tím mận có trăng sao. Mỗi nền là [màu nền, màu chấm bi].
-const SC = { line: "#6a4246", white: "#fffcfd", rose: "#ff9db6", heart: "#ff6f96", butter: "#ffe28a", moon: "#ffe9a8", leaf: "#a9dcae", grass: "#d6edb9", tuft: "#8cc27c", lav: "#e6d9f8", haze: "#8d6c9d",
+const SC = { line: "#3e2b2e", white: "#fffcfd", rose: "#ff9db6", heart: "#ff6f96", butter: "#ffe28a", moon: "#ffe9a8", leaf: "#a9dcae", grass: "#d6edb9", tuft: "#8cc27c", lav: "#e6d9f8", haze: "#8d6c9d",
   day: ["#ffc4d2", "#ffdbe4"], study: ["#bfe8d2", "#dbf5e7"], night: ["#6e4b7e", "#7e5c8f"] };
 const STAR = "M0-10l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L0 5l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z";
 const MOON = "M.3-14A14 14 0 1 0 13 5.1A11.5 11.5 0 1 1 .3-14z";

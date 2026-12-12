@@ -2,7 +2,7 @@
 // Dựa trên cách học có bằng chứng: tập trung theo phiên (Pomodoro), ôn ngắt quãng, luyện truy hồi (làm đề, kể lại bài theo cách mình hiểu),
 // ghi rõ mục tiêu phiên (implementation intention) và ghi lại việc chợt nhớ thay vì bỏ dở để làm ngay.
 
-const SB_INK = "#6a4246"; // màu nét chậu cây
+const SB_INK = "#3e2b2e"; // màu nét chậu cây
 
 // --- môn học & thời gian theo môn (tên dữ liệu "atoms" giữ nguyên để không mất số liệu cũ: min = phút, n = số phiên) ---
 const FREE = "free";

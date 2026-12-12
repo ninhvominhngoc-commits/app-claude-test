@@ -1,0 +1,41 @@
+# Viền "nét mực vẽ tay" (`khung.py`)
+
+Từ bản 30, viền của thẻ, hàng, nút, ô nhập và bong bóng chat trong app được vẽ như nét mực của icon hình: màu nâu than rất đậm
+(gần màu nét của các bé, nhưng không phải đen), đậm nhạt không đều (dày hơn ở cạnh dưới và cạnh phải như nét bút ấn tay), hơi gợn,
+bám đúng góc bo của từng loại khung.
+
+- `khung.py` sinh mỗi loại viền thành một ảnh SVG nhỏ (một vòng nét tô kín, không có chữ hay hình của ai) và in ra các biến CSS `--hd-<tên>`
+  dùng cho `border-image` (lát cắt 9 ô: bốn góc giữ nguyên, bốn cạnh kéo giãn theo cỡ khung).
+- Đường giữa nét nằm đúng mép ngoài của khung (`border-image-outset: 2px`), nửa nét trong nửa nét ngoài, nên nền không lòi ra ngoài nét
+  và chữ bên trong không bị nét đè. Bố cục không đổi: khung vẫn có viền thường 2 px cùng màu, ảnh viền chỉ vẽ đè lên.
+- Ảnh viền không hiện được (trình duyệt cũ, lỗi ảnh) thì trình duyệt tự vẽ lại viền thường 2 px màu mực.
+- Khung viền đứt (ô gợi ý, ô trống, mẹo nhớ) giữ viền đứt như cũ. Thẻ nhãn nhỏ (`.tag`), công tắc, thanh tiến độ và chấm tiến độ giữ viền thường.
+- Luật CSS viết tắt `border: …` xoá luôn `border-image`. Luật như thế mà đứng sau khối "Nét mực vẽ tay" (cuối `parts/1g-cozy.html`)
+  hoặc mạnh hơn bộ chọn trong khối đó thì phải ghi lại `border-image`.
+
+| Biến | Góc bo | Dùng cho |
+| --- | --- | --- |
+| `--hd-card`, `--hd-card2` | `24px 20px 26px 22px / 22px 26px 20px 24px` | `.tile`, `.card`, `.now-card`, `.timer-card`… (`card2` cho thẻ thứ chẵn, để hai thẻ cạnh nhau không giống hệt) |
+| `--hd-row` | `18px 20px 17px 21px / 20px 17px 21px 18px` | `.ev`, `.deck-row`, `.mail`, `.rule`, ô gợi ý ở màn Hỏi bài |
+| `--hd-big` | `26px` | `.tabbar .in`, `.sheet`, `.lcd` |
+| `--hd-hero` | `26px 24px 28px 24px / 24px 28px 24px 26px` | `.cat-hero` (tranh Hôm nay) |
+| `--hd-bar` | `22px 20px 24px 20px / 20px 24px 20px 22px` | `.exam-bar` (dải đếm ngày thi) |
+| `--hd-face` | `28px 24px 30px 26px / 26px 30px 24px 28px` | mặt thẻ ôn |
+| `--hd-md`, `--hd-bubble` | `22px 22px 22px 8px`, `22px 22px 8px 22px` | lời gia sư, câu hỏi của mình |
+| `--hd-soft` | `16px` | `.ins-grid div`, `.f-notes`, `.notice` |
+| `--hd-r18`, `--hd-r15`, `--hd-r12` | `18px`, `15px`, `12px` | nút chấm thẻ, ô kỷ lục, bìa môn, ô số ngày thi, ô icon vuông… |
+| `--hd-day`, `--hd-date` | `16px`, `14px` | ô ngày ở Lịch; ô ngày của từng việc và ô nhập |
+| `--hd-field` | `24px` | ô gõ câu hỏi |
+| `--hd-field-on`, `--hd-input-on` | như `field`, `date` | cùng hình nhưng nét hồng đậm, khi ô nhập đang được chọn |
+| `--hd-pill-xs`, `-s`, `-m`, `-l` | `14px`, `18px`, `21px`, `25px` | nút viên thuốc theo chiều cao (≈28, 32–36, 38–42, 45–50 px); CSS đặt đúng góc bo này thay cho `999px` |
+| `--hd-dot-s`, `--hd-dot-m`, `--hd-dot` | tròn | nút tròn 36–38 px, 40–42 px, 46–48 px |
+| `--hd-blob` | `50% 46% 52% 48% / 48% 52% 46% 50%` | icon tròn méo của ô trống |
+
+Đổi góc bo hay cỡ của một loại khung trong CSS thì sửa bảng `FRAMES` trong `khung.py` cho khớp
+(lát cắt S phải lớn hơn góc bo lớn nhất + 2; nút viên thuốc lấy góc bo = S − 2), rồi:
+
+```bash
+cd artifact
+python3 ui-tools/khung.py > /tmp/khung.css   # dán khối :root { --hd-… } vào mục "Nét mực vẽ tay" ở cuối parts/1g-cozy.html
+bash build.sh
+```

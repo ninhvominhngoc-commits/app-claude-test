@@ -11,7 +11,7 @@ Chạy toàn bộ kịch bản trên trang thật (thư viện thật, Claude v�
 - phiên tập trung: phiên nghiêm (rời app, hết giờ khi vắng mặt, tải lại trang), phiên vắt qua nửa đêm, thống kê ngày / tuần / tháng / năm;
 - lịch: dữ liệu kho chỉ đọc sau khi tải lại, thêm / sửa / xoá việc, dùng chung giữa các máy, đồng bộ Moodle (.ics), dải báo kỳ thi sắp tới, chẩn đoán hộp mail đang kết nối;
 - khung giờ học tự bắt đầu, giờ ngủ che app, phân tích tuần;
-- giao diện "tiệm kẹo hồng" (nền hồng chấm bi, thẻ trắng viền nâu ca cao, nút và ruy băng hồng): bố cục 320–820px, chữ không tràn khỏi khung, hàng nút đồng hồ không nằm sát ngưỡng nhảy dòng, bảng màu không có đen và xanh nước biển, kiểm tra truy cập axe;
+- giao diện "tiệm kẹo hồng" (nền hồng chấm bi, thẻ trắng, nút và ô nhập viền nét mực nâu than vẽ tay như nét của icon hình, góc bo nút khớp ảnh viền, nút và ruy băng hồng): bố cục 320–820px, chữ không tràn khỏi khung, hàng nút đồng hồ không nằm sát ngưỡng nhảy dòng, bảng màu không có đen và xanh nước biển, kiểm tra truy cập axe;
 - biểu mẫu ở màn hẹp (320–390px): ô giờ và ô ngày đủ rộng cho chữ kèm nút chọn (hẹp quá thì xếp dọc), thẻ gập không dư khoảng trống, phần do trình duyệt tự vẽ (vùng chữ bôi chọn, ô đánh dấu, nút chọn giờ / ngày) cũng theo tông hồng và nâu.
 
 ```bash
