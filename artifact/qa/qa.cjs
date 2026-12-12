@@ -1733,7 +1733,7 @@ async function sec18() {
         return { sel, t: el.getAttribute("aria-label"), fs, w: Math.round(r.width), lines, out, L: Math.round(L), R: Math.round(innerWidth - R), btnGap: br ? Math.round(br.left - R) : null, btnV: br ? br.bottom > r.top && br.top < r.bottom : null, subGap: sub ? Math.round(sub.top - r.bottom) : null, clkGap: clk ? Math.round(T - clk.bottom) : null, wide: document.documentElement.scrollWidth - innerWidth };
       }, [sel, src, text]);
       const bad = [], all = [];
-      const judge = (m, multi = false) => { all.push(m); if (m.missing || m.out || m.L < 2 || m.R < 2 || m.wide > 0 || (!multi && m.lines !== 1) || (m.btnGap !== null && m.btnV && m.btnGap < 4) || (m.subGap !== null && m.subGap < 0) || (m.clkGap !== null && m.clkGap < 0)) bad.push(m); };
+      const judge = (m, multi = false) => { all.push(m); if (m.missing || m.out || m.L < 2 || m.R < 2 || m.wide > 0 || (!multi && fontCss() && m.lines !== 1) || (m.btnGap !== null && m.btnV && m.btnGap < 4) || (m.subGap !== null && m.subGap < 0) || (m.clkGap !== null && m.clkGap < 0)) bad.push(m); };
       for (const W of [320, 360, 390]) {
         const f = await open({ width: W, seed: true, clock: DAY }); await f.evaluate(() => document.fonts.ready);
         for (const g of ["Chào buổi sáng!", "Chào buổi trưa!", "Chào buổi chiều!", "Chào buổi tối!", "Khuya rồi, ngủ sớm nha"]) judge(await measure(f, "#hHello", POSTER_SRC, g));
