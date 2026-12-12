@@ -17,7 +17,7 @@ Chạy toàn bộ kịch bản trên trang thật (thư viện thật, Claude v�
 ```bash
 cd artifact/qa
 npm install marked@12.0.2 dompurify@3.1.6 mathjax@3.2.2 pdfjs-dist@3.11.174 axe-core@4.10.2 playwright
-npm install @fontsource/baloo-2@5.3.1 @fontsource/nunito@5.3.1   # không bắt buộc, xem bên dưới
+npm install @fontsource/baloo-2@5.3.1 @fontsource/nunito@5.3.1 @fontsource/yeseva-one@5.3.1   # không bắt buộc, xem bên dưới
 node qa.cjs
 ```
 
@@ -29,7 +29,7 @@ node qa.cjs
   Thêm `BRAND_WORDS="từ1,từ2"` để soát rằng trang không ghi các từ ấy (tên bộ truyện, tên nhân vật gốc của bộ hình dán); danh sách không nằm trong kho mã.
 - Cả bộ chạy với đồng hồ giả bắt đầu lúc 14:00 thứ Năm 10/12/2026 (giờ Paris), nên kết quả không phụ thuộc lúc chạy.
   Thử giờ khác: `CLOCK=2026-12-10T22:20:00Z node qa.cjs` (ban đêm) hoặc `CLOCK=real node qa.cjs` (giờ thật).
-- Hai gói `@fontsource` chỉ để trang thử dùng đúng phông Baloo 2 và Nunito (cả kiểu nghiêng đậm của tiêu đề) khi máy không vào được Google Fonts.
-  Không cài thì trang dùng phông dự phòng và bài thử về phông được bỏ qua.
+- Ba gói `@fontsource` chỉ để trang thử dùng đúng phông Baloo 2 (con số), Nunito (chữ thường và lời thoại nghiêng đậm) và Yeseva One
+  (chữ tiêu đề kiểu kim loại bóng) khi máy không vào được Google Fonts. Không cài thì trang dùng phông dự phòng và bài thử về phông được bỏ qua.
 - Nét viền của giao diện mảnh 1,5px (`--bw`), viền khung vẽ tay đều 1,1–1,35px (cạnh dưới chỉ đậm hơn tối đa 0,2px). Muốn thử ở mật độ điểm ảnh của điện thoại thật (viền, chấm bi và chữ được làm tròn theo điểm ảnh thiết bị):
   `LARGS="--force-device-scale-factor=3" DSF=3 node qa.cjs` (chậm hơn vì ảnh chụp lớn gấp 9).

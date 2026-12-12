@@ -46,3 +46,23 @@ cd artifact
 python3 ui-tools/khung.py > /tmp/khung.css   # dán khối :root { --hd-… } vào mục "Nét mực vẽ tay" ở cuối parts/1g-cozy.html
 bash build.sh
 ```
+
+# Chi tiết văn phòng phẩm và chữ tiêu đề (`deco.py`)
+
+Bản 30 lấy gợi ý từ bộ ảnh mẫu về chi tiết và phông chữ, nhưng **vẽ lại từ đầu bằng SVG/CSS chứ không cắt ảnh**. Ảnh mẫu là ảnh
+chụp màn hình độ phân giải thấp, có chữ ký và dòng "không đăng lại". Hình vẽ vector thì nét sắc ở mọi cỡ màn hình.
+
+- `deco.py` vẽ các chi tiết nhỏ và in ra SVG (`python3 ui-tools/deco.py`) hoặc giá trị `url("data:image/svg+xml,…")` để dán vào CSS
+  (`python3 ui-tools/deco.py --css`). Nét cùng màu nâu hồng `#7a5560` với viền khung. Kết quả cố định.
+  - sao bốn cánh vẽ kiểu pixel (vàng bơ, viền nâu, đốm sáng trắng) cạnh tiêu đề trang;
+  - kẹp bướm tím phấn kẹp mép thẻ "Tuần này" ở Hôm nay và thẻ "Phân tích tuần này" ở Thống kê (`--clip-binder`);
+  - kẹp giấy hồng trên ô mail ở Hôm nay và trên thẻ tài liệu ở Học (`--clip-paper`);
+  - đinh ghim hồng trên tờ ghi chú gợi ý và mẹo nhớ (`--pin`);
+  - ruy băng khuông nhạc có nơ, nốt nhạc và hai lấp lánh ở cuối các trang chính.
+- Phần làm bằng CSS trong `parts/1g-cozy.html`: giấy caro gingham (vàng bơ cho ghi chú, xanh bạc hà cho đồng hồ tập trung),
+  giấy ô li cho mặt thẻ ôn tập.
+- Chữ tiêu đề (lời chào, tên trang, tiêu đề bảng Thống kê, tiêu đề màn Hỏi bài): phông **Yeseva One** (Google Fonts, có dấu tiếng Việt),
+  kiểu chữ kim loại bóng màu hồng. Ruột chữ là dải chuyển màu `--chrome` lặp theo từng dòng, nét viền `--chrome-edge`, viền trắng và quầng hồng
+  bằng `filter: drop-shadow` (không dùng `text-shadow`, vì `text-shadow` vẽ đè lên ruột chữ trong suốt). Trình duyệt không hỗ trợ
+  `background-clip: text` thì chữ tiêu đề hiện màu hồng dâu `--title` với viền trắng như cũ.
+- Chi tiết trang trí không nhận chạm (`pointer-events: none`) và nằm ngoài luồng chữ, nên không đổi chỗ bấm hay cách đọc màn hình.
