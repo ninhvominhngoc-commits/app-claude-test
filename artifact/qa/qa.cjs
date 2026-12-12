@@ -1675,9 +1675,21 @@ async function sec18() {
         ears: document.querySelectorAll("#wFocus .lcd-ear").length, lcd: cs(".lcd").backgroundColor, tabGap: Math.round(innerHeight - tb.bottom), lace: cs(".tabbar .in", "::before").backgroundImage, film: cs("#hInsight .film").backgroundColor, tail: document.querySelector("#hCat .cat-tail") ? cs("#hCat .cat-tail").animationName : "" }; });
     check("Giao diện: nền hồng phấn chấm bi trắng, chữ nâu ca cao (không đen), một giao diện sáng duy nhất", lk.bg === "rgb(255, 217, 227)" && lk.dots === 2 && lk.ink === "rgb(92, 58, 61)" && lk.scheme === "light", JSON.stringify(lk));
     check("Giao diện: tiêu đề chữ nghiêng đậm màu hồng dâu viền trắng, chữ thường Nunito", /^"?Nunito/.test(lk.hello) && lk.helloStyle === "italic" && lk.helloW === "900" && /^"?Nunito/.test(lk.body) && lk.title === "rgb(217, 63, 114)" && /rgb\(255, 255, 255\)/.test(lk.halo), JSON.stringify(lk));
-    check("Giao diện: thẻ trắng sữa viền mực nâu than (không đen) dày 2 px, nút chính màu hồng chữ nâu đỏ đậm", lk.card === "rgb(255, 252, 253)" && lk.edge === "rgb(62, 43, 46)" && lk.edgeW === "2px" && lk.btn === "rgb(255, 169, 191)" && lk.btnInk === "rgb(90, 34, 52)", JSON.stringify({ card: lk.card, edge: lk.edge, edgeW: lk.edgeW, btn: lk.btn, btnInk: lk.btnInk }));
+    check("Giao diện: thẻ trắng sữa viền mực nâu than (không đen), nét viền mảnh 1–1,5 px như nét icon, nút chính màu hồng chữ nâu đỏ đậm", lk.card === "rgb(255, 252, 253)" && lk.edge === "rgb(62, 43, 46)" && parseFloat(lk.edgeW) >= 1 && parseFloat(lk.edgeW) <= 1.5 && lk.btn === "rgb(255, 169, 191)" && lk.btnInk === "rgb(90, 34, 52)", JSON.stringify({ card: lk.card, edge: lk.edge, edgeW: lk.edgeW, btn: lk.btn, btnInk: lk.btnInk }));
     check("Giao diện: thẻ, thanh tab, tranh Hôm nay, đồng hồ, nút viên thuốc và nút tròn có viền nét mực vẽ tay (ảnh SVG, nét vắt lên mép 2 px) như nét của icon hình", lk.hd === "true,true,true,true,true,true,true", lk.hd);
     check("Giao diện: nút viên thuốc có góc bo đúng bằng góc của ảnh viền theo cỡ nút (to 25 px, vừa 21 px)", lk.pillR === "25px,21px,21px", lk.pillR);
+    { // đo độ dày nét mực của ảnh viền: vẽ ảnh SVG phóng to 10 lần, cộng độ phủ theo cột giữa (cạnh trên và cạnh dưới là đoạn thẳng)
+      const rw = await d.evaluate(async () => { const out = {};
+        for (const [k, q] of [["card", ".card"], ["tab", ".tabbar .in"], ["btn", "#hStart"]]) {
+          const m = /^url\("(.*)"\)$/.exec(getComputedStyle(document.querySelector(q)).borderImageSource); if (!m) { out[k] = null; continue; }
+          const img = new Image(); img.src = m[1]; await img.decode(); const z = 10, W = img.naturalWidth * z, H = img.naturalHeight * z;
+          const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.drawImage(img, 0, 0, W, H);
+          const a = g.getImageData(Math.round(W / 2), 0, 1, H).data; let t = 0, b = 0;
+          for (let y = 0; y < H; y++) (y < H / 2 ? (t += a[y * 4 + 3] / 255) : (b += a[y * 4 + 3] / 255));
+          out[k] = [+(t / z).toFixed(2), +(b / z).toFixed(2)]; }
+        return out; });
+      check("Giao diện: nét mực của viền khung mảnh cỡ nét icon hình (cạnh trên 0,9–1,35 px, cạnh dưới đậm hơn một chút, tối đa 1,65 px), không còn nét 2–3 px", Object.values(rw).every((v) => v && v[0] >= .9 && v[0] <= 1.35 && v[1] >= v[0] && v[1] <= 1.65), JSON.stringify(rw));
+    }
     check("Giao diện: Hôm nay mở đầu bằng bức tranh nền hồng chấm bi (ban ngày), phủ hết chiều ngang thẻ, tỉ lệ 9:5", lk.day && lk.base === "#ffc4d2" && lk.pat === 2 && lk.patFill === 1 && Math.abs(lk.ratio - 1.8) < .05 && lk.heroW - lk.sceneW <= 6, JSON.stringify({ day: lk.day, base: lk.base, pat: lk.pat, patFill: lk.patFill, ratio: lk.ratio, sceneW: lk.sceneW, heroW: lk.heroW }));
     check("Giao diện: bức tranh có viền sóng trắng ở mép trên (kèm 16 trái tim) và ở mép dưới" + (PIC ? ", không còn cảnh hiên gỗ nhiều nét" : ""), lk.laceH === 16 && lk.waveT === 18 && lk.waveB === 18 && (!PIC || lk.paths < 40), JSON.stringify({ laceH: lk.laceH, waveT: lk.waveT, waveB: lk.waveB, paths: lk.paths }));
     check("Giao diện: lời nhân vật nằm trên dải ruy băng trắng có hai đuôi hồng, đè lên mép dưới bức tranh, không chạm viền thẻ", lk.ribbon === "rgb(255, 252, 253)" && lk.tails === 2 && lk.sayIn && lk.sayOver >= 10 && lk.sayOver <= 34 && lk.sayStyle === "italic", JSON.stringify({ ribbon: lk.ribbon, tails: lk.tails, sayIn: lk.sayIn, sayOver: lk.sayOver }));

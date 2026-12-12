@@ -1,5 +1,6 @@
 # Viền khung "nét mực vẽ tay" cho thẻ, hàng, nút và ô của app: một vòng nét mực, đậm nhạt không đều (dày hơn ở cạnh dưới và cạnh phải như nét bút
-# lông ấn tay), hơi gợn, bám đúng góc bo của từng loại khung. Xuất ra các biến CSS --hd-<tên> (ảnh SVG dạng data URI) để dùng với border-image.
+# lông ấn tay), hơi gợn, bám đúng góc bo của từng loại khung. Nét mảnh, cỡ nét viền của icon hình khi hiện trên máy (khoảng 1,1–1,5 px):
+# nét khung dày hơn nét icon thì icon trông rối như quá nhiều chi tiết. Xuất ra các biến CSS --hd-<tên> (ảnh SVG dạng data URI) để dùng với border-image.
 # Dùng: python3 ui-tools/khung.py > /tmp/khung.css   rồi dán khối :root { --hd-… } vào mục "Nét mực vẽ tay" trong parts/1g-cozy.html
 import math, random, sys
 
@@ -86,9 +87,9 @@ def ring(radii, S, seed, mid=64, ink=INK):
         return amp * sum(math.sin(f * s + ph[off + j]) / (j + 1) for j, f in enumerate(fs)) / sum(1 / (j + 1) for j in range(len(fs)))
     outer, inner = [], []
     for i, (x, y, nx, ny) in enumerate(pts):
-        w = wave(i, (3, 7), .32, 0)                                   # gợn: lệch đường giữa tối đa ~0.3 px
+        w = wave(i, (3, 7), .22, 0)                                   # gợn: lệch đường giữa tối đa ~0.2 px (nét mảnh nên gợn nhẹ)
         press = max(0.0, nx * .42 + ny * .91)                          # cạnh dưới và cạnh phải ấn bút mạnh hơn
-        hw = 1.0 + .5 * press + wave(i, (5, 11), .16, 2)               # nửa độ dày: ~1.0 (nét 2 px) đến ~1.6 (nét 3.2 px)
+        hw = .56 + .16 * press + wave(i, (5, 11), .06, 2)              # nửa độ dày: ~.56 (nét 1.1 px, cạnh trên, trái) đến ~.72 (nét 1.45 px, cạnh dưới)
         cx_, cy_ = x + nx * w, y + ny * w
         outer.append((cx_ + nx * hw, cy_ + ny * hw)); inner.append((cx_ - nx * hw, cy_ - ny * hw))
     d = poly(outer) + poly(list(reversed(inner)))

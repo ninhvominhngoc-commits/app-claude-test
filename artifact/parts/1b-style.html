@@ -47,7 +47,7 @@
 .day .dn { font: 800 18px/1 var(--display); font-variant-numeric: tabular-nums; }
 .day .dots { display: flex; gap: 2px; height: 5px; }
 .day .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--ev-fg); }
-.day.today { background: var(--accent-btn); border-color: var(--outline); color: var(--accent-ink); box-shadow: 0 4px 0 var(--accent-chunk); }
+.day.today { background: var(--accent-btn); border-color: var(--outline); color: var(--accent-ink); box-shadow: 0 2.5px 0 var(--accent-chunk); }
 .day.today .wd { color: inherit; opacity: .85; }
 .day.today .dots i { background: var(--accent-ink); }
 
@@ -88,7 +88,7 @@
 .msg.a .who { display: flex; align-items: center; gap: 6px; font: 800 12px/1 var(--font); color: var(--ink-3); }
 .msg.a .md { background: var(--surface); border: 1px solid var(--outline); border-radius: 22px 22px 22px 8px; padding: 14px 16px; font-size: 16px; line-height: 1.68; box-shadow: var(--shadow-card); }
 .msg.u { align-self: flex-end; max-width: 86%; display: grid; justify-items: end; gap: 6px; }
-.msg.u .bubble { background: var(--accent-btn); color: var(--accent-ink); padding: 10px 15px; border-radius: 22px 22px 8px 22px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15.5px; font-weight: 700; border: 1px solid var(--outline); box-shadow: 0 3px 0 var(--accent-chunk); }
+.msg.u .bubble { background: var(--accent-btn); color: var(--accent-ink); padding: 10px 15px; border-radius: 22px 22px 8px 22px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15.5px; font-weight: 700; border: 1px solid var(--outline); box-shadow: 0 2px 0 var(--accent-chunk); }
 .msg.u .mode { display: inline-flex; gap: 4px; align-items: center; font: 800 11.5px var(--font); color: var(--accent); }
 .msg.u .mode .i { width: 14px; height: 14px; }
 .fix { background: var(--t-butter); border: 1px dashed var(--outline); border-radius: 16px; padding: 9px 13px; font-size: 14px; max-width: 100%; }
@@ -140,8 +140,8 @@
 .mnemo { background: var(--t-butter); color: var(--ink); border-radius: 16px; padding: 10px 12px; font-size: 14px; display: flex; gap: 8px; align-items: flex-start; }
 .mnemo .i { color: var(--k-butter); width: 18px; height: 18px; margin-top: 2px; }
 .grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.grade { border: 1px solid var(--outline); box-shadow: 0 4px 0 var(--chunk); background: var(--tint); border-radius: 18px; padding: 12px 4px; display: grid; justify-items: center; gap: 3px; cursor: pointer; color: var(--tk); transition: transform .1s; }
-.grade:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--chunk); }
+.grade { border: 1px solid var(--outline); box-shadow: 0 2.5px 0 var(--chunk); background: var(--tint); border-radius: 18px; padding: 12px 4px; display: grid; justify-items: center; gap: 3px; cursor: pointer; color: var(--tk); transition: transform .1s; }
+.grade:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--chunk); }
 .grade strong { font: 800 14.5px var(--font); }
 .grade span { font: 700 11.5px var(--font); font-variant-numeric: tabular-nums; }
 .grade.g0 { --tint: var(--t-rose); --tk: var(--k-rose); } .grade.g3 { --tint: var(--t-butter); --tk: var(--k-butter); }

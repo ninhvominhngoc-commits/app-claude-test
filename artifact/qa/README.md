@@ -31,5 +31,5 @@ node qa.cjs
   Thử giờ khác: `CLOCK=2026-12-10T22:20:00Z node qa.cjs` (ban đêm) hoặc `CLOCK=real node qa.cjs` (giờ thật).
 - Hai gói `@fontsource` chỉ để trang thử dùng đúng phông Baloo 2 và Nunito (cả kiểu nghiêng đậm của tiêu đề) khi máy không vào được Google Fonts.
   Không cài thì trang dùng phông dự phòng và bài thử về phông được bỏ qua.
-- Nét viền của giao diện dày 2px. Muốn thử ở mật độ điểm ảnh của điện thoại thật (viền, chấm bi và chữ được làm tròn theo điểm ảnh thiết bị):
+- Nét viền của giao diện mảnh 1,5px (`--bw`), viền khung vẽ tay 1,1–1,45px. Muốn thử ở mật độ điểm ảnh của điện thoại thật (viền, chấm bi và chữ được làm tròn theo điểm ảnh thiết bị):
   `LARGS="--force-device-scale-factor=3" DSF=3 node qa.cjs` (chậm hơn vì ảnh chụp lớn gấp 9).

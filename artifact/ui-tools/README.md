@@ -4,11 +4,14 @@ Từ bản 30, viền của thẻ, hàng, nút, ô nhập và bong bóng chat tr
 (gần màu nét của các bé, nhưng không phải đen), đậm nhạt không đều (dày hơn ở cạnh dưới và cạnh phải như nét bút ấn tay), hơi gợn,
 bám đúng góc bo của từng loại khung.
 
+Nét mảnh cỡ nét viền của icon hình khi hiện trên máy: khoảng 1,1 px ở cạnh trên và cạnh trái, 1,45 px ở cạnh dưới (bản 30 đầu tiên dùng
+nét 2–3,3 px, trông nặng hơn hẳn nét icon nên icon như bị quá nhiều chi tiết). Dải bóng hồng dưới nút và thẻ cũng mỏng lại còn 1–3 px.
+
 - `khung.py` sinh mỗi loại viền thành một ảnh SVG nhỏ (một vòng nét tô kín, không có chữ hay hình của ai) và in ra các biến CSS `--hd-<tên>`
   dùng cho `border-image` (lát cắt 9 ô: bốn góc giữ nguyên, bốn cạnh kéo giãn theo cỡ khung).
 - Đường giữa nét nằm đúng mép ngoài của khung (`border-image-outset: 2px`), nửa nét trong nửa nét ngoài, nên nền không lòi ra ngoài nét
-  và chữ bên trong không bị nét đè. Bố cục không đổi: khung vẫn có viền thường 2 px cùng màu, ảnh viền chỉ vẽ đè lên.
-- Ảnh viền không hiện được (trình duyệt cũ, lỗi ảnh) thì trình duyệt tự vẽ lại viền thường 2 px màu mực.
+  và chữ bên trong không bị nét đè. Khung vẫn có viền thường `--bw` (1,5 px) cùng màu để giữ bố cục, ảnh viền chỉ vẽ đè lên.
+- Ảnh viền không hiện được (trình duyệt cũ, lỗi ảnh) thì trình duyệt tự vẽ lại viền thường 1,5 px màu mực.
 - Khung viền đứt (ô gợi ý, ô trống, mẹo nhớ) giữ viền đứt như cũ. Thẻ nhãn nhỏ (`.tag`), công tắc, thanh tiến độ và chấm tiến độ giữ viền thường.
 - Luật CSS viết tắt `border: …` xoá luôn `border-image`. Luật như thế mà đứng sau khối "Nét mực vẽ tay" (cuối `parts/1g-cozy.html`)
   hoặc mạnh hơn bộ chọn trong khối đó thì phải ghi lại `border-image`.
