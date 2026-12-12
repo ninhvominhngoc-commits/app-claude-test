@@ -2,7 +2,8 @@
 # rồi sinh đoạn CSS gắn tên icon nét vẽ (#i-<tên>) với ô hình tương ứng.
 # Dùng: python3 tools/icons.py
 #   - ảnh chụp đặt trong src/ theo tên ghi ở icons.json; "x4:<tên>" là hình nhỏ đã phóng to 4 lần trong x4/ (do tools/diecut.py làm ra)
-#   - ra: out/ic/<khoá>.png (từng hình), out/st/ic.webp (bảng hình để xuất bản), out/ic.css (dán vào khối "Icon hình các bé" ở parts/1g-cozy.html)
+#   - ra: out/ic/<khoá>.png (từng hình), out/st/ic.webp (bảng hình để xuất bản), out/ic.css (dán vào khối "Icon hình các bé" ở parts/1g-cozy.html),
+#     out/ic-check.png (bảng hình trên nền tối để soát bằng mắt)
 import json, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -31,13 +32,25 @@ def flood(mask, seed):
     ImageDraw.floodfill(im, seed, 128)
     return np.array(im) == 128
 
+def drop_specks(ink, n):
+    """Bỏ các mảng nét rời (liền theo 4 hướng) nhỏ hơn n điểm ảnh: chúng thành nền."""
+    im = Image.fromarray(ink.astype(np.uint8) * 255).copy(); todo = ink.copy(); out = ink.copy()
+    while todo.any():
+        ys, xs = np.nonzero(todo)
+        ImageDraw.floodfill(im, (int(xs[0]), int(ys[0])), 128)
+        a = np.array(im); comp = a == 128
+        if comp.sum() < n: out[comp] = False
+        a[comp] = 0; im = Image.fromarray(a).copy(); todo &= ~comp
+    return out
+
 def gauss(a, s):
     return np.array(Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s))).astype(np.float32) / 255
 
-def cut(rgb, close=.02, margin=.026, seeds=((.5, .5),), erase=(), flat=(), tol=24, wipe=None):
+def cut(rgb, close=.02, margin=.026, seeds=((.5, .5),), erase=(), flat=(), tol=24, wipe=None, speck=0):
     """rgb: khung cắt quanh một nhân vật, nền màu phẳng (trắng hay màu). Giữ (các) mảng liền với seeds (tỉ lệ trong khung), bỏ chữ và hình bên cạnh.
     erase: các ô [x0, y0, x1, y1] hoặc đa giác [[x, y], ...] (toạ độ trong khung) tô màu nền trước khi cắt.
-    flat: các cạnh mà hình bị cắt phẳng sẵn (vd "bottom"): giữ mép phẳng. wipe="green": xoá bãi cỏ xanh sau lưng về trắng."""
+    flat: các cạnh mà hình bị cắt phẳng sẵn (vd "bottom"): giữ mép phẳng. wipe="green": xoá bãi cỏ xanh sau lưng về trắng.
+    speck: bỏ các mảng nét rời nhỏ hơn speck điểm ảnh (vạch sáng, chấm rải quanh hình) để chúng không bám vào viền hình dán."""
     h, w = rgb.shape[:2]; L = max(w, h); P = int(L * .14) + 4
     if wipe == "green":
         r = rgb.astype(int); g = (r[..., 1] - r[..., 0] > 10) & (r[..., 1] - r[..., 2] > 30)
@@ -52,6 +65,7 @@ def cut(rgb, close=.02, margin=.026, seeds=((.5, .5),), erase=(), flat=(), tol=2
             else: d.rectangle((e[0] + P, e[1] + P, e[2] + P, e[3] + P), fill=col)
         cv = np.array(im).astype(np.float32)
     ink = np.abs(cv - bgc).max(axis=2) > tol
+    if speck: ink = drop_specks(ink, speck)
     R, m = max(3, round(L * close)), max(2, round(L * margin))
     closed = ~flood(~dilate(ink, R), (0, 0))
     sel = np.zeros_like(closed)
@@ -66,6 +80,7 @@ def cut(rgb, close=.02, margin=.026, seeds=((.5, .5),), erase=(), flat=(), tol=2
         if side == "right": sil[:, P + w:] = False
         if side == "top": sil[:P, :] = False
         if side == "left": sil[:, :P] = False
+    sil = ~flood(~sil, (0, 0))  # lấp lỗ kín bên trong (vd lòng đám mây vẽ nét hở): hình dán không có lỗ thủng
     out_bg = flood(~ink, (0, 0))  # nền thông ra ngoài → trắng; ảnh nền màu thì khử màu nền ở mép nét
     white = np.array([255, 255, 255], np.float32)
     if np.abs(bgc - 255).max() > 14:
@@ -127,5 +142,7 @@ if __name__ == "__main__":
         c.save(os.path.join(OUT, "ic", k + ".png"))
         sheet.paste(c, ((i % cols) * size, (i // cols) * size)); print(k, "ok")
     p = os.path.join(OUT, "st", "ic.webp"); sheet.save(p, "WEBP", quality=90, method=6)
+    # ảnh soát: bảng hình trên nền tối, để thấy ngay chỗ mặt hay thân bị khoét lủng (nền lọt vào trong hình) hoặc còn sót nét chữ bên cạnh
+    chk = Image.new("RGBA", sheet.size, (60, 40, 50, 255)); chk.alpha_composite(sheet); chk.convert("RGB").save(os.path.join(OUT, "ic-check.png"))
     open(os.path.join(OUT, "ic.css"), "w", encoding="utf-8").write(css(SPEC))
     print("ic.webp", sheet.size, os.path.getsize(p), "byte; CSS ở out/ic.css")

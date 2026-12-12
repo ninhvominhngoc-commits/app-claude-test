@@ -68,12 +68,18 @@ Làm lại bảng icon (cần `x4/` từ `tools/diecut.py` ở trên):
 
 ```bash
 cd artifact/st-tools
-./venv/bin/python tools/icons.py       # cắt 21 hình theo icons.json → out/ic/<khoá>.png, out/st/ic.webp, out/ic.css
+./venv/bin/python tools/icons.py       # cắt 21 hình theo icons.json → out/ic/<khoá>.png, out/st/ic.webp, out/ic.css, out/ic-check.png
 ```
 
 - Ảnh chụp dùng riêng cho bảng icon đặt trong `src/`, tên như cột `src` của `icons.json`; `x4:<tên>` là hình đã phóng to trong `x4/`.
 - Mỗi hình có `box` (khung cắt trong ảnh gốc) và `opt`: `seeds` (các điểm nằm trên nhân vật cần giữ, tính theo tỉ lệ khung), `erase` (ô `[x0, y0, x1, y1]` hay đa giác tô về màu nền trước khi cắt, để bỏ chữ và hình bên cạnh),
-  `close` (độ khép các khe hở giữa nét), `flat` (cạnh mà ảnh gốc đã cắt phẳng sẵn, như hình nửa người).
+  `close` (độ khép các khe hở giữa nét), `flat` (cạnh mà ảnh gốc đã cắt phẳng sẵn, như hình nửa người),
+  `speck` (bỏ các vạch, chấm rời nhỏ hơn số điểm ảnh này rải quanh hình, để chúng không bám vào viền hình dán).
+  Lòng hình kín nét hở (như đám mây vẽ phác) được tự lấp trắng: hình dán không có lỗ thủng.
+- Khung cắt phải ôm trọn nét viền của nhân vật. Nếu khung cắt ngang qua mặt hay thân (vốn trắng như nền), nền bên ngoài lọt vào và khoét lủng chỗ đó.
+  Muốn bỏ chữ hay hình nằm sát bên thì nới khung cho trọn nhân vật rồi xoá phần thừa bằng `erase`.
+  Ngược lại, mảnh hình bên cạnh lọt vào mép khung sẽ dính vào viền và bị cắt thành mép thẳng: xoá nó bằng `erase`.
+- Soát bằng mắt `out/ic-check.png` (bảng hình trên nền tối) trước khi xuất bản: mặt và thân phải kín, viền trắng đều, không còn vụn nét.
 - Đổi `order` hay `map` thì thay khối quy tắc sinh tự động trong "Icon hình các bé" ở `parts/1g-cozy.html` (từ dòng `html:not([data-ic="svg"]) svg.i:has(` đầu tiên đến `svg.i > use { visibility: … }`) bằng nội dung `out/ic.css`.
   Cỡ hình ở từng chỗ (biến `--pic`, `--cp`) nằm ngay dưới khối đó.
 
