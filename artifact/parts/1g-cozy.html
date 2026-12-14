@@ -603,26 +603,31 @@ html:not([data-ic="svg"]) .streak-chip { height: 50px; padding: 0 16px 0 4px; ga
 .btn.sm { padding-block: calc(7px - var(--cp, 0) * 4px); padding-inline-start: calc(12px - var(--cp, 0) * 2px); }
 .btn.lg > svg.i { width: calc(18px + var(--pic, 0) * 24px); height: calc(18px + var(--pic, 0) * 24px); }
 .btn.lg { padding-block: calc(14px - var(--cp, 0) * 8px); padding-inline-start: calc(20px - var(--cp, 0) * 6px); }
-/* hai nút đầu trang Lịch (Đồng bộ Moodle, Lập kế hoạch): viên thuốc trắng như mọi nút khác trong app, hình nằm trong vòng tròn màu ở đầu trái
-   (bơ cho Moodle, tím nhạt cho kế hoạch), chữ luôn một dòng. Mỗi nút rộng theo chữ của mình rồi chia đều chỗ thừa, nên chữ dài không bị gãy dòng;
-   màn hẹp tới mức một hàng không đủ chỗ thì nút thứ hai tự xuống hàng (flex-wrap) và mỗi nút trải hết bề ngang.
+/* hai nút đầu trang Lịch (Đồng bộ Moodle, Lập kế hoạch): viên thuốc trắng như mọi nút khác trong app, chữ luôn một dòng.
+   Hình của mỗi nút (--ah) to hơn hẳn nút, đứng ở đầu trái: chân chạm đáy nút, đầu ló lên khỏi mép trên như hình dán đè lên mép nút. Giữ nguyên
+   cả người, không cắt; hàng chừa thêm lề trên cho phần ló lên để đầu hình không chạm dải ngày phía trên.
+   Phần vẽ của mỗi hình chỉ chiếm khoảng 70% bề ngang ô hình (lề trong suốt hai bên ~15%): ô hình lùi ra ngoài mép trái 10% để phần vẽ nằm sát đầu nút,
+   chữ bắt đầu ở 80% bề ngang ô hình + 2 px, tức cách phần vẽ chừng 5 px.
+   Mỗi nút rộng theo chữ của mình rồi chia đều chỗ thừa, nên chữ dài không bị gãy dòng; màn hẹp tới mức một hàng không đủ chỗ thì nút thứ hai
+   tự xuống hàng (flex-wrap), mỗi nút trải hết bề ngang, hai hàng cách nhau đủ cho hình hàng dưới ló lên.
+   Bảng hình không tải được (data-ic="svg") thì đây là hai nút viên thuốc thường, nét vẽ nhỏ bên trái.
    Kiểu ô chữ nhật hồng nhạt (bản 31) lạc khỏi giao diện: không phải thẻ trắng, không phải nút viên thuốc, hình nhỏ lọt thỏm giữa ô to. */
 .act-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.btn.act-chip { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: 6px; padding: 4px 12px 4px 4px; white-space: nowrap; }
-.act-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border: var(--bw) solid var(--outline); border-radius: 50%; background: var(--t-butter); color: var(--k-butter); }
-.act-chip[data-act="plan"] .act-ic { background: var(--t-lav); color: var(--k-lav); }
-.act-ic > svg.i { width: calc(20px + var(--pic, 0) * 22px); height: calc(20px + var(--pic, 0) * 22px); }
+.btn.act-chip { flex: 1 1 auto; min-width: 0; position: relative; justify-content: flex-start; padding: 12px 13px; white-space: nowrap; }
 .act-t { flex: 1 1 auto; text-align: center; }
+html:not([data-ic="svg"]) .act-row { --ah: 68px; margin-top: calc(var(--ah) - 50px); row-gap: calc(var(--ah) - 36px); }
+html:not([data-ic="svg"]) .btn.act-chip { min-height: 46px; padding: 0 12px 0 calc(var(--ah) * .8 + 2px); }
+html:not([data-ic="svg"]) .btn.act-chip > svg.i { position: absolute; left: calc(var(--ah) * -.1); bottom: 0; width: var(--ah); height: var(--ah); }
 @media (max-width: 384px) {
-  .act-row { gap: 6px; }
-  .btn.act-chip { padding-right: 11px; }
-  .act-ic { width: 42px; height: 42px; }
-  .act-ic > svg.i { width: calc(20px + var(--pic, 0) * 18px); height: calc(20px + var(--pic, 0) * 18px); }
+  .act-row { gap: 7px; }
+  html:not([data-ic="svg"]) .act-row { --ah: 60px; }
+  html:not([data-ic="svg"]) .btn.act-chip { padding-right: 11px; }
 }
 @media (max-width: 363px) {
-  .btn.act-chip { gap: 5px; padding-right: 10px; font-size: 13.5px; }
-  .act-ic { width: 40px; height: 40px; }
-  .act-ic > svg.i { width: calc(20px + var(--pic, 0) * 16px); height: calc(20px + var(--pic, 0) * 16px); }
+  .act-row { gap: 6px; }
+  .btn.act-chip { font-size: 13.5px; }
+  html:not([data-ic="svg"]) .act-row { --ah: 58px; }
+  html:not([data-ic="svg"]) .btn.act-chip { padding-right: 10px; }
 }
 .pill-strict > svg.i { width: calc(15px + var(--pic, 0) * 21px); height: calc(15px + var(--pic, 0) * 21px); }
 .pill-strict { padding-block: calc(10px - var(--cp, 0) * 7px); }
