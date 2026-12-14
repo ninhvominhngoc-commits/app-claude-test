@@ -1495,59 +1495,36 @@ html:not([data-ic="svg"]) .streak-chip { height: 50px; padding: 0 16px 0 4px; ga
 .btn.sm { padding-block: calc(7px - var(--cp, 0) * 4px); padding-inline-start: calc(12px - var(--cp, 0) * 2px); }
 .btn.lg > svg.i { width: calc(18px + var(--pic, 0) * 24px); height: calc(18px + var(--pic, 0) * 24px); }
 .btn.lg { padding-block: calc(14px - var(--cp, 0) * 8px); padding-inline-start: calc(20px - var(--cp, 0) * 6px); }
-/* hai nút đầu trang Lịch (Đồng bộ Moodle, Lập kế hoạch): viên thuốc trắng như mọi nút khác trong app, chữ luôn một dòng.
-   Hình của mỗi nút (--ah) to hơn hẳn nút, đứng ở đầu trái: chân chạm đáy nút, đầu ló lên khỏi mép trên. Giữ nguyên cả người, không cắt;
-   hàng chừa thêm lề trên cho phần ló lên để đầu hình không chạm dải ngày phía trên.
-   Viền nút ôm theo dáng hình: viền không chạy ngang qua người mà vòng lên quanh phần ló ra rồi nối lại vào viền viên thuốc, thành một khung liền.
-   Cách vẽ, từ dưới lên trong .act-shape (nút thật thì trong suốt và không có viền riêng, chỉ giữ chỗ và nhận bấm; phần lề trong cộng thêm bề dày viền
-   để chữ đứng đúng chỗ cũ; .act-shape trùm đúng khung nút nên viên thuốc không lệch nửa điểm ảnh nào dù trình duyệt làm tròn viền ra sao):
-     ::before  bóng của hình tô màu viền, nở ra đúng bề dày viền: tám lớp mặt nạ đều là ô hình đó, mỗi lớp xê đi một hướng;
-     ::after   viên thuốc trắng có viền và bóng hồng dưới đáy, che phần bóng nằm trong nút;
-     svg.i     hình, nằm trên cùng, che đoạn viền viên thuốc chạy sau lưng nó.
-   Không dùng filter drop-shadow nối chuỗi: độ lệch lẻ dưới 1 px bị làm tròn lệch về một phía, viền dày một bên, mất một bên.
-   Mặt nạ lấy từ bảng hình chung nên lớp nào xê đi cũng hở ra mép ô bên cạnh (hình ở các ô khác chỉ cách mép ô 4/192). Hai mép dọc cắt hẳn bằng
-   clip-path: hình của hai nút cách mép dọc tới 15% bề ngang nên không mất gì. Mép trên thì hình sát mép, không cắt chung được: chỉ ba lớp xê xuống
-   bị giới hạn trong padding-box, viền trên trong suốt của ::before là mốc cắt đó.
-   Phần vẽ của mỗi hình chỉ chiếm khoảng 70% bề ngang ô hình (lề trong suốt hai bên ~15%): ô hình lùi ra ngoài mép trái 10% để phần vẽ nằm sát đầu nút,
-   chữ bắt đầu ở 80% bề ngang ô hình + 2 px, tức cách phần vẽ chừng 5 px.
-   Mỗi nút rộng theo chữ của mình rồi chia đều chỗ thừa, nên chữ dài không bị gãy dòng; màn hẹp tới mức một hàng không đủ chỗ thì nút thứ hai
-   tự xuống hàng (flex-wrap), mỗi nút trải hết bề ngang, hai hàng cách nhau đủ cho hình hàng dưới ló lên.
+/* hai nút đầu trang Lịch (Đồng bộ Moodle, Lập kế hoạch): viên thuốc trắng như mọi nút khác trong app, chữ một dòng canh giữa.
+   Mỗi nút có một bé núp sau lưng, ló người lên ở giữa mép trên (--peek là phần ló ra, hai bé ló cao bằng nhau): nút vẫn là viên thuốc nguyên vẹn,
+   viền chạy liền một nét phía trước bé, phần thân dưới mép nút bị nút che. Bé đứng hẳn trên nền hồng nên viền trắng của hình dán hiện đủ quanh người
+   (bé trắng không còn chìm vào nền trắng của nút). --hide là phần chiều cao ô hình nằm sau nút, chọn theo từng bé: bé chong chóng lộ tới cằm
+   (đuôi và tay cầm gậy nằm sau nút), bé thỏ lộ tới hai bàn tay đang giơ.
+   Cách xếp lớp trong .act-shape (nút thật thì trong suốt, không viền, chỉ giữ chỗ và nhận bấm; bấm vào bé cũng là bấm nút):
+     svg.i     hình, nằm dưới;
+     ::after   viên thuốc trắng có viền và bóng hồng dưới đáy, vẽ sau nên đè lên phần hình nằm trong nút.
+   Không đặt hình bằng z-index âm phía sau nền của chính nút: lúc bấm nút có transform (thành một lớp xếp riêng) và hình sẽ nhảy ra trước nền nút.
+   Hàng chừa lề trên gần bằng phần ló ra: ô hình của các bé cách khung dải ngày phía trên 10 px (đỉnh đầu cách các ô ngày chừng 18 px); nếu màn quá hẹp
+   làm nút thứ hai xuống hàng (flex-wrap) thì hai hàng cách nhau đủ chỗ cho bé hàng dưới.
    Bảng hình không tải được (data-ic="svg") thì .act-shape tan ra (display: contents): hai nút viên thuốc thường, nét vẽ nhỏ bên trái.
-   Kiểu ô chữ nhật hồng nhạt (bản 31) lạc khỏi giao diện: không phải thẻ trắng, không phải nút viên thuốc, hình nhỏ lọt thỏm giữa ô to. */
+   Các kiểu đã bỏ: ô chữ nhật hồng nhạt (bản 31) lạc khỏi giao diện; hình đứng trước nút với viền nút ôm sát theo dáng hình (bản 35) thì viền lồi lõm
+   theo từng nét của hình, nhìn như một cục u trên nút, và bé trắng chìm vào nền trắng. */
 .act-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn.act-chip { flex: 1 1 auto; min-width: 0; position: relative; justify-content: flex-start; padding: 12px 13px; white-space: nowrap; }
 .act-shape { display: contents; }
 .act-t { flex: 1 1 auto; position: relative; text-align: center; }
-html:not([data-ic="svg"]) .act-row { --ah: 68px; margin-top: calc(var(--ah) - 50px); row-gap: calc(var(--ah) - 36px); }
-html:not([data-ic="svg"]) .btn.act-chip { min-height: 46px; padding: 0 calc(12px + var(--bw)) 0 calc(var(--ah) * .8 + 2px + var(--bw)); border: 0; background: none; box-shadow: none; }
-html:not([data-ic="svg"]) .act-shape { display: block; position: absolute; inset: 0; isolation: isolate; }
+html:not([data-ic="svg"]) .act-row { --peek: 52px; margin-top: calc(var(--peek) - 4px); row-gap: calc(var(--peek) + 10px); }
+html:not([data-ic="svg"]) .btn.act-chip { min-height: 46px; padding: 0 calc(14px + var(--bw)); border: 0; background: none; box-shadow: none; }
+html:not([data-ic="svg"]) .act-chip[data-act="moodle"] { --hide: .34; }
+html:not([data-ic="svg"]) .act-chip[data-act="plan"] { --hide: .36; }
+html:not([data-ic="svg"]) .act-shape { --ah: calc(var(--peek) / (1 - var(--hide))); display: block; position: absolute; inset: 0; isolation: isolate; }
+html:not([data-ic="svg"]) .act-shape > svg.i { position: absolute; left: calc(50% - var(--ah) / 2); bottom: calc(100% - var(--ah) * var(--hide)); width: var(--ah); height: var(--ah); }
 html:not([data-ic="svg"]) .act-shape::after { content: ""; position: absolute; inset: 0; border: var(--bw) solid var(--outline); border-radius: 999px; background: var(--surface); box-shadow: 0 2px 0 var(--chunk); transition: box-shadow .08s ease; }
 html:not([data-ic="svg"]) .btn.act-chip:active:not(:disabled) .act-shape::after { box-shadow: 0 0 0 var(--chunk); }
-html:not([data-ic="svg"]) .act-shape > svg.i, html:not([data-ic="svg"]) .act-shape::before { position: absolute; left: calc(var(--bw) - var(--ah) * .1); bottom: var(--bw); width: var(--ah); height: var(--ah); }
-html:not([data-ic="svg"]) .act-shape > svg.i { z-index: 1; }
-html:not([data-ic="svg"]) .act-shape::before { content: ""; box-sizing: border-box; border-top: calc(var(--bw) + .5px) solid transparent; background: var(--outline); clip-path: inset(0 calc(var(--bw) + 1px));
-  --mx: calc(var(--pc) * 100% / 6); --my: calc(var(--pr) * 100% / 2); --r: var(--bw); --d: calc(var(--r) * .707);
-  -webkit-mask-image: url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp); mask-image: url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp), url(st/ic.webp);
-  -webkit-mask-size: 700% 300%; mask-size: 700% 300%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-origin: border-box; mask-origin: border-box;
-  -webkit-mask-position: calc(var(--mx) + var(--r)) var(--my), calc(var(--mx) - var(--r)) var(--my), var(--mx) calc(var(--my) - var(--r)), calc(var(--mx) + var(--d)) calc(var(--my) - var(--d)), calc(var(--mx) - var(--d)) calc(var(--my) - var(--d)), var(--mx) calc(var(--my) + var(--r)), calc(var(--mx) + var(--d)) calc(var(--my) + var(--d)), calc(var(--mx) - var(--d)) calc(var(--my) + var(--d));
-  mask-position: calc(var(--mx) + var(--r)) var(--my), calc(var(--mx) - var(--r)) var(--my), var(--mx) calc(var(--my) - var(--r)), calc(var(--mx) + var(--d)) calc(var(--my) - var(--d)), calc(var(--mx) - var(--d)) calc(var(--my) - var(--d)), var(--mx) calc(var(--my) + var(--r)), calc(var(--mx) + var(--d)) calc(var(--my) + var(--d)), calc(var(--mx) - var(--d)) calc(var(--my) + var(--d));
-  -webkit-mask-clip: border-box, border-box, border-box, border-box, border-box, padding-box, padding-box, padding-box; mask-clip: border-box, border-box, border-box, border-box, border-box, padding-box, padding-box, padding-box; }
-html:not([data-ic="svg"]) .act-chip[data-act="moodle"] .act-shape::before { --pc: 3; --pr: 2; }
-html:not([data-ic="svg"]) .act-chip[data-act="plan"] .act-shape::before { --pc: 6; --pr: 2; }
-/* viền nút (border) bị trình duyệt làm tròn xuống số nguyên điểm ảnh thật: 1,5 px còn 1 px ở màn 1×, còn 4/3 px ở màn 3× (điện thoại), giữ 1,5 px ở màn 2×.
-   Lớp viền quanh hình không bị làm tròn như vậy nên phải tự mảnh theo, không thì chỗ nối giữa hai đoạn viền chỗ dày chỗ mỏng. */
-@media (-webkit-max-device-pixel-ratio: 1.49), (max-resolution: 1.49dppx) { html:not([data-ic="svg"]) .act-shape::before { --r: 1px; } }
-@media (-webkit-min-device-pixel-ratio: 2.75) and (-webkit-max-device-pixel-ratio: 3.33), (min-resolution: 2.75dppx) and (max-resolution: 3.33dppx) { html:not([data-ic="svg"]) .act-shape::before { --r: 1.3333px; } }
-@media (max-width: 384px) {
-  .act-row { gap: 7px; }
-  html:not([data-ic="svg"]) .act-row { --ah: 60px; }
-  html:not([data-ic="svg"]) .btn.act-chip { padding-right: calc(11px + var(--bw)); }
-}
+@media (max-width: 384px) { .act-row { gap: 7px; } }
 @media (max-width: 363px) {
   .act-row { gap: 6px; }
   .btn.act-chip { font-size: 13.5px; }
-  html:not([data-ic="svg"]) .act-row { --ah: 58px; }
-  html:not([data-ic="svg"]) .btn.act-chip { padding-right: calc(10px + var(--bw)); }
 }
 .pill-strict > svg.i { width: calc(15px + var(--pic, 0) * 21px); height: calc(15px + var(--pic, 0) * 21px); }
 .pill-strict { padding-block: calc(10px - var(--cp, 0) * 7px); }

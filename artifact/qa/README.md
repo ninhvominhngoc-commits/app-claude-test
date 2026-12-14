@@ -13,9 +13,10 @@ Chạy toàn bộ kịch bản trên trang thật (thư viện thật, Claude v�
 - khung giờ học tự bắt đầu, giờ ngủ che app, phân tích tuần;
 - giao diện "tiệm kẹo hồng" (nền hồng chấm bi, thẻ trắng, nút và ô nhập viền nét nâu hồng dịu vẽ tay như nét của icon hình, góc bo nút khớp ảnh viền, nút và ruy băng hồng): bố cục 320–820px, chữ không tràn khỏi khung, hàng nút đồng hồ không nằm sát ngưỡng nhảy dòng, bảng màu không có đen và xanh nước biển, kiểm tra truy cập axe;
 - biểu mẫu ở màn hẹp (320–390px): ô giờ và ô ngày đủ rộng cho chữ kèm nút chọn (hẹp quá thì xếp dọc), thẻ gập không dư khoảng trống, phần do trình duyệt tự vẽ (vùng chữ bôi chọn, ô đánh dấu, nút chọn giờ / ngày) cũng theo tông hồng và nâu;
-- hai nút đầu trang Lịch (Đồng bộ Moodle, Lập kế hoạch) ở 320–390px: viên thuốc trắng, chữ một dòng, hình to đứng ở đầu trái và ló lên khỏi mép trên, màn hẹp thì xếp hai hàng;
-  viền nút ôm theo dáng hình: soát cấu trúc lớp viền (trùng ô hình, cùng màu, dày bằng viền nút sau khi trình duyệt làm tròn về điểm ảnh thật, nở đều tám hướng, có chặn mép các ô hình bên cạnh),
-  rồi đo trên ảnh chụp ở mật độ 3× (393px và 360px): quanh phần hình ló lên có dải viền liền đủ bốn phía, ngoài dải ấy không có vệt tối nào, viền trên của nút không kẻ ngang qua hình.
+- hai nút đầu trang Lịch (Đồng bộ Moodle, Lập kế hoạch) ở 320–390px: viên thuốc trắng trơn, chữ một dòng canh giữa, màn hẹp thì xếp hai hàng;
+  mỗi nút có một bé núp sau lưng, ló người lên ở giữa mép trên: soát cấu trúc (hai bé ló cao bằng nhau, nằm giữa nút và trên đoạn thẳng của mép, không bị cắt hay che,
+  viên thuốc vẽ đè lên phần hình nằm trong nút, không có lớp viền nào ôm quanh hình),
+  rồi đo trên ảnh chụp ở mật độ 3× (393px và 360px): viền trên của nút liền một nét chạy phía trước bé, ngay dưới viền chỉ có nền nút, phía trên nút thấy rõ bé từ đỉnh đầu xuống sát mép.
   Không có bảng hình thì đó là hai nút viên thuốc thường với nét vẽ nhỏ.
 
 ```bash
@@ -37,4 +38,4 @@ node qa.cjs
   (chữ tiêu đề kiểu kim loại bóng) khi máy không vào được Google Fonts. Không cài thì trang dùng phông dự phòng và bài thử về phông được bỏ qua.
 - Nét viền của giao diện mảnh 1,5px (`--bw`), viền khung vẽ tay đều 1,1–1,35px (cạnh dưới chỉ đậm hơn tối đa 0,2px). Muốn thử ở mật độ điểm ảnh của điện thoại thật (viền, chấm bi và chữ được làm tròn theo điểm ảnh thiết bị):
   `LARGS="--force-device-scale-factor=3" DSF=3 node qa.cjs` (chậm hơn vì ảnh chụp lớn gấp 9).
-  Phép đo viền quanh hình của hai nút trang Lịch luôn mở một trang riêng ở mật độ 3× và tự khớp vị trí với ảnh chụp, nên chạy được ở cả hai chế độ.
+  Phép đo trên ảnh chụp của hai nút trang Lịch luôn mở một trang riêng ở mật độ 3× và tự dò đúng hàng điểm ảnh của viền, nên chạy được ở cả hai chế độ.

@@ -409,47 +409,29 @@ async function sec19() {
 
 // ---------- 18. Lịch: dữ liệu kho bị khoá, nhiều máy, đồng bộ .ics, dải báo kỳ thi, chẩn đoán hộp mail ----------
 // ---------- 20. Biểu mẫu ở màn hẹp, phần do trình duyệt tự vẽ ----------
-// Viền ôm theo hình của hai nút đầu trang Lịch, đo trên ảnh chụp thật. Dáng hình lấy từ chính bảng hình (kênh alpha của ô hình, vẽ lại đúng chỗ, đúng cỡ trên một khung vẽ),
-// rồi xét từng điểm ảnh ở phần hình ló lên khỏi nút: nằm trong dải rộng bằng viền quanh dáng hình thì phải mang màu viền; nằm xa hơn dải đó thì không được tối màu.
-const ringProbe = async (p, dsf) => {
+// Bé núp sau hai nút đầu trang Lịch, đo trên ảnh chụp thật: viền trên của viên thuốc phải liền một nét suốt đoạn thẳng của mép nút (kể cả chỗ có bé đứng sau),
+// ngay dưới viền là nền nút (không lộ phần thân bị che), còn phía trên viền thì thấy bé từ đỉnh đầu xuống tới sát mép nút (nét mực tối màu: nền trang và nút không có màu nào tối như vậy).
+const peekProbe = async (p, dsf) => {
   const clip = await p.evaluate(() => { const bs = [...document.querySelectorAll("#v-agenda .act-row .btn.act-chip")], is = bs.map((b) => b.querySelector("svg.i").getBoundingClientRect()), rs = bs.map((b) => b.getBoundingClientRect()), top = Math.min(...is.map((i) => i.top));
     return { x: 0, y: Math.floor(top - 4), width: document.documentElement.clientWidth, height: Math.ceil(Math.max(...rs.map((r) => r.bottom)) - top + 12) }; });
   const b64 = (await p.screenshot({ clip })).toString("base64");
   return p.evaluate(async ({ b64, clip, dsf }) => {
-    const load = async (src) => { const im = new Image(); im.src = src; await im.decode(); return im; };
-    const shot = await load("data:image/png;base64," + b64), sheet = await load("st/ic.webp"), W = shot.naturalWidth, H = shot.naturalHeight, cw = sheet.naturalWidth / 7, ch = sheet.naturalHeight / 3;
-    const cv = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c.getContext("2d", { willReadFrequently: true }); };
-    const sx = cv(); sx.drawImage(shot, 0, 0); const px = sx.getImageData(0, 0, W, H).data;
+    const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode();
+    const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const px = g.getImageData(0, 0, W, H).data;
+    const ok = (x, y) => x >= 0 && y >= 0 && x < W && y < H, at = (x, y) => { const k = (y * W + x) * 4; return [px[k], px[k + 1], px[k + 2]]; }, like = (v, t, tol) => v.every((n, k) => Math.abs(n - t[k]) <= tol), lum = ([a, c, d]) => .299 * a + .587 * c + .114 * d;
     return [...document.querySelectorAll("#v-agenda .act-row .btn.act-chip")].map((b) => {
-      const sh = b.querySelector(".act-shape"), sv = b.querySelector("svg.i"), i = sv.getBoundingClientRect(), r = b.getBoundingClientRect(), pl = getComputedStyle(sh, "::after"), bw = parseFloat(pl.borderTopWidth), rq = getComputedStyle(sh, "::before");
-      const rr = parseFloat(((rq.maskPosition || rq.webkitMaskPosition || "").match(/[+-]\s*([\d.]+)px/) || [0, "0"])[1]), gd = parseFloat(getComputedStyle(b).getPropertyValue("--bw")) + 1; // bán kính nở của lớp viền; bề rộng dải bị cắt ở hai mép dọc
-      const ink = pl.borderTopColor.match(/[\d.]+/g).map(Number), [bx, by] = getComputedStyle(sv).backgroundPosition.split(" ").map(parseFloat), col = Math.round(bx * 6 / 100), rw = Math.round(by * 2 / 100);
-      // dựng lại dáng hình tại vị trí danh nghĩa của ô hình
-      const fx = (i.left - clip.x) * dsf, fy = (i.top - clip.y) * dsf, bs = i.width * dsf;
-      const ax = cv(); ax.imageSmoothingQuality = "high"; ax.drawImage(sheet, col * cw, rw * ch, cw, ch, fx, fy, bs, bs);
-      const al = ax.getImageData(0, 0, W, H).data, inS = (x, y) => x >= 0 && y >= 0 && x < W && y < H && al[(y * W + x) * 4 + 3] >= 128;
-      const R = rr * dsf, M = Math.ceil(R + 4), offs = []; for (let dy = -M; dy <= M; dy++) for (let dx = -M; dx <= M; dx++) { const d = Math.hypot(dx, dy); if (d <= M) offs.push([d, dx, dy]); } offs.sort((a, c) => a[0] - c[0]);
-      const dist = (x, y) => { for (const [d, dx, dy] of offs) if (inS(x + dx, y + dy)) return d; return M + 1; };
-      const ok = (x, y) => x >= 0 && y >= 0 && x < W && y < H, raw = (x, y) => { const k = (y * W + x) * 4; return [px[k], px[k + 1], px[k + 2]]; }, inkAt = (x, y) => ok(x, y) && raw(x, y).every((v, k) => Math.abs(v - ink[k]) <= 26);
-      // phần ló lên: từ đỉnh ô hình tới cách mép trên nút 1 px; bỏ hai dải dọc sát mép ô hình (lớp viền bị cắt ở đó để chặn hình ô bên cạnh)
-      const side = Math.ceil(gd * dsf), x0 = Math.floor(fx) + side, x1 = Math.ceil(fx + bs) - side, y0 = Math.max(0, Math.ceil(fy)), y1 = Math.floor((r.top - clip.y - 1) * dsf), inRoi = (x, y) => x >= x0 && x < x1 && y >= y0 && y < y1;
-      const band = [], farPts = []; // dải viền (cách dáng hình từ 1,5 điểm ảnh tới R − 1,2) và vùng xa hẳn dải viền (quá R + 2,5)
-      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (inS(x, y)) continue; const d = dist(x, y); if (d >= 1.5 && d <= R - 1.2) band.push([x, y]); else if (d > R + 2.5) farPts.push([x, y]); }
-      // khớp vị trí: trình duyệt làm tròn chỗ đặt ô hình (về điểm ảnh CSS khi mật độ là giả lập, về điểm ảnh thật khi chạy LARGS) nên dò lệch ±2 điểm ảnh, lấy chỗ dải viền trùng màu viền nhiều nhất
-      let reg = [0, 0], best = -1;
-      for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) { let h = 0; for (const [x, y] of band) if (inkAt(x + ox, y + oy)) h++; if (h > best || (h === best && Math.abs(ox) + Math.abs(oy) < Math.abs(reg[0]) + Math.abs(reg[1]))) { best = h; reg = [ox, oy]; } }
-      const [ox, oy] = reg, isInk = (x, y) => inkAt(x + ox, y + oy), dark = (x, y) => { if (!ok(x + ox, y + oy)) return false; const [a, c, d] = raw(x + ox, y + oy); return .299 * a + .587 * c + .114 * d < 150; };
-      const near = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isInk(x + dx, y + dy)) return true; return false; };
-      const coreHit = band.filter(([x, y]) => near(x, y)).length, stray = farPts.filter(([x, y]) => dark(x, y)).length;
-      // điểm biên của dáng hình quay về hướng nào thì đi ra theo hướng đó tối đa R + 2 điểm ảnh: phải gặp màu viền
-      const reach = Math.ceil(R + 2), dir = { up: [0, 0], down: [0, 0], left: [0, 0], right: [0, 0] };
-      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (inS(x, y)) for (const [name, dx, dy] of [["up", 0, -1], ["down", 0, 1], ["left", -1, 0], ["right", 1, 0]]) if (!inS(x + dx, y + dy) && inRoi(x + dx * reach, y + dy * reach) && !inS(x + dx * reach, y + dy * reach)) { dir[name][0]++; for (let k = 1; k <= reach; k++) if (isInk(x + dx * k, y + dy * k)) { dir[name][1]++; break; } }
-      // viền trên của viên thuốc: dò hàng điểm ảnh của nó ở đoạn bên phải hình (±3 điểm ảnh quanh chỗ danh nghĩa); trên hàng ấy, đoạn nằm sau lưng hình (lùi vào trong dáng hình 4 điểm ảnh) không được thấy viền
-      const ny = Math.floor((r.top - clip.y + bw / 2) * dsf), ox0 = Math.ceil(fx + bs) + 2, ox1 = Math.floor((r.right - clip.x - r.height / 2) * dsf); let ly = ny, open = Math.max(0, ox1 - ox0), openInk = -1;
-      for (let yy = ny - 3; yy <= ny + 3; yy++) { let h = 0; for (let x = ox0; x < ox1; x++) if (inkAt(x, yy)) h++; if (h > openInk || (h === openInk && Math.abs(yy - ny) < Math.abs(ly - ny))) { openInk = h; ly = yy; } }
-      let behind = 0, behindInk = 0; const sy = ly - oy;
-      for (let x = x0; x < x1; x++) if (inS(x, sy) && inS(x - 4, sy) && inS(x + 4, sy) && inS(x, sy - 4) && inS(x, sy + 4)) { behind++; if (inkAt(x + ox, ly)) behindInk++; }
-      return { act: b.dataset.act, cell: [col, rw], R: +R.toFixed(2), pill: bw, reg, core: band.length, cover: +(coreHit / Math.max(band.length, 1)).toFixed(3), far: farPts.length, stray, dir: Object.fromEntries(Object.entries(dir).map(([n, [a, h]]) => [n, a ? +(h / a).toFixed(2) : null])), dirN: Object.fromEntries(Object.entries(dir).map(([n, [a]]) => [n, a])), behind, behindInk: +(behindInk / Math.max(behind, 1)).toFixed(2), open, openInk: +(Math.max(openInk, 0) / Math.max(open, 1)).toFixed(2), row: ly - ny };
+      const sh = b.querySelector(".act-shape"), sv = b.querySelector("svg.i"), i = sv.getBoundingClientRect(), r = b.getBoundingClientRect(), pl = getComputedStyle(sh, "::after"), bw = parseFloat(pl.borderTopWidth);
+      const ink = pl.borderTopColor.match(/[\d.]+/g).map(Number), bg = pl.backgroundColor.match(/[\d.]+/g).map(Number), X = (v) => Math.round((v - clip.x) * dsf), Y = (v) => Math.round((v - clip.y) * dsf);
+      // hàng điểm ảnh của viền trên: dò ±3 điểm ảnh quanh chỗ danh nghĩa (trình duyệt làm tròn chỗ đặt nút), tính trên đoạn thẳng của mép nút
+      const x0 = X(r.left + r.height / 2 + 2), x1 = X(r.right - r.height / 2 - 2), ny = Math.floor((r.top - clip.y + bw / 2) * dsf); let ly = ny, best = -1;
+      for (let y = ny - 3; y <= ny + 3; y++) { let h = 0; for (let x = x0; x < x1; x++) if (ok(x, y) && like(at(x, y), ink, 26)) h++; if (h > best || (h === best && Math.abs(y - ny) < Math.abs(ly - ny))) { best = h; ly = y; } }
+      // dải ngay dưới viền (2 tới 6 px CSS dưới mép trên của nút, chữ của nút nằm thấp hơn), trong bề ngang ô hình: phải là nền nút
+      const ax0 = X(i.left), ax1 = X(i.right), uy0 = ly + Math.ceil((bw + 1) * dsf), uy1 = uy0 + Math.round(4 * dsf); let un = 0, uh = 0;
+      for (let y = uy0; y < uy1; y++) for (let x = ax0; x < ax1; x++) if (ok(x, y)) { un++; if (like(at(x, y), bg, 5)) uh++; }
+      // phần ló lên: đếm điểm ảnh nét mực ở cả phần ló, ở một phần năm trên cùng của nó (đỉnh đầu không bị cắt) và ở dải 4 px CSS sát trên viền nút (bé đứng sát mép nút, không lơ lửng)
+      const vy0 = Math.max(0, Y(i.top)), vy1 = ly - Math.ceil(bw * dsf / 2) - 1, vh = vy1 - vy0; let dark = 0, top = 0, flush = 0;
+      for (let y = vy0; y < vy1; y++) for (let x = ax0; x < ax1; x++) if (ok(x, y) && lum(at(x, y)) < 110) { dark++; if (y < vy0 + vh / 5) top++; if (y >= vy1 - Math.round(4 * dsf)) flush++; }
+      return { act: b.dataset.act, row: ly - ny, seg: x1 - x0, edge: +(Math.max(best, 0) / Math.max(1, x1 - x0)).toFixed(3), un, under: +(uh / Math.max(1, un)).toFixed(3), vh, dark, top, flush };
     });
   }, { b64, clip, dsf });
 };
@@ -475,27 +457,22 @@ async function secNarrow() {
       check(`Ôn tập ${width}px: hình trong nút Ôn tất cả có chỗ thở trên dưới đều nhau (≥ 4 px tới viền nút), không sát viền`, !!rv && rv.top >= 4 && rv.bottom >= 4 && Math.abs(rv.top - rv.bottom) <= 1, JSON.stringify(rv));
     }
     await tab(p, "agenda"); await p.waitForTimeout(250);
-    // hai nút đầu trang Lịch: viên thuốc trắng, chữ một dòng; hình to đứng ở đầu trái, chân chạm đáy nút, đầu ló lên khỏi mép trên (nguyên cả người, không bị cắt);
-    // đủ chỗ thì hai nút chung một hàng phủ kín bề ngang, màn hẹp thì xếp hai hàng. Phần vẽ của hình chiếm khoảng 14%–86% bề ngang ô hình.
-    // Có bảng hình: nút thật trong suốt, viên thuốc là .act-shape::after, viền ôm theo dáng hình là .act-shape::before (bóng của hình nở ra tám hướng). Không có bảng hình: nút thường.
+    // hai nút đầu trang Lịch: viên thuốc trắng, chữ một dòng canh giữa. Có bảng hình: mỗi nút có một bé núp sau lưng, ló người lên ở giữa mép trên (hai bé ló cao bằng nhau);
+    // nút thật trong suốt, viên thuốc là .act-shape::after vẽ đè lên phần hình nằm trong nút, nên viền nút chạy liền một nét phía trước bé. Không có bảng hình: nút thường, nét vẽ nhỏ bên trái.
     const at = await p.evaluate(() => { const row = document.querySelector("#v-agenda .act-row"); if (!row) return null; const rr = row.getBoundingClientRect(), strip = document.querySelector("#aStrip").getBoundingClientRect(), pics = document.documentElement.dataset.ic !== "svg", NONE = "rgba(0, 0, 0, 0)";
-      const pos = (v) => (v || "").split(",").map((l) => (l.match(/calc\([^)]*\)|-?[\d.]+%/g) || []).map((t) => { const m = t.match(/([+-])\s*([\d.]+)px/); return { pc: parseFloat((t.match(/(-?[\d.]+)%/) || [0, "0"])[1]), px: m ? (m[1] === "-" ? -1 : 1) * +m[2] : 0 }; }));
-      return { left: +rr.left.toFixed(1), right: +rr.right.toFixed(1), stripBottom: +strip.bottom.toFixed(1), wide: document.documentElement.scrollWidth - innerWidth, pics, items: [...row.querySelectorAll(".btn.act-chip")].map((b) => { const r = b.getBoundingClientRect(), cs = getComputedStyle(b), bw = parseFloat(cs.borderTopWidth), sh = b.querySelector(".act-shape"), sv = b.querySelector("svg.i"), svs = getComputedStyle(sv), i = sv.getBoundingClientRect(), t = b.querySelector(".act-t"), rg = document.createRange(); rg.selectNodeContents(t); const tr = rg.getBoundingClientRect(), lh = parseFloat(getComputedStyle(t).lineHeight);
-        const pl = pics ? getComputedStyle(sh, "::after") : cs, pbw = parseFloat(pl.borderTopWidth), sr = sh.getBoundingClientRect(), seen = (fx, fy) => { const e = document.elementFromPoint(i.left + i.width * fx, i.top + i.height * fy); return !!e && (e === sv || sv.contains(e)); };
-        let ring = null;
-        if (pics) { const decl = parseFloat(cs.getPropertyValue("--bw")), snap = Math.max(1, Math.floor(decl * devicePixelRatio + 1e-6)) / devicePixelRatio, q = getComputedStyle(sh, "::before"), ls = pos(q.maskPosition || q.webkitMaskPosition), base = pos(svs.backgroundPosition)[0] || [], offs = ls.map((l) => [l[0] ? l[0].px : NaN, l[1] ? l[1].px : NaN]), ang = offs.map(([dx, dy]) => Math.atan2(dy, dx) * 180 / Math.PI).sort((a, c) => a - c);
-          const clips = (q.maskClip || q.webkitMaskClip || "").split(",").map((v) => v.trim()), inset = (q.clipPath.match(/[\d.]+px/g) || []).map(parseFloat);
-          ring = { box: q.content !== "none" && q.display !== "none" && q.visibility === "visible" && +q.opacity === 1 && q.width === svs.width && q.height === svs.height && q.left === svs.left && q.bottom === svs.bottom, color: q.backgroundColor === pl.borderTopColor, n: (q.maskImage || q.webkitMaskImage || "").split("st/ic.webp").length - 1,
-            cell: ls.length === 8 && base.length === 2 && ls.every((l) => l.length === 2 && l[0].pc === base[0].pc && l[1].pc === base[1].pc), rad: offs.length === 8 && offs.every(([dx, dy]) => Math.abs(Math.hypot(dx, dy) - Math.hypot(...offs[0])) <= .02) && Math.abs(Math.hypot(...offs[0]) - snap) <= .2 && Math.hypot(...offs[0]) <= decl + .01, ang: ang.length === 8 && ang.every((v, k) => Math.abs((k ? v - ang[k - 1] : v + 360 - ang[7]) - 45) <= 3),
-            guard: /^inset\(/.test(q.clipPath) && inset.length === 2 && inset[0] === 0 && inset[1] >= decl && parseFloat(q.borderTopWidth) >= Math.hypot(...offs[0]) && clips.length === 8 && offs.every(([, dy], k) => (dy > .01) === (clips[k] === "padding-box")), raw: [q.width, q.left, q.bottom, q.clipPath, q.borderTopWidth, "r=" + Math.hypot(...offs[0]).toFixed(3), "viền nút=" + pbw, "dpr=" + devicePixelRatio].join(" | ") }; }
+      return { left: +rr.left.toFixed(1), right: +rr.right.toFixed(1), stripBottom: +strip.bottom.toFixed(1), wide: document.documentElement.scrollWidth - innerWidth, pics, items: [...row.querySelectorAll(".btn.act-chip")].map((b) => { const r = b.getBoundingClientRect(), cs = getComputedStyle(b), bw = parseFloat(cs.borderTopWidth), sh = b.querySelector(".act-shape"), sv = b.querySelector("svg.i"), i = sv.getBoundingClientRect(), t = b.querySelector(".act-t"), rg = document.createRange(); rg.selectNodeContents(t); const tr = rg.getBoundingClientRect(), lh = parseFloat(getComputedStyle(t).lineHeight);
+        const pl = pics ? getComputedStyle(sh, "::after") : cs, pbw = parseFloat(pl.borderTopWidth), sr = sh.getBoundingClientRect(), isPic = (e) => !!e && (e === sv || sv.contains(e)), mx = (i.left + i.right) / 2, up = r.top - i.top;
+        // phần ló lên (trên mép nút): bấm vào là trúng hình. Phần nằm sau nút (ngay dưới mép trên của nút): bấm vào là trúng nút chứ không trúng hình
+        const seen = [.12, .5, .88].every((f) => isPic(document.elementFromPoint(mx, i.top + up * f))), below = document.elementFromPoint(mx, r.top + Math.min(8, (i.bottom - r.top) / 2)), covered = !!below && !isPic(below) && b.contains(below);
         return { act: b.dataset.act, x: +r.left.toFixed(1), y: +r.top.toFixed(1), right: +r.right.toFixed(1), bottom: +r.bottom.toFixed(1), h: +r.height.toFixed(1), pill: parseFloat(pl.borderTopLeftRadius) >= r.height / 2 && pl.borderImageSource === "none", bg: pl.backgroundColor, line: pbw >= 1 && pbw <= 1.6 && pl.borderTopColor !== NONE && pl.boxShadow !== "none",
-          disp: getComputedStyle(sh).display, bare: cs.backgroundColor === NONE && bw === 0 && cs.boxShadow === "none", same: !pics || Math.max(Math.abs(sr.left - r.left), Math.abs(sr.top - r.top), Math.abs(sr.right - r.right), Math.abs(sr.bottom - r.bottom)) <= .05, ring,
-          clip: cs.overflow, ic: +i.width.toFixed(1), icSq: Math.abs(i.width - i.height) <= .5, icTop: +i.top.toFixed(1), up: +(r.top - i.top).toFixed(1), foot: +(r.bottom - pbw - i.bottom).toFixed(1), artLeft: +(i.left + i.width * .14 - r.left).toFixed(1), artToText: +(tr.left - (i.left + i.width * .86)).toFixed(1), icMidY: +((i.top + i.bottom) / 2 - (r.top + r.bottom) / 2).toFixed(1), icToText: +(tr.left - i.right).toFixed(1), seen: seen(.5, .1) && seen(.5, .5) && seen(.5, .9), lines: Math.round(tr.height / lh), txRight: +(r.right - pbw - tr.right).toFixed(1), fits: t.scrollWidth <= t.clientWidth && tr.left >= r.left + pbw - .5 && tr.right <= r.right - pbw + .5 }; }) }; });
-    { const it = at ? at.items : [], oneRow = width >= (at && at.pics ? 360 : 340), ok = (v, lo, hi) => v >= lo && v <= hi, near = (a, b) => Math.abs(a - b) <= .6; // nét vẽ dự phòng nhỏ hơn hình nên hai nút còn chung hàng được tới 340 px
+          disp: getComputedStyle(sh).display, bare: cs.backgroundColor === NONE && bw === 0 && cs.boxShadow === "none", same: !pics || Math.max(Math.abs(sr.left - r.left), Math.abs(sr.top - r.top), Math.abs(sr.right - r.right), Math.abs(sr.bottom - r.bottom)) <= .05, ring: pics ? getComputedStyle(sh, "::before").content : "",
+          clip: cs.overflow, ic: +i.width.toFixed(1), icSq: Math.abs(i.width - i.height) <= .5, icTop: +i.top.toFixed(1), up: +up.toFixed(1), hid: +(i.bottom - r.top).toFixed(1), foot: +(r.bottom - pbw - i.bottom).toFixed(1), mid: +(mx - (r.left + r.right) / 2).toFixed(1), artL: +(i.left + i.width * .14 - (r.left + r.height / 2)).toFixed(1), artR: +(r.right - r.height / 2 - (i.left + i.width * .86)).toFixed(1), seen, covered,
+          icMidY: +((i.top + i.bottom) / 2 - (r.top + r.bottom) / 2).toFixed(1), icToText: +(tr.left - i.right).toFixed(1), lines: Math.round(tr.height / lh), txLeft: +(tr.left - r.left - pbw).toFixed(1), txRight: +(r.right - pbw - tr.right).toFixed(1), fits: t.scrollWidth <= t.clientWidth && tr.left >= r.left + pbw - .5 && tr.right <= r.right - pbw + .5 }; }) }; });
+    { const it = at ? at.items : [], oneRow = width >= (at && at.pics ? 320 : 340), ok = (v, lo, hi) => v >= lo && v <= hi, near = (a, b) => Math.abs(a - b) <= .6; // có hình: bé đứng sau nút, chữ không phải nhường chỗ nên hai nút chung hàng ở mọi cỡ màn; nét vẽ dự phòng nằm trong nút nên dưới 340 px thì nút thứ hai xuống hàng
       check(`Lịch ${width}px: Đồng bộ Moodle và Lập kế hoạch là hai nút viên thuốc trắng có viền và bóng đáy, cao bằng nhau, chữ một dòng nằm gọn trong nút, trang không tràn ngang`, it.length === 2 && it[0].act === "moodle" && it[1].act === "plan" && it[0].h === it[1].h && at.wide <= 0 && it.every((x) => x.pill && x.bg === "rgb(255, 252, 253)" && x.line && x.same && x.lines === 1 && x.fits && x.txRight >= 9), JSON.stringify(at));
       if (at && at.pics) {
-        check(`Lịch ${width}px: hình của mỗi nút to hơn nút, đứng ở đầu trái: chân chạm đáy nút, đầu ló lên khỏi mép trên ít nhất 12 px, nguyên cả người không bị che hay cắt, không đè lên chữ`, it.length === 2 && it[0].ic === it[1].ic && it.every((x) => x.icSq && x.ic >= 56 && x.ic > x.h && x.up >= 12 && ok(x.foot, -1, 2) && x.clip === "visible" && x.seen && ok(x.artLeft, 0, 8) && x.artToText >= 4), JSON.stringify(at));
-        check(`Lịch ${width}px: viền nút ôm theo dáng hình: lớp viền nằm trùng ô hình, lấy đúng ô hình đó làm khuôn, cùng màu với viền nút, dày bằng viền nút sau khi trình duyệt làm tròn về điểm ảnh thật, nở đều tám hướng; nút thật trong suốt nên không có viền nào kẻ ngang qua hình; có chặn mép các ô hình bên cạnh`, it.length === 2 && it.every((x) => x.disp === "block" && x.bare && x.ring && x.ring.box && x.ring.color && x.ring.n === 8 && x.ring.cell && x.ring.rad && x.ring.ang && x.ring.guard), JSON.stringify(at));
+        check(`Lịch ${width}px: mỗi nút có một bé núp sau lưng, ló người lên ở giữa mép trên: hai bé ló cao bằng nhau (ít nhất 40 px), phần ló ra không bị che hay cắt và nằm trên đoạn thẳng của mép nút, phần còn lại nằm gọn sau nút`, it.length === 2 && Math.abs(it[0].up - it[1].up) <= .5 && it.every((x) => x.icSq && x.ic >= 64 && x.up >= 40 && x.hid >= 14 && x.foot >= 0 && Math.abs(x.mid) <= 1 && x.artL >= 0 && x.artR >= 0 && x.clip === "visible" && x.seen), JSON.stringify(at));
+        check(`Lịch ${width}px: nút vẫn là viên thuốc nguyên vẹn: viên thuốc vẽ đè lên phần hình nằm trong nút (bấm vào đó là trúng nút, không trúng hình), không còn lớp viền nào ôm quanh hình, chữ canh giữa nút`, it.length === 2 && it.every((x) => x.disp === "block" && x.bare && x.covered && x.ring === "none" && Math.abs(x.txLeft - x.txRight) <= 1.5), JSON.stringify(at));
       } else check(`Lịch ${width}px: bảng hình không tải được thì mỗi nút là nút viên thuốc thường, nét vẽ nhỏ bên trái nằm gọn giữa chiều cao nút, không đè lên chữ`, it.length === 2 && it.every((x) => x.disp === "contents" && !x.bare && x.icSq && ok(x.ic, 16, 22) && x.up < 0 && Math.abs(x.icMidY) <= 1 && x.icToText >= 5), JSON.stringify(at));
       check(`Lịch ${width}px: hai nút ${oneRow ? "chung một hàng, phủ kín bề ngang, cách nhau 6–8 px" : "xếp hai hàng (màn quá hẹp), mỗi nút trải hết bề ngang"}; hình ló lên không chạm dải ngày phía trên${oneRow ? "" : " và không chạm nút hàng trên"}`, it.length === 2 && near(it[0].x, at.left) && near(it[1].right, at.right) && it[0].icTop >= at.stripBottom + 5 && (oneRow ? near(it[0].y, it[1].y) && ok(it[1].x - it[0].right, 5.9, 8.1) : near(it[1].x, at.left) && near(it[0].right, at.right) && it[1].y >= it[0].bottom + 5.9 && it[1].icTop >= it[0].bottom + 5), JSON.stringify(at)); }
     if (width === 390) {
@@ -511,14 +488,14 @@ async function secNarrow() {
     check(`Biểu mẫu ${width}px: không tràn ngang`, (await overflow(p)) <= 0);
     await p.close();
   }
-  // viền ôm theo hình, đo trên ảnh chụp thật ở mật độ 3× (như màn điện thoại): 393 px (hình 68 px) và 360 px (hình 58 px, cỡ nhỏ nhất còn chung một hàng)
+  // bé núp sau nút, đo trên ảnh chụp thật ở mật độ 3× (như màn điện thoại): 393 px và 360 px
   if (PIC) for (const width of [393, 360]) {
     const p = await open({ seed: true, width, dsf: 3 });
     await tab(p, "agenda"); await p.waitForTimeout(350);
-    const rp = await ringProbe(p, 3).catch((e) => ({ err: String(e).slice(0, 300) })), ok = Array.isArray(rp) && rp.length === 2, sides = ["up", "down", "left", "right"];
-    check(`Lịch ${width}px (đo trên ảnh chụp, mật độ 3×): quanh phần hình ló lên khỏi nút có một dải viền liền, cùng màu viền nút, đủ cả phía trên, dưới, trái, phải của hình`, ok && rp.every((x) => x.core >= 80 && x.cover >= .9 && sides.every((s) => x.dirN[s] < 8 || x.dir[s] >= .9) && ["up", "left", "right"].every((s) => x.dirN[s] >= 8)), JSON.stringify(rp));
-    check(`Lịch ${width}px (đo trên ảnh chụp): ngoài dải viền ấy không có vệt tối nào quanh hình: không lộ khung vuông của ô hình, không dính mép hình ô bên cạnh trong bảng hình`, ok && rp.every((x) => x.far >= 500 && x.stray <= 2), JSON.stringify(rp));
-    check(`Lịch ${width}px (đo trên ảnh chụp): viền trên của nút chạy tới hình thì nhường cho viền quanh hình, không kẻ ngang qua người`, ok && rp.every((x) => x.behind >= 10 && x.behindInk <= .3 && x.open >= 10 && x.openInk >= .9), JSON.stringify(rp));
+    const pp = await peekProbe(p, 3).catch((e) => ({ err: String(e).slice(0, 300) })), ok = Array.isArray(pp) && pp.length === 2;
+    check(`Lịch ${width}px (đo trên ảnh chụp, mật độ 3×): viền trên của mỗi nút liền một nét suốt chiều ngang, chạy phía trước bé chứ không bị hình che hay làm đứt`, ok && pp.every((x) => x.seg >= 100 && x.edge >= .97), JSON.stringify(pp));
+    check(`Lịch ${width}px (đo trên ảnh chụp): ngay dưới viền, trong nút, chỉ có nền nút: không lộ phần thân của bé nằm sau nút`, ok && pp.every((x) => x.un >= 1500 && x.under >= .985), JSON.stringify(pp));
+    check(`Lịch ${width}px (đo trên ảnh chụp): phía trên nút thấy rõ bé, từ đỉnh đầu (không bị cắt) xuống tới sát mép nút (không lơ lửng phía trên nút)`, ok && pp.every((x) => x.vh >= 120 && x.dark >= 1500 && x.top >= 150 && x.flush >= 150), JSON.stringify(pp));
     await p.close();
   }
 }
