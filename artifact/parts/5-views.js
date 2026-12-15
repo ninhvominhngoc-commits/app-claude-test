@@ -231,8 +231,9 @@ function openAddEvent() {
 }
 async function openPlan() {
   const sample = await getSample(); if (!sample) return toast(NEED_CLAUDE);
-  const el = openSheet({ title: "Kế hoạch ôn thi", html: `<div class="md" id="planOut">${thinking("Đang lập kế hoạch…")}</div>` });
+  const el = openSheet({ title: "Kế hoạch ôn thi", html: `<div class="md" id="planOut">${waitHtml("Đang lập kế hoạch…")}</div>` });
   const out = $("#planOut", el);
+  const stopWait = runWait(out, [[6, "Đang xếp các mốc thi và hạn nộp…"], [15, "Đang chia việc theo từng ngày…"], [28, "Kế hoạch hơi dài, sắp xong rồi…"]]);
   const courses = state.courses.map((c) => `- ${c.title}${c.examContent ? " — programme : " + c.examContent : ""} (${(state.decks[c.id] || []).length} flashcards)`).join("\n") || "(aucun)";
   try {
     const r = await sample(`Tu es un coach de révision pour un·e étudiant·e vietnamien·ne en L1 EEA à Sorbonne Université. Réponds en vietnamien (garde les noms des matières en français).
@@ -240,9 +241,10 @@ Date du jour : ${todayISO()}.
 Échéances :\n${agendaText(state.agenda.filter((a) => !a.done && (!a.date || a.date >= todayISO())))}
 Cours importés :\n${courses}
 Fais un plan de révision réaliste jusqu'au dernier examen : sessions de 25-50 min, répétition espacée (J+1, J+3, J+7), priorités selon les dates et le programme. Markdown court, un tableau par semaine, ton motivant et un peu drôle.`,
-      { onText: ({ text }) => { if (out.isConnected) out.innerHTML = md(text); }, cache: false });
+      { onText: ({ text }) => { const html = md(text); if (out.isConnected && hasInk(html)) out.innerHTML = html; }, cache: false });
     if (out.isConnected) setMd(out, r.text);
   } catch (err) { if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
+  finally { stopWait(); }
 }
 
 // ================= màn Học (danh sách) =================

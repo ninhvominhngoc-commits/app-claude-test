@@ -405,7 +405,42 @@ details.card:not([open]) { row-gap: 0; }
 .md blockquote { border: 1.5px dashed var(--accent-chunk); border-radius: 16px 14px 18px 15px / 15px 18px 14px 16px; background: var(--t-butter); }
 .md h1, .md h2, .md h3, .md h4 { letter-spacing: 0; }
 .md mjx-container[display="true"] { background: var(--surface-2); border: 1.5px dashed var(--line); }
+/* --- nội dung không ngắt dòng được trong câu trả lời (dòng mã dài, bảng nhiều cột, công thức dài, chữ dính liền như đường dẫn) không được làm khung chứa nở rộng.
+   Lỗi cũ: .msg.a là lưới một cột tự co giãn, mà cột kiểu đó không bao giờ hẹp hơn phần "không ngắt được" nằm bên trong. Một dòng mã dài là đủ làm thẻ trắng
+   rộng hơn màn hình: cả trang trượt ngang được, còn thanh trên và ô nhập (chỉ rộng bằng màn) thì lệch sang một bên, chữ bị cắt mép.
+   Mặt sau thẻ nhớ, ô mẹo nhớ, đề luyện, bài mẫu (khối gập mở), kế hoạch, hướng dẫn và phần kiểm tra tin cũng dính đúng lỗi ấy.
+   Giữ cho khung không nở bằng hai lớp, lớp nào cũng tự đủ (đã thử gỡ từng lớp):
+   1. ô chữ có định dạng (.md) không "đòi" bề rộng nào từ nội dung của nó (contain: inline-size): khung bao quanh, dù là lưới hay hàng co giãn lồng mấy tầng,
+      chỉ rộng theo chỗ nó được cấp. Vì thế .md nằm trong hàng co giãn phải tự xin phần chỗ còn lại (ô mẹo nhớ: flex 1), không thì bề rộng bằng 0;
+   2. cho trình duyệt cũ chưa hiểu contain: inline-size: các lưới một cột có chứa .md khai rõ cột không rộng hơn khung (thẻ trả lời, mặt thẻ nhớ, thẻ gập mở),
+      ô mẹo nhớ và .md co lại được (min-width: 0).
+   Còn bên trong khung: chữ dài thì ngắt xuống dòng (overflow-wrap: anywhere); khối mã, bảng, công thức đứng riêng vốn đã tự cuộn ngang trong chính nó;
+   trong bảng thì giữ nguyên từng chữ (bảng rộng thì cuộn), không bẻ chữ thành từng mảnh cho vừa cột; công thức nằm trong dòng là một hình liền không ngắt được,
+   cái nào dài hơn cả dòng thì typeset() đổi thành khối tự cuộn (.mjx-wide). --- */
+.msg.a, details.card, .flash .face { grid-template-columns: minmax(0, 1fr); }
+.mnemo { min-width: 0; }
+.mnemo > .md { flex: 1 1 0; }
+.md { min-width: 0; overflow-wrap: anywhere; contain: inline-size; }
+.md table { overflow-wrap: normal; }
+.md mjx-container.mjx-wide { display: block; margin: .3em 0; }
+/* lưới an toàn cuối cùng: dù sau này có nội dung lạ nào rộng quá khổ thì trang cũng không trượt ngang. Đặt ở khung của từng trang (khung các thẻ chính và
+   các trang phủ kín màn), không đặt ở body: ở chế độ điện thoại, phần tràn khỏi body vẫn làm trình duyệt nới khung nhìn (đo được: màn 393px mà khung nhìn thành
+   916px, ô nhập trôi khỏi đáy màn, lăn ngang là trang trượt). Cắt ngay ở khung trang thì phần thừa không còn được tính vào bề rộng của trang nữa.
+   Dùng clip chứ không dùng hidden: khung trang không thành khung cuộn, nên thanh trên và ô nhập vẫn dính vào mép màn; chiều dọc để nguyên. */
+main.wrap, section.immersive { overflow-x: clip; }
 .typing i { background: var(--heart); }
+/* khối chờ một câu trả lời dài (trò chuyện, kế hoạch ôn thi, hướng dẫn): ba chấm + dòng trạng thái đậm hơn, số giây đã chờ nằm bên phải,
+   bên dưới là ba vạch giả chữ có ánh sáng lướt qua, để thẻ trắng không trông như bị trống trong lúc chờ */
+.wait { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 8px; }
+.wait .typing { min-width: 0; color: var(--ink-2); font-size: 14.5px; font-weight: 700; }
+.wait .typing i { flex: none; width: 8px; height: 8px; }
+.wait-t { min-width: 0; overflow-wrap: anywhere; }
+.wait-s { color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wait-sk { grid-column: 1 / -1; display: grid; gap: 8px; }
+.wait-sk i { display: block; height: 10px; border-radius: 6px; background: linear-gradient(100deg, var(--line) 30%, var(--surface-2) 50%, var(--line) 70%) 0 0 / 300% 100%; animation: wait-shine 1.8s linear infinite; }
+.wait-sk i:nth-child(2) { width: 86%; } .wait-sk i:nth-child(3) { width: 58%; }
+@keyframes wait-shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .wait-sk i { animation: none; } }
 
 /* --- thẻ ôn, lịch, thống kê, tiến độ --- */
 .flash .face { border: var(--bw) solid var(--outline); box-shadow: 0 3px 0 var(--chunk); border-radius: 28px 24px 30px 26px / 26px 30px 24px 28px; }

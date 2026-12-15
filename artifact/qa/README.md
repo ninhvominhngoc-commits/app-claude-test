@@ -18,6 +18,14 @@ Chạy toàn bộ kịch bản trên trang thật (thư viện thật, Claude v�
   viên thuốc vẽ đè lên phần hình nằm trong nút, không có lớp viền nào ôm quanh hình),
   rồi đo trên ảnh chụp ở mật độ 3× (393px và 360px): viền trên của nút liền một nét chạy phía trước bé, ngay dưới viền chỉ có nền nút, phía trên nút thấy rõ bé từ đỉnh đầu xuống sát mép.
   Không có bảng hình thì đó là hai nút viên thuốc thường với nét vẽ nhỏ.
+- câu trả lời của Claude (mục 21, sáu phần A–F):
+  - A, B: nội dung không ngắt dòng được (dòng mã dài, bảng nhiều cột, công thức dài đứng riêng hoặc nằm giữa dòng, đường dẫn và tên biến dính liền) ở mọi chỗ hiện chữ có định dạng
+    (trò chuyện kể cả cuộc trò chuyện cũ, thẻ nhớ và ô mẹo nhớ, đề luyện và bài mẫu, kế hoạch ôn thi, hướng dẫn, kiểm tra tin): khung chứa không nở, trang không tràn ngang,
+    khối rộng tự cuộn ngang bên trong thẻ, chữ tự ngắt dòng;
+  - C, E: khối chờ (ba chấm, dòng trạng thái đổi dần theo thời gian chờ, số giây, ba vạch giả chữ) giữ nguyên cho tới khi câu trả lời có chữ thật, kể cả khi app trả cả câu trả lời
+    một lượt sau vài chục giây; màn cảm ứng thì cất bàn phím khi gửi, máy tính thì giữ ô nhập;
+  - D: giữ chỗ đang đọc (câu trả lời dài dừng ở đầu thẻ ngay dưới thanh trên, câu ngắn thì thấy trọn phía trên ô nhập, người dùng tự kéo đi thì không kéo về);
+  - F: lưới an toàn (một khối lạ rộng 900px lọt vào trang thì khung nhìn vẫn rộng đúng bằng màn hình, thanh dính vẫn đúng chỗ, trang vẫn cuộn dọc, bảng trượt vẫn khoá trang nền).
 
 ```bash
 cd artifact/qa
@@ -26,11 +34,17 @@ npm install @fontsource/baloo-2@5.3.1 @fontsource/nunito@5.3.1 @fontsource/yesev
 node qa.cjs
 ```
 
-- `mock.js` giả lập `window.claude` (db, user, sample, Gmail) nên không tốn lượt Claude thật.
+- `mock.js` giả lập `window.claude` (db, user, sample, Gmail) nên không tốn lượt Claude thật. Câu trả lời giả chỉnh được qua `cfg` của `open()`:
+  `answer` (nội dung), `think` (số ms im lặng trước chữ đầu tiên), `oneShot` (cả câu trả lời tới một lượt, như app chưa phát chữ dần), `parts` + `gap` (tự chia mẩu và khoảng nghỉ giữa các mẩu),
+  `wideMd` (chèn thêm nội dung rộng vào đề luyện, bài mẫu và phần tóm tắt kiểm tra tin).
+- Đo tràn ngang bằng `window.__wide()` (khai trong `open()`), đừng dùng `scrollWidth - innerWidth`: ở chế độ điện thoại, trang tràn thì khung nhìn nở theo nên phép trừ ấy luôn ra 0;
+  và khung của từng trang cắt phần thừa (`overflow-x: clip`) nên phần thừa không còn tính vào bề rộng trang.
 - Bộ hình dán nhân vật (`st/*.webp`) không nằm trong kho mã (xem `../st-tools/README.md`), nên có hai cách chạy:
   - `node qa.cjs`: không có ảnh, app thử tải lại một lần rồi tự chuyển sang mèo vẽ nét và icon nét vẽ; bộ thử soát bản vẽ nét dự phòng;
   - `ST_DIR=/đường/dẫn/tới/st node qa.cjs`: phục vụ 16 hình dán và bảng icon `ic.webp` từ thư mục đó; bộ thử soát bản hình dán và icon hình.
-  Trước khi xuất bản nên chạy cả hai. `ONLY=19 node qa.cjs` chỉ chạy riêng phần nhân vật và icon, `ONLY=18` chỉ chạy riêng phần lịch, `ONLY=20` chỉ chạy riêng phần biểu mẫu ở màn hẹp.
+  Trước khi xuất bản nên chạy cả hai. `ONLY=19 node qa.cjs` chỉ chạy riêng phần nhân vật và icon, `ONLY=18` chỉ chạy riêng phần lịch, `ONLY=20` chỉ chạy riêng phần biểu mẫu ở màn hẹp,
+  `ONLY=21` chỉ chạy riêng phần câu trả lời của Claude (thêm `PART=A,C` để chỉ chạy vài phần trong sáu phần A–F).
+  `HTML_FILE=/đường/dẫn/tệp.html node qa.cjs` thử một bản dựng khác thay cho `../sorbonne-copilot.html` (ví dụ bản đã gỡ thử một chỗ sửa, để chắc bài thử bắt được).
   Thêm `BRAND_WORDS="từ1,từ2"` để soát rằng trang không ghi các từ ấy (tên bộ truyện, tên nhân vật gốc của bộ hình dán); danh sách không nằm trong kho mã.
 - Cả bộ chạy với đồng hồ giả bắt đầu lúc 14:00 thứ Năm 10/12/2026 (giờ Paris), nên kết quả không phụ thuộc lúc chạy.
   Thử giờ khác: `CLOCK=2026-12-10T22:20:00Z node qa.cjs` (ban đêm) hoặc `CLOCK=real node qa.cjs` (giờ thật).

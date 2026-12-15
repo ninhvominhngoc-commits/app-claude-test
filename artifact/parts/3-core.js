@@ -12,6 +12,22 @@ const NEED_CLAUDE = "Mở app trên claude.ai (đã đăng nhập) để dùng C
 const FEYN = "[EXPLICATION FEYNMAN] ";
 const icon = (n, cls = "") => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
 const thinking = (label = "") => `<span class="typing" role="status"><i></i><i></i><i></i>${label ? `<span>${esc(label)}</span>` : ""}</span>`;
+// khối chờ một câu trả lời dài: ba chấm nhún + dòng trạng thái + số giây đã chờ + ba vạch giả chữ.
+// Trên app chưa phát chữ dần được (onText chỉ gọi một lần, khi đã có trọn câu trả lời) thì suốt mấy chục giây chờ người dùng chỉ thấy đúng khối này:
+// nó phải trông rõ là "đang làm", không phải một ô trắng trơn với ba chấm bé xíu.
+const waitHtml = (label) => `<div class="wait"><span class="typing" role="status"><i></i><i></i><i></i><span class="wait-t">${esc(label)}</span></span><span class="wait-s" aria-hidden="true"></span><div class="wait-sk" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+// cho khối chờ trong host "sống": đổi dòng trạng thái theo các mốc [giây, chữ] tăng dần, đếm giây từ giây thứ 5. Trả về hàm dừng; tự dừng khi khối chờ đã bị thay bằng câu trả lời.
+function runWait(host, steps = []) {
+  const t0 = Date.now();
+  const id = setInterval(() => {
+    const w = host.isConnected ? $(".wait", host) : null;
+    if (!w) return clearInterval(id);
+    const s = Math.floor((Date.now() - t0) / 1000), step = steps.filter(([at]) => s >= at).pop(), t = $(".wait-t", w);
+    if (step && t.textContent !== step[1]) t.textContent = step[1];
+    $(".wait-s", w).textContent = s >= 5 ? `${s} giây` : "";
+  }, 1000);
+  return () => clearInterval(id);
+}
 function lsGet(k, d = "") { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
 // biểu tượng to trong ô tròn mềm cho màn trống và bảng thông báo (không dùng nhân vật)
@@ -66,8 +82,22 @@ function md(text) {
   return clean.replace(/@@M(\d+)@@/g, (_, i) => { const m = maths[+i]; return m.display ? `\\[${esc(m.tex)}\\]` : `\\(${esc(m.tex)}\\)`; })
     .replace(/<a /g, '<a target="_blank" rel="noopener" ');
 }
-function typeset(el) { if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([el]).catch(() => {}); }
-function setMd(el, text) { el.innerHTML = md(text); typeset(el); }
+// trả về một lời hứa: xong khi công thức đã dựng (chiều cao của khung đã ổn định). Chưa có MathJax thì xong ngay.
+function typeset(el) { return window.MathJax?.typesetPromise ? window.MathJax.typesetPromise([el]).then(() => fitMath(el)).catch(() => {}) : Promise.resolve(); }
+// công thức nằm trong dòng là một hình liền, không ngắt dòng được: cái nào dài hơn cả dòng chữ thì cho thành một khối tự cuộn ngang, không để thò ra ngoài khung
+function fitMath(el) {
+  for (const m of el.querySelectorAll('mjx-container:not([display="true"])')) {
+    m.classList.remove("mjx-wide");
+    let host = m.parentElement;
+    while (host && host !== el && /^(inline|contents)$/.test(getComputedStyle(host).display)) host = host.parentElement;
+    if (!host) continue;
+    const cs = getComputedStyle(host), room = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (room > 0 && m.getBoundingClientRect().width > room + .5) m.classList.add("mjx-wide");
+  }
+}
+function setMd(el, text) { el.innerHTML = md(text); return typeset(el); }
+// đoạn HTML đã có chữ thật để đọc chưa (mẩu đầu của câu trả lời có khi chỉ là "##" hay ">": dựng ra một tiêu đề hay ô trích rỗng, tức một thẻ trắng trơn)
+const hasInk = (html) => /\S/.test(html.replace(/<[^>]*>/g, ""));
 
 // ================= thông báo nhỏ & bảng trượt =================
 function toast(msg, ms = 3000) {

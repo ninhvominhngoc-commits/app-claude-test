@@ -211,7 +211,12 @@ function renderCourse() {
 }
 let chatAbort = null, feynOn = false;
 const nearBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
-const scrollToEnd = (smooth) => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth && !reduceMotion ? "smooth" : "auto" });
+// cuộn xuống cuối cuộc trò chuyện (và luôn về sát mép trái). Chỉ cuộn mượt khi quãng đường ngắn: lướt mượt qua nhiều màn nội dung trên điện thoại
+// làm trình duyệt vẽ không kịp, để lộ các mảng trắng chưa vẽ trước khi nội dung hiện ra.
+const scrollToEnd = (smooth) => {
+  const top = document.documentElement.scrollHeight, far = top - window.innerHeight - window.scrollY > window.innerHeight * 1.5;
+  window.scrollTo({ top, left: 0, behavior: smooth && !far && !reduceMotion ? "smooth" : "auto" });
+};
 function autoGrow() { const ta = $("#chatIn"); ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 160) + "px"; }
 function updateComposer() {
   const busy = !!chatAbort, c = curCourse();
@@ -252,14 +257,24 @@ async function send(text, { canned = false } = {}) {
   if (!chat.turns.length) box.innerHTML = "";
   box.insertAdjacentHTML("beforeend", userHtml(content));
   const uEl = box.lastElementChild;
-  box.insertAdjacentHTML("beforeend", tutorHtml(thinking("đang pha trà…")));
-  const aMd = box.lastElementChild.querySelector(".md");
+  box.insertAdjacentHTML("beforeend", tutorHtml(waitHtml("đang pha trà…")));
+  const aMsg = box.lastElementChild, aMd = aMsg.querySelector(".md");
+  // giữ câu trả lời trong tầm mắt mà không làm mất chỗ đang đọc. Còn vừa một màn: bám theo dòng cuối. Dài hơn một màn: dừng ở chỗ đầu thẻ nằm ngay dưới thanh trên
+  // (đọc từ đầu rồi tự kéo xuống), kể cả khi cả câu trả lời hiện ra một lượt: không nhảy xuống cuối một bài chưa đọc chữ nào.
+  const anchorY = () => window.scrollY + aMsg.getBoundingClientRect().top - $("#v-course .topbar").getBoundingClientRect().bottom - 10;
+  const follow = () => window.scrollTo({ top: Math.max(0, Math.min(document.documentElement.scrollHeight - window.innerHeight, anchorY())), left: 0, behavior: "auto" });
+  // đang "bám theo" khi trang ở cuối, hoặc đứng đúng chỗ đầu thẻ mà follow() vừa đặt. Người dùng tự kéo đi chỗ khác thì thôi, không kéo họ về.
+  const sticking = () => nearBottom() || Math.abs(window.scrollY - anchorY()) <= 2;
+  const [wf, wt] = rangeOf(c);
+  const stopWait = runWait(aMd, [[4, `đang lật ${wf === wt ? `trang ${wf}` : `trang ${wf}–${wt}`}…`], [10, "đang gom chuyện cho thật juicy…"], [20, "chuyện hơi dài, sắp kể rồi…"]]);
+  // trên điện thoại: cất bàn phím ngay khi gửi, để câu hỏi và khối chờ không bị bàn phím che mất (lúc đang trả lời cũng chưa gửi tiếp được)
+  if (!finePointer) $("#chatIn").blur();
   scrollToEnd(true);
   $("#chatIn").value = ""; autoGrow(); setFeyn(false);
   chatAbort = new AbortController(); updateComposer();
 
   const fixP = canned ? Promise.resolve(null) : grammarCheck(sample, text);
-  let answer = "", raf = 0;
+  let answer = "", raf = 0, stick = false, done = null;
   try {
   // đầu vào: chỉ dẫn + tài liệu nằm trong lượt đầu tiên còn giữ, rồi lịch sử gần nhất
   const pages = await loadCourseText(c);
@@ -279,17 +294,23 @@ async function send(text, { canned = false } = {}) {
   if (vi) input[input.length - 1] = { role: "user", content: input[input.length - 1].content + "\n\n(Réponds en vietnamien, termes techniques en français entre parenthèses.)" };
 
     const r = await sample(input, {
-      onText: ({ text: t }) => { answer = t; if (!raf) raf = requestAnimationFrame(() => { raf = 0; const stick = nearBottom(); aMd.innerHTML = md(answer); if (stick) scrollToEnd(); }); },
+      // giữ khối chờ cho tới khi câu trả lời có chữ thật để đọc: không thay nó bằng một thẻ rỗng
+      onText: ({ text: t }) => { answer = t; if (!raf) raf = requestAnimationFrame(() => { raf = 0; const html = md(answer); if (!hasInk(html)) return; const stick = sticking(); aMd.innerHTML = html; if (stick) follow(); }); },
       signal: chatAbort.signal, cache: false });
     cancelAnimationFrame(raf); raf = 0;
     answer = r.text;
-    setMd(aMd, answer + (r.truncated ? "\n\n_(Câu trả lời bị cắt ngắn. Thử chọn ít trang hơn.)_" : ""));
+    stick = sticking();
+    done = setMd(aMd, answer + (r.truncated ? "\n\n_(Câu trả lời bị cắt ngắn. Thử chọn ít trang hơn.)_" : ""));
   } catch (err) {
     cancelAnimationFrame(raf); raf = 0;
     if (err?.text) answer = err.text;
+    stick = sticking();
     aMd.innerHTML = (answer ? md(answer) : "") + (err?.code === "cancelled" ? `<p class="faint small">Đã dừng.</p>` : `<p class="err">${esc(sampleErr(err))}</p>`);
-    typeset(aMd);
-  } finally { chatAbort = null; updateComposer(); }
+    done = typeset(aMd);
+  } finally { stopWait(); chatAbort = null; updateComposer(); }
+  // đang bám theo thì chỉnh lại lần chót: dựng công thức xong thẻ đổi chiều cao, hàng gợi ý hiện lại làm ô nhập cao thêm, mấy dòng chót dễ bị che mất
+  const settle = () => { if (stick && aMd.isConnected && state.view === "course") follow(); };
+  settle(); done?.then(() => { stick = stick && sticking(); settle(); });
   const fix = await fixP;
   if (answer && state.courses.includes(c) && state.chats[c.id] === chat) {
     chat.turns.push({ role: "user", content, ...(fix ? { fix } : {}) }, { role: "assistant", content: answer });

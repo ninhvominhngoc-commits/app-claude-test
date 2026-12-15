@@ -31,13 +31,17 @@
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
   const plus = (n) => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const answer = cfg.answer || "## SCANDALE : la diode ne laisse passer que dans UN sens\n**Le thé** : Madame Diode joue la **videuse** du circuit [p. 2]. Le courant n'entre que si $V_D > 0{,}6\\,V$.\n\n**Les preuves** :\n\n$$I = I_s\\left(e^{V/V_T}-1\\right)$$\n\n- Sens passant : ça conduit\n- Sens bloqué : presque rien\n\n> **À retenir** : un seul sens, seuil $0{,}6\\,V$.\n\nÀ toi : re-raconte-moi ce potin ?";
+  const WIDE = cfg.wideMd || ""; // bài thử nội dung rộng: gắn thêm vào các chỗ Claude trả về chữ có định dạng (đề luyện, bài mẫu, tóm tắt tin)
   const wait = (ms, signal) => new Promise((res, rej) => { const t = setTimeout(res, ms); signal?.addEventListener("abort", () => { clearTimeout(t); rej({ code: "cancelled" }); }); });
   async function sample(input, opts = {}) {
     window.__calls.push({ kind: "sample", input: clone(input), opts: { cache: opts.cache, modelTier: opts.modelTier } });
     if (cfg.sampleFail) throw { code: cfg.sampleFail, message: "mock" };
     let acc = "";
     try {
-      for (const part of answer.match(/.{1,10}/gs)) { await wait(cfg.slow ? 120 : 12, opts.signal); acc += part; opts.onText?.({ text: acc, delta: part }); }
+      if (cfg.think) await wait(cfg.think, opts.signal); // Claude nghĩ một lúc rồi mới viết: trong lúc đó onText chưa được gọi lần nào
+      if (cfg.oneShot) { await wait(12, opts.signal); acc = answer; opts.onText?.({ text: acc, delta: acc }); } // app chưa phát chữ dần được: onText chỉ được gọi một lần, với trọn câu trả lời
+      else if (cfg.parts) { for (const part of cfg.parts) { await wait(cfg.gap || 300, opts.signal); acc += part; opts.onText?.({ text: acc, delta: part }); } return { text: acc, truncated: false }; } // bài thử tự chia mẩu: mẩu đầu chỉ có ký hiệu định dạng, chưa có chữ
+      else for (const part of answer.match(/.{1,10}/gs)) { await wait(cfg.slow ? 120 : 12, opts.signal); acc += part; opts.onText?.({ text: acc, delta: part }); }
     } catch (e) { throw { code: "cancelled", text: acc }; }
     return { text: answer, truncated: !!cfg.truncated };
   }
@@ -54,17 +58,17 @@
       { n: 1, title: "Diviseur de tension", points: "6 pts", topics: ["diviseur de tension"], statement: "Un générateur \\(E = 12\\,V\\) alimente \\(R_1 = 1\\,k\\Omega\\) et \\(R_2 = 2\\,k\\Omega\\) en série. Calculer \\(U_2\\)." },
       { n: 2, title: "Charge d'un condensateur", points: "8 pts", topics: ["RC"], statement: "On ferme l'interrupteur à t = 0. Établir \\(u_C(t)\\)." }, { title: "vide" } ],
       style: ["Énoncer la loi utilisée", "Expression littérale avant l'application numérique", "Unités et chiffres significatifs"] };
-    if (s.includes("Crée UN exercice NOUVEAU")) return { statement: "Un générateur \\(E = 9\\,V\\) alimente \\(R_1 = 3\\,k\\Omega\\) et \\(R_2 = 6\\,k\\Omega\\) en série. Exprimer puis calculer \\(U_2\\).",
+    if (s.includes("Crée UN exercice NOUVEAU")) return { statement: "Un générateur \\(E = 9\\,V\\) alimente \\(R_1 = 3\\,k\\Omega\\) et \\(R_2 = 6\\,k\\Omega\\) en série. Exprimer puis calculer \\(U_2\\)." + WIDE,
       rubric: [{ item: "Loi du diviseur de tension citée", points: 4 }, { item: "Expression littérale de U2", points: 6 }, { item: "Application numérique avec unité", points: 6 }, { item: "Phrase de conclusion", points: 4 }], tips_vi: ["Viết định luật trước khi thay số", "Luôn ghi đơn vị"] };
     if (s.includes("Tu corriges la copie")) return { score: 13.5, total: 20, criteria: [{ item: "Loi du diviseur de tension citée", got: 4, max: 4, comment_vi: "Tốt" }, { item: "Expression littérale de U2", got: 3, max: 6, comment_vi: "Thiếu bước biến đổi" }],
       errors: [{ wrong: "U2 = 6", right: "U2 = 6 V", why_vi: "Thiếu đơn vị" }, { wrong: "Pas de conclusion", right: "Conclusion : U2 = 6 V.", why_vi: "Giám khảo chờ câu kết luận" }],
-      model: "D'après la loi du diviseur de tension : \\(U_2 = E\\,\\frac{R_2}{R_1+R_2}\\). AN : \\(U_2 = 6\\,V\\).", advice_vi: "Khá lắm! Nhớ ghi đơn vị nhé." };
+      model: "D'après la loi du diviseur de tension : \\(U_2 = E\\,\\frac{R_2}{R_1+R_2}\\). AN : \\(U_2 = 6\\,V\\)." + WIDE, advice_vi: "Khá lắm! Nhớ ghi đơn vị nhé." };
     if (s.includes("mini-jeu de révision")) return { questions: [
       ...Array.from({ length: 6 }, (_, i) => ({ q: `QCM du cours n°${i + 1} : que vaut \\(U\\) ?`, options: ["Faux A", "Faux B", `Juste ${i + 1}`, "Faux C"], answer: 2, explain_vi: "Vì U = R·I." })),
       { q: "Sans options" }, { q: "Trop d'options", options: ["a", "b", "c", "d", "e"], answer: 0 } ] };
     if (s.includes("briefing")) return { verdict: cfg.verdict || "stay", headline_vi: "Campus bị chặn cả ngày, cours chuyển online.", points_vi: ["Blocus toàn bộ Jussieu", "Biểu tình 13h"], events: [{ type: "closure", title: "Blocus Jussieu", date: today }] };
     if (s.includes("pages de cours")) { const n = (opts.images?.length) || 1; return Array.from({ length: n }, (_, i) => `Page scannée ${i + 1} : loi d'Ohm $U = RI$`); }
-    if (s.includes("Analyse le contenu")) return { resume_vi: "Thông báo hoãn TD thứ Năm.", date_publication: "18/11", fiabilite: "rumeur", points_a_verifier: ["TD L1EE001 bị hoãn"], impact_vi: "Có thể không cần lên trường thứ Năm.", events: [{ type: "event", title: "TD reporté", date: plus(2) }] };
+    if (s.includes("Analyse le contenu")) return { resume_vi: "Thông báo hoãn TD thứ Năm." + WIDE, date_publication: "18/11", fiabilite: "rumeur", points_a_verifier: ["TD L1EE001 bị hoãn"], impact_vi: "Có thể không cần lên trường thứ Năm.", events: [{ type: "event", title: "TD reporté", date: plus(2) }] };
     return {};
   };
   sample.limits = async () => (cfg.noImages ? { maxPromptBytes: 262144 } : { maxPromptBytes: 262144, images: { maxCount: 5, maxInputBytes: 5e6, mediaTypes: ["image/png", "image/jpeg"] } });

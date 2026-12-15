@@ -221,20 +221,22 @@ $("#sdSeg").addEventListener("click", (e) => { const b = e.target.closest("[data
 // (đồng bộ lịch .ics: xem 15-cal.js)
 async function openGuide(id) {
   const a = state.agenda.find((x) => x.id === id); if (!a) return;
-  const el = openSheet({ title: "Hướng dẫn làm việc này", html: `<p class="small muted">${esc(a.title)}${a.date ? ` · ${esc(longDate(a.date))}${a.time ? " " + esc(a.time) : ""} (${esc(countdown(a.date))})` : ""}</p><div class="md" id="gdOut">${a.guide ? md(a.guide) : thinking("Claude đang chia nhỏ công việc…")}</div>
+  const el = openSheet({ title: "Hướng dẫn làm việc này", html: `<p class="small muted">${esc(a.title)}${a.date ? ` · ${esc(longDate(a.date))}${a.time ? " " + esc(a.time) : ""} (${esc(countdown(a.date))})` : ""}</p><div class="md" id="gdOut">${a.guide ? md(a.guide) : waitHtml("Claude đang chia nhỏ công việc…")}</div>
     <div class="two"><button class="btn" data-act="focus-open">${icon("play")} Tập trung làm luôn</button><button class="btn primary" data-act="ev-done" data-id="${esc(id)}">${a.done ? `${icon("x")} Đánh dấu chưa xong` : `${icon("check")} Đã xong`}</button></div>` });
   const out = $("#gdOut", el);
   if (a.guide) { typeset(out); return; }
   const sample = await getSample(); if (!sample) { out.innerHTML = `<p class="err">${esc(NEED_CLAUDE)}</p>`; return; }
+  const stopWait = runWait(out, [[6, "Đang xem việc này cần nộp gì…"], [15, "Đang ước lượng thời gian từng bước…"], [28, "Hướng dẫn hơi dài, sắp xong rồi…"]]);
   try {
     const r = await sample(`Tu aides un·e étudiant·e vietnamien·ne de L1 EEA (Sorbonne Université) à organiser son travail. Réponds en vietnamien (garde les termes officiels en français entre parenthèses).
 Tâche : ${a.title}${a.course ? ` — cours ${a.course}` : ""}${a.date ? ` — échéance ${a.date} ${a.time || ""}` : ""} (aujourd'hui : ${todayISO()}).
 Détails : ${a.details || a.to_submit || a.exam_content || "(aucun)"}
 Ses cours importés : ${state.courses.map((c) => c.title).join(", ") || "(aucun)"}
 Donne en Markdown court : 1) ce qu'il faut rendre ou faire concrètement, 2) les étapes avec un temps estimé (sessions de 25 à 45 min), 3) quand commencer pour finir sans stress, 4) les pièges de présentation à éviter si c'est un devoir ou un examen. N'invente pas de consignes : si une information manque, dis ce qu'il faut vérifier sur Moodle.`,
-      { onText: ({ text }) => { if (out.isConnected) out.innerHTML = md(text); }, cache: false });
+      { onText: ({ text }) => { const html = md(text); if (out.isConnected && hasInk(html)) out.innerHTML = html; }, cache: false });
     const cur = state.agenda.find((x) => x.id === id); // lịch có thể vừa được trộn lại từ máy khác trong lúc Claude viết
     if (cur) { cur.guide = r.text; touch(cur); saveAgenda(); }
     if (out.isConnected) setMd(out, r.text);
   } catch (err) { if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
+  finally { stopWait(); }
 }

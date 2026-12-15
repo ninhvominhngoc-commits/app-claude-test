@@ -3,7 +3,7 @@ const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path");
 const LIB = path.resolve(__dirname, "node_modules");
 const SHOTS = path.resolve(__dirname, "shots"); fs.mkdirSync(SHOTS, { recursive: true });
-const HTML = fs.readFileSync(path.join(__dirname, "..", "sorbonne-copilot.html"), "utf8");
+const HTML = fs.readFileSync(process.env.HTML_FILE || path.join(__dirname, "..", "sorbonne-copilot.html"), "utf8"); // HTML_FILE=<tệp>: thử một bản dựng khác
 const DOC = `<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>${HTML}</body></html>`;
 const ST_DIR = process.env.ST_DIR && fs.existsSync(process.env.ST_DIR) ? path.resolve(process.env.ST_DIR) : "";
 const PIC = !!ST_DIR; // có bộ hình dán nhân vật (thư mục st/): thử bản hình dán; không có: thử mèo vẽ nét dự phòng (app tự chuyển khi ảnh không tải được)
@@ -43,6 +43,10 @@ async function open({ scheme = "light", cfg = {}, width = 390, height = 844, see
   const t0 = clock ? new Date(clock) : SHIFT ? NOWD() : null; // đồng hồ giả trong trang (giờ vẫn trôi tự nhiên): theo giờ của cả bộ, hoặc giờ riêng của bài thử
   if (t0) await ctx.clock.install({ time: t0 });
   await ctx.addInitScript((c) => { sessionStorage.setItem("__cfg", JSON.stringify(c)); }, cfg);
+  // Bề ngang bị tràn (px), đo cho đúng trong hai trường hợp mà phép trừ quen thuộc (scrollWidth trừ innerWidth) bỏ sót:
+  // 1. ở chế độ điện thoại, trang tràn thì trình duyệt nới luôn khung nhìn, innerWidth lớn theo nên phép trừ ấy luôn ra 0 (phải so với clientWidth của thẻ gốc);
+  // 2. khung của từng trang (main.wrap, section.immersive) cắt phần thừa bằng overflow-x: clip nên phần thừa không còn tính vào bề rộng trang (phải hỏi chính khung ấy).
+  await ctx.addInitScript(() => { window.__wide = () => { const de = document.documentElement; return Math.max(de.scrollWidth - de.clientWidth, ...[...document.querySelectorAll("main.wrap, section.immersive")].filter((e) => e.getClientRects().length).map((e) => e.scrollWidth - e.clientWidth)); }; });
   await ctx.addInitScript({ path: path.join(__dirname, "mock.js") });
   // ở chế độ tối, trình xem artifact đặt data-theme="dark" và color-scheme: dark ngay trên thẻ gốc: bài thử "dark" làm y như vậy
   if (scheme === "dark") await ctx.addInitScript(() => {
@@ -157,7 +161,7 @@ const store = (p) => p.evaluate(() => Object.fromEntries([...window.__store]));
 const calls = (p) => p.evaluate(() => window.__calls);
 const tab = (p, v) => p.click(`.tab[data-v="${v}"]`);
 const sheetOpen = (p) => p.evaluate(() => !document.querySelector("#sheetRoot").hidden);
-async function overflow(p) { return p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); }
+async function overflow(p) { return p.evaluate(() => window.__wide()); }
 async function axe(p, label) {
   await p.addScriptTag({ path: path.join(LIB, "axe-core/axe.min.js") });
   const r = await p.evaluate(async () => { const res = await window.axe.run(document, { resultTypes: ["violations"], rules: { region: { enabled: false } } }); return res.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, sample: v.nodes.slice(0, 2).map((x) => x.target.join(" ") + " :: " + (x.failureSummary || "").split("\n")[1]) })); });
@@ -167,13 +171,14 @@ async function axe(p, label) {
 }
 
 // Chữ không được tràn khỏi khung chứa nó (phần tử gần nhất có viền hoặc nền), cũng không bị cắt cụt mà không có dấu "…".
-const spill = (p) => p.evaluate(() => {
+const spill = (p, extra = "") => p.evaluate((extra) => {
   const out = [];
   const name = (el) => (el.id ? "#" + el.id : el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""));
   const seen = (c) => c && c !== "transparent" && !/,\s*0\)$/.test(c);
   const boxed = (cs) => (parseFloat(cs.borderLeftWidth) > 0 && cs.borderLeftStyle !== "none" && seen(cs.borderLeftColor)) || seen(cs.backgroundColor) || cs.backgroundImage !== "none";
-  for (const el of document.querySelectorAll("#main *, .tabbar *, .topbar *, #sheetRoot *, #sleepGate *, #toast")) {
+  for (const el of document.querySelectorAll("#main *, .tabbar *, .topbar *, #sheetRoot *, #sleepGate *, #toast" + (extra ? ", " + extra : ""))) {
     if (el.closest("svg, [hidden], mjx-container, .sr-only")) continue;
+    if (el.closest("details:not([open])") && !el.closest("summary")) continue; // phần thân của khối gập đang đóng: không hiện ra, trình duyệt vẫn báo vị trí
     const texts = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
     if (!texts.length || !el.getClientRects().length) continue;
     const cs = getComputedStyle(el); if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
@@ -182,7 +187,7 @@ const spill = (p) => p.evaluate(() => {
       const s = getComputedStyle(a); box = a;
       if (/auto|scroll/.test(s.overflowX)) hs = true;
       if (/auto|scroll/.test(s.overflowY)) vs = true;
-      if (!clip && /hidden|clip/.test(s.overflowX)) clip = a;
+      if (!clip && /hidden|clip/.test(s.overflowX) && !a.matches("main.wrap, section.immersive")) clip = a; // khung trang chỉ cắt ngang để làm lưới an toàn: chữ thò khỏi nó vẫn tính là tràn
       if (boxed(s)) break;
     }
     const rg = document.createRange(); let L = Infinity, R = -Infinity, T = Infinity, B = -Infinity;
@@ -197,7 +202,7 @@ const spill = (p) => p.evaluate(() => {
     if (!vs && (T < b.top - em * 0.4 || B > b.bottom + em * 0.4)) out.push(`${name(el)} tràn dọc ${Math.round(Math.max(b.top - T, B - b.bottom))}px khỏi ${name(box)} ${said}`);
   }
   return [...new Set(out)].slice(0, 12);
-});
+}, extra);
 // Bảng màu mệnh Hỏa: không dùng màu đen, không dùng xanh nước biển (chữ, nền, viền, nét vẽ SVG, dải màu).
 const palette = (p) => p.evaluate(() => {
   const bad = new Map();
@@ -460,7 +465,7 @@ async function secNarrow() {
     // hai nút đầu trang Lịch: viên thuốc trắng, chữ một dòng canh giữa. Có bảng hình: mỗi nút có một bé núp sau lưng, ló người lên ở giữa mép trên (hai bé ló cao bằng nhau);
     // nút thật trong suốt, viên thuốc là .act-shape::after vẽ đè lên phần hình nằm trong nút, nên viền nút chạy liền một nét phía trước bé. Không có bảng hình: nút thường, nét vẽ nhỏ bên trái.
     const at = await p.evaluate(() => { const row = document.querySelector("#v-agenda .act-row"); if (!row) return null; const rr = row.getBoundingClientRect(), strip = document.querySelector("#aStrip").getBoundingClientRect(), pics = document.documentElement.dataset.ic !== "svg", NONE = "rgba(0, 0, 0, 0)";
-      return { left: +rr.left.toFixed(1), right: +rr.right.toFixed(1), stripBottom: +strip.bottom.toFixed(1), wide: document.documentElement.scrollWidth - innerWidth, pics, items: [...row.querySelectorAll(".btn.act-chip")].map((b) => { const r = b.getBoundingClientRect(), cs = getComputedStyle(b), bw = parseFloat(cs.borderTopWidth), sh = b.querySelector(".act-shape"), sv = b.querySelector("svg.i"), i = sv.getBoundingClientRect(), t = b.querySelector(".act-t"), rg = document.createRange(); rg.selectNodeContents(t); const tr = rg.getBoundingClientRect(), lh = parseFloat(getComputedStyle(t).lineHeight);
+      return { left: +rr.left.toFixed(1), right: +rr.right.toFixed(1), stripBottom: +strip.bottom.toFixed(1), wide: window.__wide(), pics, items: [...row.querySelectorAll(".btn.act-chip")].map((b) => { const r = b.getBoundingClientRect(), cs = getComputedStyle(b), bw = parseFloat(cs.borderTopWidth), sh = b.querySelector(".act-shape"), sv = b.querySelector("svg.i"), i = sv.getBoundingClientRect(), t = b.querySelector(".act-t"), rg = document.createRange(); rg.selectNodeContents(t); const tr = rg.getBoundingClientRect(), lh = parseFloat(getComputedStyle(t).lineHeight);
         const pl = pics ? getComputedStyle(sh, "::after") : cs, pbw = parseFloat(pl.borderTopWidth), sr = sh.getBoundingClientRect(), isPic = (e) => !!e && (e === sv || sv.contains(e)), mx = (i.left + i.right) / 2, up = r.top - i.top;
         // phần ló lên (trên mép nút): bấm vào là trúng hình. Phần nằm sau nút (ngay dưới mép trên của nút): bấm vào là trúng nút chứ không trúng hình
         const seen = [.12, .5, .88].every((f) => isPic(document.elementFromPoint(mx, i.top + up * f))), below = document.elementFromPoint(mx, r.top + Math.min(8, (i.bottom - r.top) / 2)), covered = !!below && !isPic(below) && b.contains(below);
@@ -500,6 +505,281 @@ async function secNarrow() {
   }
 }
 
+// ---------- 21. Câu trả lời của Claude: nội dung rộng không làm khung nở, khối chờ rõ ràng, giữ chỗ đang đọc ----------
+// Lỗi từng gặp trên iPhone: một dòng mã dài trong câu trả lời làm thẻ trắng rộng hơn màn hình, cả trang trượt ngang, thanh trên và ô nhập lệch sang một bên;
+// và trong lúc chờ (app điện thoại có khi trả cả câu trả lời một lượt sau vài chục giây) thẻ trả lời trông như trống trơn.
+async function sec21() {
+  const CODE = "```python\ncarres_pairs = [x ** 2 for x in range(10) if x % 2 == 0]  # compréhension avec filtre\n```";
+  const TABLE = "| Thao tác | Cú pháp | Kết quả | Có sửa tại chỗ không | Ghi chú thêm |\n|---|---|---|---|---|\n| Thêm cuối | `l.append(x)` | `None` | Có | `l = l.append(x)` là bẫy |";
+  const FORM = "S_n = \\sum_{k=0}^{n} \\left( a_k \\cos(k\\omega t) + b_k \\sin(k\\omega t) \\right) + \\frac{1}{T}\\int_0^T f(t)\\,e^{-j 2\\pi n t / T}\\,dt + \\varepsilon_n(t)";
+  const LONGW = "https://moodle.example/mod/resource/view.php?id=123456&redirect=1&une_variable_avec_un_nom_vraiment_tres_long=1 và `une_variable_avec_un_nom_vraiment_tres_tres_long_pour_voir_si_ca_deborde_ou_pas`";
+  const HEAD = "## Danh sách bị bóc phốt\n\n**Trà đây**: cô Danh sách dễ tính cực, đổi người ở vị trí nào cũng được.\n\n";
+  // [câu trả lời, khối phải tự cuộn ngang bên trong thẻ (null: không có khối nào, chữ phải tự ngắt dòng)]
+  const KINDS = {
+    "dòng mã dài": [HEAD + CODE + "\n\nHết.", "pre"],
+    "bảng nhiều cột": [HEAD + TABLE + "\n\nHết.", "table"],
+    "công thức dài đứng riêng": [HEAD + `$$${FORM}$$\n\nHết.`, 'mjx-container[display="true"]'],
+    "công thức dài nằm giữa dòng chữ": [HEAD + `Ta có $${FORM}$ nên xong.`, "mjx-container.mjx-wide"],
+    "đường dẫn và tên biến dính liền": [HEAD + `Xem ${LONGW}.`, null],
+  };
+  const WIDE = `\n\n**Bằng chứng**:\n\n${CODE}\n\n${TABLE}\n\n$$${FORM}$$\n\nTa có $${FORM}$ nên xong. Xem ${LONGW}.`;
+  const INLINE = ` Ta có $${FORM}$ nên xong. Xem ${LONGW}.`;
+  const LONG = "## Danh sách bị bóc phốt: cô nàng dễ tính cho sửa lung tung\n\n**Trà đây**: cô Danh sách là họ hàng của cô Chuỗi (chaîne), cũng xếp hàng theo thứ tự. Nhưng khác với cô Chuỗi lạnh lùng, cô này dễ tính cực: đổi người ở vị trí nào cũng được, muốn thêm người vào cuối hàng (`append`) cũng được.\n\n**Bằng chứng**: một danh sách (liste, kiểu `list`) là một dãy phần tử có thứ tự, truy cập theo chỉ số (indice) từ 0 [p. 2]. Công thức: $u_n = u_0 + n r$ và\n\n$$S_n = \\sum_{k=0}^{n} u_k = \\frac{(n+1)(u_0+u_n)}{2}$$\n\n- Ý một: thêm cuối\n- Ý hai: sửa tại chỗ\n- Ý ba: cắt lát\n\n> **Chốt**: hai cái tên cùng chỉ một danh sách.\n\nTới lượt bạn: kể lại drama này bằng lời của bạn nhé?";
+  // đo một ô chữ có định dạng (.md): trang có tràn không, ô có nằm gọn trong khung chứa không, có khung bao nào bị đẩy cuộn ngang không,
+  // khối rộng (mã, bảng, công thức) có nằm trong ô không, chữ thường và công thức trong dòng có lòi ra ngoài không
+  const geom = (p, sel) => p.evaluate((sel) => {
+    const all = [...document.querySelectorAll(sel)], md = all[all.length - 1]; if (!md) return null;
+    const de = document.documentElement, r = md.getBoundingClientRect(), par = md.parentElement.getBoundingClientRect();
+    const name = (el) => (el.id ? "#" + el.id : el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : ""));
+    const anc = []; for (let a = md.parentElement; a && a !== document.body; a = a.parentElement) { const d = a.scrollWidth - a.clientWidth; if (d > 1 && getComputedStyle(a).display !== "inline") anc.push(name(a) + ":" + d); }
+    const blocks = [...md.querySelectorAll('pre, table, mjx-container[display="true"], mjx-container.mjx-wide')].map((b) => { const q = b.getBoundingClientRect(); return { t: name(b), in: q.left >= r.left - .6 && q.right <= r.right + .6, scroll: b.scrollWidth - b.clientWidth, ox: getComputedStyle(b).overflowX }; });
+    const textOut = [], tw = document.createTreeWalker(md, NodeFilter.SHOW_TEXT), rg = document.createRange();
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.textContent.trim() || n.parentElement.closest("pre, table, mjx-container")) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width && (q.right > r.right + 1 || q.left < r.left - 1)) { textOut.push(n.textContent.trim().slice(0, 24)); break; } }
+    const inlOut = [...md.querySelectorAll('mjx-container:not([display="true"]):not(.mjx-wide)')].filter((m) => { if (m.closest("table")) return false; const q = m.getBoundingClientRect(); return q.right > r.right + 1 || q.left < r.left - 1; }).length;
+    return { over: window.__wide(), sx: Math.round(scrollX), md: [Math.round(r.left), Math.round(r.right), Math.round(r.width)], inPar: r.left >= par.left - .6 && r.right <= par.right + .6, anc, blocks, textOut: textOut.slice(0, 4), inlOut, mjx: md.querySelectorAll("mjx-container").length };
+  }, sel);
+  const fine = (g, min = 150) => !!g && g.over <= 0 && g.sx === 0 && g.inPar && !g.anc.length && !g.textOut.length && !g.inlOut && g.blocks.every((b) => b.in) && g.md[2] >= min;
+  const put = async (p, path, data) => { await p.evaluate(([path, data]) => window.__remote(path, data), [path, data]); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(700); await catReady(p); };
+  const openChat = async (o = {}, turns = null) => {
+    const p = await open({ seed: true, ...o });
+    if (turns) await put(p, "data/users/u1/chat-c1", { turns });
+    await tab(p, "study"); await p.click(".course-card"); await p.waitForTimeout(350);
+    return p;
+  };
+  const ask = async (p, q = "Kể về danh sách đi") => { await p.fill("#chatIn", q); await p.click("#sendBtn"); };
+  const idle = (p) => p.waitForSelector("#sendBtn:not([hidden])", { timeout: 20000 });
+  const lastA = "#thread .msg.a:last-child .md";
+  // vị trí thẻ trả lời cuối so với thanh trên và ô nhập
+  const place = (p) => p.evaluate(() => {
+    const a = [...document.querySelectorAll("#thread .msg.a")].pop(), r = a.getBoundingClientRect(), t = document.querySelector("#v-course .topbar").getBoundingClientRect(), c = document.querySelector("#v-course .composer").getBoundingClientRect(), h = a.querySelector(".md h2")?.getBoundingClientRect(), de = document.documentElement, sg = document.querySelector("#suggest");
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), tall: r.height > c.top - t.bottom, tb: Math.round(t.bottom), tt: Math.round(t.top), tl: Math.round(t.left), tw: Math.round(t.width), ct: Math.round(c.top), cb: Math.round(c.bottom), cl: Math.round(c.left), cw: Math.round(c.width), iw: innerWidth, ih: innerHeight,
+      h2: h ? [Math.round(h.top), Math.round(h.bottom)] : null, y: Math.round(scrollY), end: Math.round(de.scrollHeight - innerHeight), sx: Math.round(scrollX), sg: !sg.hidden && sg.getBoundingClientRect().bottom <= innerHeight + 1, wait: !!a.querySelector(".wait"), text: a.querySelector(".md").innerText.trim().length };
+  });
+  const SMALL = [{ role: "user", content: "Bonjour" }, { role: "assistant", content: "Salut ! **Prêt** ?" }];
+  const MANY = Array.from({ length: 5 }, (_, i) => [{ role: "user", content: `Câu hỏi số ${i + 1} về danh sách` }, { role: "assistant", content: `**Trà đây** số ${i + 1}: cô Danh sách cho sửa tại chỗ, cô Chuỗi thì không. Nhớ nhé, chỉ số bắt đầu từ 0.` }]).flat();
+
+  // PART=A,C… (kèm ONLY=21): chỉ chạy vài phần của mục này cho nhanh; không đặt thì chạy cả sáu phần
+  const part = (x) => !process.env.PART || process.env.PART.split(",").includes(x);
+
+  // --- A. Trang trò chuyện: từng loại nội dung không ngắt dòng được ---
+  if (part("A")) {
+    for (const [label, [answer, wideSel]] of Object.entries(KINDS)) {
+      const p = await openChat({ width: 393, cfg: { answer } });
+      await ask(p); await idle(p); await p.waitForTimeout(900);
+      const g = await geom(p, lastA), b = await place(p);
+      check(`Trò chuyện 393px, câu trả lời có ${label}: trang không tràn ngang, thẻ trả lời nằm gọn trong màn, thanh trên và ô nhập vẫn phủ hết bề ngang`, fine(g) && g.md[0] >= 15 && g.md[1] <= 378 && b.iw === 393 && b.tl === 0 && b.tw === b.iw && b.cl === 0 && b.cw === b.iw, JSON.stringify({ g, b }));
+      if (wideSel) {
+        const sc = await p.$$eval(`${lastA} ${wideSel}`, (els) => els.map((e) => { const room = e.scrollWidth - e.clientWidth; e.scrollLeft = 60; const moved = e.scrollLeft; e.scrollLeft = 0; return { room, ox: getComputedStyle(e).overflowX, moved }; }));
+        check(`Trò chuyện 393px, ${label}: phần rộng hơn thẻ tự cuộn ngang ngay bên trong thẻ (kéo ngang xem tiếp được)`, sc.length >= 1 && sc.every((s) => s.room > 20 && s.ox === "auto" && s.moved >= 50), JSON.stringify(sc));
+      } else {
+        check(`Trò chuyện 393px, ${label}: chữ tự ngắt xuống dòng, không cần cuộn ngang ở đâu cả`, g.blocks.every((x) => x.scroll <= 1) && (await p.$eval(lastA, (e) => e.scrollWidth - e.clientWidth)) <= 1, JSON.stringify(g));
+      }
+      if (label === "dòng mã dài") { const sp = await spill(p, "#v-course *"); check("Chữ trò chuyện khi câu trả lời có dòng mã dài: không tràn khỏi khung, không bị cắt", !sp.length, sp.join(" ; ")); }
+      await p.close();
+    }
+    {
+      const p = await openChat({ width: 320, height: 640, cfg: { answer: HEAD.trim() + WIDE } });
+      await ask(p); await idle(p); await p.waitForTimeout(900);
+      const g = await geom(p, lastA), b = await place(p);
+      check("Trò chuyện 320px, câu trả lời có đủ mã dài, bảng rộng, công thức dài, chữ dính liền: trang không tràn ngang, mọi khối nằm trong thẻ", fine(g, 120) && g.blocks.length >= 4 && b.iw === 320 && b.tl === 0 && b.tw === b.iw && b.cw === b.iw, JSON.stringify({ g, b }));
+      await p.close();
+    }
+    // lịch sử cũ (dựng lại cả cuộc trò chuyện khi mở môn học)
+    {
+      const p = await openChat({ width: 393 }, [{ role: "user", content: "Bonjour" }, { role: "assistant", content: "## Chuyện cũ" + WIDE }, { role: "user", content: "Encore" }, { role: "assistant", content: "Câu trả lời thứ hai." + INLINE }]);
+      await p.waitForTimeout(900);
+      const n = await p.$$eval("#thread .msg.a .md", (a) => a.length), gs = [];
+      for (let i = 0; i < n; i++) { await p.evaluate((i) => document.querySelectorAll("#thread .msg.a .md").forEach((e, j) => e.toggleAttribute("data-probe", j === i)), i); gs.push(await geom(p, "#thread .md[data-probe]")); }
+      check("Trò chuyện: mở lại cuộc trò chuyện cũ có nội dung rộng thì trang cũng không tràn ngang, công thức dài giữa dòng thành khối tự cuộn", n === 2 && gs.every((g) => fine(g)) && gs[1].blocks.some((x) => /mjx-container/.test(x.t) && x.scroll > 20), JSON.stringify(gs));
+      await p.close();
+    }
+  }
+
+  // --- B. Các chỗ khác cũng hiện chữ có định dạng của Claude ---
+  if (part("B")) {
+    {
+      const p = await open({ width: 393, seed: true });
+      const today = await p.evaluate(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date()));
+      await put(p, "data/users/u1/deck-francais", { cards: [{ id: "k1", front: "Giải thích `une_variable_avec_un_nom_vraiment_tres_tres_long_pour_voir_si_ca_deborde` và $" + FORM + "$", back: "**je ne comprends pas**" + WIDE, mnemonic: "sandwich." + INLINE, ef: 2.5, interval: 0, reps: 0, lapses: 0, due: today }] });
+      await tab(p, "review"); await p.click('#rList [data-act="review-all"]'); await p.waitForTimeout(900);
+      const f = await geom(p, "#sFront");
+      check("Thẻ nhớ, mặt trước có tên biến dài và công thức dài: trang không tràn ngang, chữ nằm trong thẻ", fine(f), JSON.stringify(f));
+      await p.click("#flash"); await p.waitForTimeout(900);
+      const bk = await geom(p, "#sBack"), mn = await geom(p, "#sMnemo .md");
+      check("Thẻ nhớ, mặt sau có mã dài, bảng rộng, công thức dài: trang không tràn ngang, mọi khối nằm trong thẻ", fine(bk) && bk.blocks.length >= 4, JSON.stringify(bk));
+      check("Thẻ nhớ, ô mẹo nhớ có công thức dài và chữ dính liền: nằm gọn trong ô vàng, chữ vẫn đủ rộng để đọc", fine(mn, 180) && mn.blocks.some((x) => x.scroll > 20), JSON.stringify(mn));
+      { const sp = await spill(p, "#v-session *"); check("Chữ thẻ nhớ có nội dung rộng: không tràn khỏi khung, không bị cắt", !sp.length, sp.join(" ; ")); }
+      await p.close();
+    }
+    {
+      const p = await open({ width: 393, seed: true, cfg: { wideMd: WIDE } });
+      await tab(p, "study"); await p.click('#sdSeg [data-sseg="exams"]'); await p.click('#sList [data-act="add-exam"]');
+      await p.setInputFiles("#aeF", { name: "partiel-2024.txt", mimeType: "text/plain", buffer: Buffer.from("Exercice 1. Diviseur de tension\nExercice 2. Circuit RC") });
+      await p.click("#aeGo"); await p.waitForTimeout(600);
+      await p.click('#sList [data-act="ex-pick"]'); await p.click('#sheetRoot [data-act="ex-go"][data-n="0"]');
+      await p.waitForSelector("#drStatement", { timeout: 6000 }); await p.waitForTimeout(900);
+      const st = await geom(p, "#drStatement");
+      check("Luyện đề, đề bài có nội dung rộng: trang không tràn ngang, mọi khối nằm trong thẻ", fine(st) && st.blocks.length >= 4, JSON.stringify(st));
+      await p.fill("#drAns", "U2 = E R2/(R1+R2) = 6"); await p.click("#drSubmit"); await p.waitForSelector("#drModel", { timeout: 6000 }); await p.waitForTimeout(900);
+      const mo = await geom(p, "#drModel");
+      check("Luyện đề, bài mẫu (khối gập mở) có nội dung rộng: trang không tràn ngang, mọi khối nằm trong thẻ", fine(mo) && mo.blocks.length >= 4, JSON.stringify(mo));
+      await p.close();
+    }
+    for (const [label, sel, go] of [["Kế hoạch ôn thi", "#planOut", async (p) => { await tab(p, "agenda"); await p.click('[data-act="plan"]'); }], ["Hướng dẫn làm việc", "#gdOut", (p) => p.click('#hNow [data-act="ev-guide"]')]]) {
+      const p = await open({ width: 393, seed: true, cfg: { answer: "## " + label + WIDE } });
+      await go(p); await p.waitForSelector(`${sel} pre`, { timeout: 8000 }); await p.waitForTimeout(2200);
+      const g = await geom(p, sel);
+      check(`${label} có nội dung rộng: bảng trượt không bị đẩy cuộn ngang, mọi khối nằm trong bảng`, fine(g) && g.blocks.length >= 4, JSON.stringify(g));
+      await p.close();
+    }
+    {
+      const p = await open({ width: 393, seed: true, cfg: { wideMd: WIDE } });
+      await tab(p, "inbox"); await p.click('#iSeg button[data-seg="check"]');
+      await p.fill("#ckText", "TD reporté jeudi"); await p.click("#ckGo"); await p.waitForSelector("#ckOut .card .tag", { timeout: 6000 }); await p.waitForTimeout(900);
+      const g = await geom(p, "#ckOut .md");
+      check("Kiểm tra tin, phần tóm tắt có nội dung rộng: trang không tràn ngang, mọi khối nằm trong thẻ", fine(g) && g.blocks.length >= 4, JSON.stringify(g));
+      await p.close();
+    }
+  }
+
+  // --- C. Khối chờ câu trả lời ---
+  if (part("C")) {
+    {
+      const p = await openChat({ width: 393, height: 746, cfg: { think: 60000 } });
+      // gửi mà không để nút gửi nhận tiêu điểm: trên iPhone, chạm vào nút không lấy tiêu điểm khỏi ô nhập, nên app không tự cất thì bàn phím vẫn nổi
+      await p.fill("#chatIn", "Kể về danh sách đi"); await p.focus("#chatIn"); await p.evaluate(() => document.querySelector("#sendBtn").click()); await p.waitForTimeout(250);
+      const w = await p.evaluate(() => {
+        const a = [...document.querySelectorAll("#thread .msg.a")].pop(), md = a.querySelector(".md"), w = md.querySelector(".wait"), r = a.getBoundingClientRect(), c = document.querySelector("#v-course .composer").getBoundingClientRect(), u = [...document.querySelectorAll("#thread .msg.u")].pop().getBoundingClientRect(), t = document.querySelector("#v-course .topbar").getBoundingClientRect(), lab = w?.querySelector(".wait-t");
+        return { has: !!w, role: w?.querySelector(".typing")?.getAttribute("role"), label: lab?.textContent, fs: lab ? parseFloat(getComputedStyle(lab).fontSize) : 0, fw: lab ? +getComputedStyle(lab).fontWeight : 0, secs: w?.querySelector(".wait-s")?.textContent,
+          dots: w ? [...w.querySelectorAll(".typing > i")].map((i) => Math.round(i.getBoundingClientRect().width)) : [], bars: w ? [...w.querySelectorAll(".wait-sk i")].map((i) => { const q = i.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height), getComputedStyle(i).backgroundImage !== "none" ? 1 : 0]; }) : [],
+          h: Math.round(md.getBoundingClientRect().height), inView: r.bottom <= c.top + 1 && u.top >= t.bottom - 1, focus: document.activeElement?.id || "", val: document.querySelector("#chatIn").value, stop: !document.querySelector("#stopBtn").hidden, sx: Math.round(scrollX) };
+      });
+      check("Trò chuyện: vừa gửi là thẻ trả lời hiện khối chờ rõ ràng (ba chấm, dòng 'đang pha trà…' chữ đậm, ba vạch giả chữ dài ngắn khác nhau), không phải một thẻ trắng trơn", w.has && w.role === "status" && w.label === "đang pha trà…" && w.dots.length === 3 && w.dots.every((d) => d >= 8) && w.fs >= 14 && w.fw >= 700 && w.bars.length === 3 && w.bars.every((x) => x[1] >= 9 && x[2] === 1) && w.bars[0][0] > w.bars[1][0] && w.bars[1][0] > w.bars[2][0] && w.bars[2][0] >= 100 && w.h >= 90 && w.secs === "", JSON.stringify(w));
+      check("Trò chuyện: câu vừa hỏi và khối chờ nằm trọn trong màn hình, không bị thanh trên hay ô nhập che, trang không lệch ngang", w.inView && w.sx === 0, JSON.stringify(w));
+      check("Trò chuyện (màn cảm ứng): gửi xong thì ô nhập thôi được chọn để bàn phím hạ xuống, ô nhập trống, hiện nút dừng", w.focus !== "chatIn" && w.val === "" && w.stop, JSON.stringify(w));
+      const seen = [];
+      for (const ms of [5000, 7000, 9000]) { await p.clock.fastForward(ms); await p.waitForTimeout(200); seen.push(await p.evaluate(() => { const w = document.querySelector("#thread .wait"); return [w?.querySelector(".wait-t")?.textContent || "", w?.querySelector(".wait-s")?.textContent || ""]; })); }
+      check("Trò chuyện: chờ lâu thì dòng trạng thái đổi dần (lật trang đang chọn, gom chuyện, sắp kể) và có số giây đã chờ", seen[0][0] === "đang lật trang 1–20…" && /^[5-6] giây$/.test(seen[0][1]) && seen[1][0] === "đang gom chuyện cho thật juicy…" && /^1[2-3] giây$/.test(seen[1][1]) && seen[2][0] === "chuyện hơi dài, sắp kể rồi…" && /^2[1-3] giây$/.test(seen[2][1]), JSON.stringify(seen));
+      { const sp = await spill(p, "#v-course *"); check("Chữ khối chờ (dòng trạng thái dài nhất kèm số giây): không tràn khỏi thẻ, không bị cắt", !sp.length, sp.join(" ; ")); }
+      await p.click("#stopBtn"); await p.waitForTimeout(350);
+      const after = await p.evaluate(() => { const md = [...document.querySelectorAll("#thread .msg.a .md")].pop(); return { wait: !!md.querySelector(".wait"), text: md.innerText.trim(), send: !document.querySelector("#sendBtn").hidden }; });
+      check("Trò chuyện: bấm dừng khi đang chờ thì khối chờ biến mất, thẻ ghi 'Đã dừng.', nút gửi trở lại", !after.wait && after.text === "Đã dừng." && after.send, JSON.stringify(after));
+      await p.close();
+    }
+    {
+      // máy tính (có chuột, gõ Enter để gửi): không cất bàn phím, vẫn gõ tiếp được
+      const p = await openChat({ width: 900, height: 800, mobile: false, cfg: { think: 60000 } });
+      await p.fill("#chatIn", "Kể về danh sách đi"); await p.press("#chatIn", "Enter"); await p.waitForTimeout(250);
+      const d = await p.evaluate(() => ({ focus: document.activeElement?.id || "", wait: !!document.querySelector("#thread .wait") }));
+      check("Trò chuyện (máy tính): gõ Enter gửi xong thì ô nhập vẫn được chọn để gõ tiếp, khối chờ hiện ra", d.focus === "chatIn" && d.wait, JSON.stringify(d));
+      await p.close();
+    }
+    {
+      // mẩu đầu của câu trả lời mới chỉ có ký hiệu mở khối mã: dựng ra một khối rỗng, chưa có chữ nào để đọc
+      const p = await openChat({ width: 393, height: 746, cfg: { think: 200, gap: 1200, parts: ["```python\n", "x = [1, 2, 3]\n```\n\nXong rồi nhé."] } });
+      await ask(p); await p.waitForTimeout(2000);
+      const a1 = await p.evaluate(() => { const md = [...document.querySelectorAll("#thread .msg.a .md")].pop(); return { wait: !!md.querySelector(".wait"), pre: !!md.querySelector("pre"), calls: window.__calls.filter((c) => c.kind === "sample").length }; });
+      check("Trò chuyện: mẩu đầu của câu trả lời chưa có chữ nào (mới mở khối mã) thì vẫn giữ khối chờ, không thay bằng một thẻ rỗng", a1.wait && !a1.pre && a1.calls === 1, JSON.stringify(a1));
+      await idle(p); await p.waitForTimeout(300);
+      const a2 = await p.evaluate(() => { const md = [...document.querySelectorAll("#thread .msg.a .md")].pop(); return { wait: !!md.querySelector(".wait"), pre: md.querySelector("pre")?.textContent || "", text: md.innerText }; });
+      check("Trò chuyện: có chữ thật thì khối chờ nhường chỗ cho câu trả lời", !a2.wait && /x = \[1, 2, 3\]/.test(a2.pre) && /Xong rồi nhé/.test(a2.text), JSON.stringify(a2));
+      await p.close();
+    }
+  }
+
+  // --- D. Giữ chỗ đang đọc ---
+  if (part("D")) {
+    {
+      // app chưa phát chữ dần: cả câu trả lời dài hiện ra một lượt
+      const p = await openChat({ width: 393, height: 746, cfg: { answer: LONG, think: 500, oneShot: true } });
+      await ask(p); await idle(p); await p.waitForTimeout(900);
+      const s = await place(p);
+      check("Trò chuyện: câu trả lời dài hiện ra một lượt thì trang dừng ở đầu câu trả lời, ngay dưới thanh trên (đọc từ đầu), không nhảy xuống cuối bài", s.tall && s.top >= s.tb && s.top <= s.tb + 24 && !!s.h2 && s.h2[0] >= s.tb && s.h2[1] < s.ct && s.y < s.end - 40 && s.sx === 0, JSON.stringify(s));
+      check("Trò chuyện: sau khi trang cuộn, thanh trên vẫn dính mép trên và ô nhập vẫn dính mép dưới màn hình", s.tt === 0 && s.cb === s.ih && s.tl === 0 && s.cl === 0, JSON.stringify(s));
+      await p.close();
+    }
+    {
+      // chữ chạy ra dần: bám theo cho tới khi đầu thẻ chạm thanh trên rồi đứng yên
+      const p = await openChat({ width: 393, height: 746, cfg: { answer: LONG, think: 200 } });
+      await ask(p);
+      let minTop = 1e9, maxY = 0, n = 0;
+      for (const t0 = Date.now(); Date.now() - t0 < 12000;) { const s = await p.evaluate(() => { const a = [...document.querySelectorAll("#thread .msg.a")].pop(), w = a.querySelector(".wait"); return { top: a.getBoundingClientRect().top, y: scrollY, busy: !document.querySelector("#stopBtn").hidden, wait: !!w }; }); if (!s.wait) { minTop = Math.min(minTop, s.top); n++; } maxY = Math.max(maxY, s.y); if (!s.busy) break; await p.waitForTimeout(30); }
+      await p.waitForTimeout(900);
+      const s = await place(p);
+      check("Trò chuyện: chữ chạy ra dần thì trang bám theo cho tới khi đầu câu trả lời chạm thanh trên rồi đứng yên, đầu thẻ không bao giờ bị đẩy khuất lên trên", n >= 3 && maxY > 100 && minTop >= s.tb - 2 && s.top >= s.tb && s.top <= s.tb + 24 && s.y < s.end - 40, JSON.stringify({ n, maxY, minTop: Math.round(minTop), s }));
+      await p.close();
+    }
+    {
+      // câu trả lời ngắn trong một cuộc trò chuyện đã dài: xong thì thấy trọn câu trả lời và hàng gợi ý, không bị ô nhập che mấy dòng chót
+      const p = await openChat({ width: 393, height: 746, cfg: { answer: "**Trà đây**: ngắn thôi, hai dòng là xong.\n\n$$u_n = u_0 + n r$$\n\nTới lượt bạn nhé?", think: 300 } }, MANY);
+      await ask(p); await idle(p); await p.waitForTimeout(900);
+      const s = await place(p);
+      check("Trò chuyện: câu trả lời ngắn xong thì trang ở cuối, thấy trọn thẻ trả lời phía trên ô nhập và hàng gợi ý", !s.tall && s.bottom <= s.ct + 1 && s.y >= s.end - 2 && s.end > 100 && s.sg && s.text > 20, JSON.stringify(s));
+      await p.close();
+    }
+    {
+      // đang trả lời mà người dùng kéo lên đọc lại phần trên: không kéo họ về
+      const half = Math.ceil(LONG.length / 4), parts = [0, 1, 2, 3].map((i) => LONG.slice(i * half, (i + 1) * half));
+      const p = await openChat({ width: 393, height: 746, cfg: { think: 200, gap: 500, parts } }, MANY);
+      await ask(p); await p.waitForTimeout(950);
+      const mid = await p.evaluate(() => { const got = [...document.querySelectorAll("#thread .msg.a .md")].pop().innerText.trim().length; window.scrollTo(0, 0); return got; });
+      await idle(p); await p.waitForTimeout(900);
+      const y = await p.evaluate(() => Math.round(scrollY)), s = await place(p);
+      check("Trò chuyện: đang trả lời mà kéo lên đầu đọc lại thì trang để yên chỗ mình đang đọc, không tự kéo về câu trả lời", mid > 20 && y <= 2 && s.text > 400, JSON.stringify({ mid, y, s }));
+      await p.close();
+    }
+  }
+
+  // --- E. Kế hoạch ôn thi và Hướng dẫn: cùng khối chờ ---
+  if (part("E")) {
+    for (const [label, sel, first, next, go] of [["Kế hoạch ôn thi", "#planOut", "Đang lập kế hoạch…", "Đang xếp các mốc thi và hạn nộp…", async (p) => { await tab(p, "agenda"); await p.click('[data-act="plan"]'); }], ["Hướng dẫn làm việc", "#gdOut", "Claude đang chia nhỏ công việc…", "Đang xem việc này cần nộp gì…", (p) => p.click('#hNow [data-act="ev-guide"]')]]) {
+      const p = await open({ width: 393, seed: true, cfg: { think: 60000 } });
+      await go(p); await p.waitForTimeout(450);
+      const read = () => p.evaluate((sel) => { const w = document.querySelector(sel + " .wait"); return w ? { t: w.querySelector(".wait-t").textContent, s: w.querySelector(".wait-s").textContent, bars: w.querySelectorAll(".wait-sk i").length, h: Math.round(w.getBoundingClientRect().height) } : null; }, sel);
+      const w0 = await read(); await p.clock.fastForward(7000); await p.waitForTimeout(200); const w1 = await read();
+      check(`${label}: trong lúc chờ có khối chờ rõ ràng, chờ lâu thì đổi dòng trạng thái và đếm giây`, !!w0 && w0.t === first && w0.bars === 3 && w0.h >= 60 && w0.s === "" && !!w1 && w1.t === next && /^[7-8] giây$/.test(w1.s), JSON.stringify({ w0, w1 }));
+      { const sp = await spill(p); check(`Chữ ${label} lúc đang chờ: không tràn khỏi khung, không bị cắt`, !sp.length, sp.join(" ; ")); }
+      await p.keyboard.press("Escape"); await p.waitForTimeout(250); await p.clock.fastForward(3000); await p.waitForTimeout(150); // đóng bảng giữa chừng: bộ đếm tự dừng, không báo lỗi
+      await p.close();
+    }
+  }
+
+  // --- F. Lưới an toàn cuối cùng: trang không trượt ngang dù có khối lạ rộng quá khổ ---
+  if (part("F")) {
+    // Ở chế độ điện thoại, nội dung tràn khỏi trang làm trình duyệt nới cả khung nhìn (innerWidth lớn lên, thanh dính lệch chỗ), nên phải đo chính khung nhìn.
+    const frame = (p, bar, foot) => p.evaluate(([bar, foot]) => {
+      const de = document.documentElement, vv = visualViewport, q = (s) => { const e = s && document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.bottom)]; }, rogue = document.querySelector("#rogue");
+      return { iw: innerWidth, ih: innerHeight, cw: de.clientWidth, sw: de.scrollWidth, x: Math.round(scrollX), y: Math.round(scrollY), end: Math.round(de.scrollHeight - innerHeight), vx: Math.round(vv.offsetLeft), vs: +vv.scale.toFixed(3), bar: q(bar), foot: q(foot), wide: rogue ? Math.round(rogue.getBoundingClientRect().width) : 0, inside: window.__wide() };
+    }, [bar, foot]);
+    const rogue = (p, host) => p.evaluate((host) => { const d = document.createElement("div"); d.id = "rogue"; d.style.cssText = "width:900px;height:12px"; document.querySelector(host).appendChild(d); }, host);
+    {
+      const p = await openChat({ width: 393, height: 746 }, MANY);
+      const css = await p.evaluate(() => [...document.querySelectorAll("main.wrap, section.immersive")].map((e) => getComputedStyle(e).overflowX + "/" + getComputedStyle(e).overflowY));
+      const f0 = await frame(p, "#v-course .topbar", "#v-course .composer");
+      await rogue(p, "#thread"); await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await p.mouse.move(200, 400); await p.mouse.wheel(300, 0); await p.waitForTimeout(350);
+      const g = await frame(p, "#v-course .topbar", "#v-course .composer");
+      check("Lưới an toàn (trang trò chuyện): một khối lạ rộng 900px lọt vào trang thì khung nhìn vẫn rộng đúng bằng màn hình, lăn ngang không làm trang trượt, thanh trên và ô nhập vẫn dính đúng chỗ",
+        css.length >= 7 && css.every((c) => c === "clip/visible") && f0.inside <= 0 && g.wide === 900 && g.inside > 400 && g.iw === 393 && g.ih === 746 && g.sw === 393 && g.x === 0 && g.vx === 0 && g.vs === 1 && f0.bar[0] === 0 && f0.bar[1] === 0 && f0.bar[2] === 393 && f0.foot[0] === 0 && f0.foot[2] === 393 && f0.foot[3] === 746 && String(g.bar) === String(f0.bar) && String(g.foot) === String(f0.foot), JSON.stringify({ css, f0, g }));
+      await p.mouse.wheel(0, -400); await p.waitForTimeout(300);
+      const u = await frame(p, "#v-course .topbar", "#v-course .composer");
+      check("Lưới an toàn (trang trò chuyện): trang vẫn cuộn dọc bình thường, thanh trên và ô nhập vẫn dính khi cuộn", g.end > 100 && g.y >= g.end - 2 && u.y <= g.y - 300 && u.bar[1] === 0 && u.foot[3] === 746, JSON.stringify({ g, u }));
+      await p.click('[data-act="c-menu"]'); await p.waitForTimeout(300);
+      const lock = await p.evaluate(() => ({ cls: document.body.classList.contains("noscroll"), y: getComputedStyle(document.body).overflowY, x: getComputedStyle(document.body).overflowX, hx: getComputedStyle(document.documentElement).overflowX }));
+      check("Lưới an toàn: mở bảng trượt thì trang nền vẫn bị khoá cuộn như trước", lock.cls && lock.y === "hidden" && lock.x === "hidden" && lock.hx === "visible", JSON.stringify(lock));
+      await p.close();
+    }
+    {
+      // các trang thẻ chính (khung .wrap) cũng có lưới: thử ở trang Hôm nay, thanh tab dưới đáy không được lệch
+      const p = await open({ width: 393, height: 746, seed: true });
+      const f0 = await frame(p, ".tabbar", null);
+      await rogue(p, "#v-home"); await p.mouse.move(200, 300); await p.mouse.wheel(300, 0); await p.waitForTimeout(350);
+      const g = await frame(p, ".tabbar", null);
+      check("Lưới an toàn (trang Hôm nay): một khối lạ rộng 900px lọt vào trang thì khung nhìn vẫn rộng đúng bằng màn hình, lăn ngang không làm trang trượt, thanh tab vẫn phủ hết đáy màn", g.wide === 900 && g.inside > 400 && g.iw === 393 && g.ih === 746 && g.sw === 393 && g.x === 0 && g.vx === 0 && g.vs === 1 && f0.inside <= 0 && f0.bar[2] >= 300 && f0.bar[3] <= 746 && String(g.bar) === String(f0.bar), JSON.stringify({ f0, g }));
+      await p.close();
+    }
+  }
+}
 async function sec18() {
   const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(NOWD());
   const plus = (n) => { const d = new Date(today() + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -729,7 +1009,7 @@ async function sec18() {
     const long = "Examen terminal de Mathématiques pour l'ingénieur et méthodes numériques appliquées (session 1)";
     for (const width of [320, 390]) {
       p = await withAgenda([ev({ id: "x1", type: "exam", title: long, date: plus(12), time: "08:30", end: "11:30", location: "Bâtiment Esclangon, amphithéâtre Durand, niveau Saint-Bernard" }), ev({ id: "x2", type: "exam", title: "Oral", date: plus(13) })], { width });
-      const g = await p.evaluate(() => { const e = document.querySelector("#hExam"), r = e.getBoundingClientRect(), s = e.querySelector(".xb-1 strong"), w = e.querySelector(".xb-t > small"); return { l: Math.round(r.left), r: Math.round(innerWidth - r.right), h: Math.round(r.height), cutT: s.scrollWidth > s.clientWidth, cutW: w.scrollWidth > w.clientWidth, ell: getComputedStyle(s).textOverflow, over: document.documentElement.scrollWidth - innerWidth }; });
+      const g = await p.evaluate(() => { const e = document.querySelector("#hExam"), r = e.getBoundingClientRect(), s = e.querySelector(".xb-1 strong"), w = e.querySelector(".xb-t > small"); return { l: Math.round(r.left), r: Math.round(innerWidth - r.right), h: Math.round(r.height), cutT: s.scrollWidth > s.clientWidth, cutW: w.scrollWidth > w.clientWidth, ell: getComputedStyle(s).textOverflow, over: window.__wide() }; });
       check(`Dải báo thi ${width}px: tên dài bị cắt bằng dấu … trong khung, không đẩy trang tràn ngang`, g.cutT && g.ell === "ellipsis" && g.over <= 0 && g.l >= 16 && g.r >= 16 && g.h <= 80, JSON.stringify(g));
       const sp = await spill(p); check(`Chữ Hôm nay ${width}px có dải báo thi tên dài: không tràn khỏi khung`, !sp.length, sp.join(" ; "));
       if (width === 320) await p.screenshot({ path: `${SHOTS}/v26-exam-bar-320.png` });
@@ -790,6 +1070,7 @@ async function sec18() {
   if (process.env.ONLY === "18") { await sec18(); return finish(); }
   if (process.env.ONLY === "19") { await sec19(); return finish(); }
   if (process.env.ONLY === "20") { await secNarrow(); return finish(); }
+  if (process.env.ONLY === "21") { await sec21(); return finish(); }
 
   // ---------- 1. Người dùng mới (chưa có dữ liệu) ----------
   {
@@ -1778,7 +2059,7 @@ async function sec18() {
           gingham: (img(".timer-card").match(/linear-gradient/g) || []).length === 2 && cs(".timer-card").backgroundSize.split(",").every((x) => x.trim() === "16px 16px"), ginghamSize: cs(".timer-card").backgroundSize, grid: (img(".flash .face").match(/linear-gradient/g) || []).length === 2,
           staff: ["#v-home", "#v-study", "#v-review", "#v-agenda", "#v-inbox"].every((q) => svg(q, "::after") && /ellipse/.test(decodeURIComponent(img(q, "::after")))), staffW: parseFloat(cs("#v-home", "::after").width),
           pin: (() => { const t = document.createElement("div"); t.className = "ins-tip"; document.body.append(t); const ok = /^url\("data:image\/svg\+xml/.test(getComputedStyle(t, "::before").backgroundImage) && (getComputedStyle(t).backgroundImage.match(/linear-gradient/g) || []).length === 2 && getComputedStyle(t, "::before").pointerEvents === "none"; t.remove(); return ok; })(),
-          wide: document.documentElement.scrollWidth - innerWidth, insW: Math.round(ins.width), mailW: Math.round(mail.width) }; });
+          wide: window.__wide(), insW: Math.round(ins.width), mailW: Math.round(mail.width) }; });
       check("Giao diện: chi tiết dán sổ vẽ lại bằng SVG/CSS: sao pixel cạnh tiêu đề trang, kẹp tài liệu có khoen tròn ở giữa mép trên thẻ Tuần này (không đè chữ hay mũi tên, khoen không chạm khối phía trên), kẹp giấy trên ô mail và thẻ tài liệu (không nhận chạm), đinh ghim trên tờ ghi chú giấy caro vàng bơ, giấy caro xanh bạc hà ở đồng hồ, giấy ô li ở mặt thẻ ôn, ruy băng khuông nhạc cuối các trang chính, không làm trang tràn ngang", dc.star && dc.ring && dc.ringFit.hits === 0 && dc.ringFit.room >= 1 && Math.abs(dc.ringFit.mid) <= 1 && dc.clip && dc.pin && dc.gingham && dc.grid && dc.staff && dc.staffW === 190 && dc.wide <= 0, JSON.stringify(dc));
     }
     check(PIC ? "Nhân vật: chưa học thì hình dán giơ tay quyết tâm, 5 tim rỗng, lời thoại mời học" : "Mèo: chưa học thì ngồi chờ, 5 tim rỗng, lời thoại mời học, đuôi ve vẩy", (await d.getAttribute("#hCat", "data-mood")) === "idle" && (await vis(d, "#hCat svg.cat-idle")) && /Hôm nay học gì nè/.test(await txt(d, "#hCat .cat-say")) && (PIC || lk.tail === "cat-tail"), (await txt(d, "#hCat .cat-say")) + " | " + lk.tail);
@@ -1830,6 +2111,7 @@ async function sec18() {
 
   await sec18();
   await sec19();
+  await sec21();
 
   // ---------- 10. Bố cục ở nhiều cỡ màn hình, sáng/tối, truy cập ----------
   const ink = async (p, scheme, width, v) => {
