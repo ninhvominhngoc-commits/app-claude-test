@@ -53,3 +53,32 @@ node qa.cjs
 - Nét viền của giao diện mảnh 1,5px (`--bw`), viền khung vẽ tay đều 1,1–1,35px (cạnh dưới chỉ đậm hơn tối đa 0,2px). Muốn thử ở mật độ điểm ảnh của điện thoại thật (viền, chấm bi và chữ được làm tròn theo điểm ảnh thiết bị):
   `LARGS="--force-device-scale-factor=3" DSF=3 node qa.cjs` (chậm hơn vì ảnh chụp lớn gấp 9).
   Phép đo trên ảnh chụp của hai nút trang Lịch luôn mở một trang riêng ở mật độ 3× và tự dò đúng hàng điểm ảnh của viền, nên chạy được ở cả hai chế độ.
+
+## Thử trên WebKit (cùng họ nhân trình duyệt với Safari trên iPhone)
+
+`qa.cjs` chỉ chạy trên Chromium, còn Safari trên iPhone dùng nhân WebKit. Phần bố cục câu trả lời của Claude (lỗi tràn ngang từng gặp trên iPhone)
+vì thế có thêm một bộ thử nhỏ chạy trên WebKitGTK, điều khiển qua WebKitWebDriver, chỉ cần Python chuẩn:
+
+```bash
+apt-get install -y --no-install-recommends webkit2gtk-driver libwebkit2gtk-4.1-0 xvfb
+cd artifact/qa
+ST_DIR=/đường/dẫn/tới/st bash webkit/run.sh        # chạy hết; hoặc vài phần: bash webkit/run.sh A,C
+```
+
+- `webkit/build_site.py` dựng một trang tĩnh: app + `mock.js` nạp trước, thư viện và phông chữ lấy từ `node_modules` tại chỗ (WebDriver không chặn được mạng như Playwright),
+  app nằm trong một iframe đúng cỡ màn điện thoại (393 × 746, hoặc 320 × 640). Hai hàm đo `geom` và `place` được lấy nguyên văn từ mục 21 của `qa.cjs`,
+  nên hai nhân trình duyệt được đo bằng cùng một phép đo; đổi cách viết hai hàm ấy trong `qa.cjs` thì sửa cả chỗ lấy trong tệp này.
+- `webkit/wk.py` chạy các phần: A (trò chuyện: từng loại nội dung rộng ở 393px, tất cả ở 320px, cuộc trò chuyện cũ), B (thẻ nhớ hai mặt và ô mẹo nhớ, kế hoạch ôn thi, hướng dẫn, kiểm tra tin),
+  C (khối chờ, câu trả lời dài tới một lượt, thanh trên và ô nhập vẫn dính khi cuộn), D (lưới an toàn với một khối lạ rộng 900px),
+  E (các bản dựng khác, để chắc phép đo bắt được lỗi trên chính nhân này):
+
+  ```bash
+  WK_BUILD="cu=/đường/dẫn/bản-cũ.html lop1=/đường/dẫn/bản-chỉ-còn-lớp-1.html" WK_PAGES="cu:bad,lop1:ok" bash webkit/run.sh E
+  ```
+
+  `bad`: phép đo phải thấy trang tràn ngang; `ok`: trang phải không tràn và ô chữ đủ rộng.
+- Ảnh chụp và nhật ký nằm trong `$WK_ROOT/out` (mặc định trong thư mục tạm). Các biến khác (`QA_LIB`, `HTML_FILE`, cổng, màn hình ảo) ghi ở đầu `webkit/run.sh`.
+- Luyện đề chưa có trong bộ này (cần chọn tệp đề qua hộp chọn tệp); phần ấy mới chỉ được thử trên Chromium.
+- Giới hạn: đây là WebKit trên Linux, không phải Safari trên iOS. Bộ máy bố cục CSS là chung (lưới, hàng co giãn, `contain`, `overflow: clip`, `position: sticky`),
+  nhưng không có bàn phím cảm ứng, không có kiểu trình duyệt điện thoại nới khung nhìn khi trang tràn, không có thanh công cụ co giãn.
+  Những gì thuộc các phần ấy vẫn chỉ biết chắc khi thử trên máy thật.
