@@ -12,10 +12,11 @@ const NEED_CLAUDE = "Mở app trên claude.ai (đã đăng nhập) để dùng C
 const FEYN = "[EXPLICATION FEYNMAN] ";
 const icon = (n, cls = "") => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
 const thinking = (label = "") => `<span class="typing" role="status"><i></i><i></i><i></i>${label ? `<span>${esc(label)}</span>` : ""}</span>`;
-// khối chờ một câu trả lời dài: ba chấm nhún + dòng trạng thái + số giây đã chờ + ba vạch giả chữ.
-// Trên app chưa phát chữ dần được (onText chỉ gọi một lần, khi đã có trọn câu trả lời) thì suốt mấy chục giây chờ người dùng chỉ thấy đúng khối này:
-// nó phải trông rõ là "đang làm", không phải một ô trắng trơn với ba chấm bé xíu.
-const waitHtml = (label) => `<div class="wait"><span class="typing" role="status"><i></i><i></i><i></i><span class="wait-t">${esc(label)}</span></span><span class="wait-s" aria-hidden="true"></span><div class="wait-sk" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+// số bản, hiện ở cuối bảng Cài đặt: để biết máy đang chạy bản nào (app trên điện thoại có khi còn giữ bản cũ)
+const BUILD = 38;
+// khối chờ một câu trả lời: một bong bóng màu, gọn (ba chấm nhún + dòng trạng thái + số giây đã chờ), đứng ở chỗ câu trả lời sắp hiện.
+// Không dùng thẻ trắng: Claude có khi im lặng cả chục giây trước khi viết chữ đầu tiên, một mảng trắng nằm im chừng ấy lâu trông như trang bị lỗi.
+const waitHtml = (label) => `<div class="wait"><span class="typing" role="status"><i></i><i></i><i></i><span class="wait-t">${esc(label)}</span></span><span class="wait-s" aria-hidden="true"></span></div>`;
 // cho khối chờ trong host "sống": đổi dòng trạng thái theo các mốc [giây, chữ] tăng dần, đếm giây từ giây thứ 5. Trả về hàm dừng; tự dừng khi khối chờ đã bị thay bằng câu trả lời.
 function runWait(host, steps = []) {
   const t0 = Date.now();
@@ -308,7 +309,38 @@ async function loadCourseText(c) {
 // ================= Claude & Gmail =================
 let samplePromise = null, limitsPromise = null;
 const getSample = () => (samplePromise ||= Promise.resolve(window.claude?.use?.("sample") ?? null));
-const getLimits = () => (limitsPromise ||= getSample().then((s) => (s ? s.limits().catch(() => null) : null)));
+// giới hạn của app xem (cỡ đầu vào, ảnh, các mức mẫu). App xem cũ không có limits(), hoặc gọi không được: coi như không biết gì (null), không để lỗi này chặn câu hỏi.
+const getLimits = () => (limitsPromise ||= getSample().then((s) => (typeof s?.limits === "function" ? s.limits() : null)).catch(() => null));
+// Câu trả lời bằng chữ (trò chuyện, kế hoạch ôn, hướng dẫn làm việc): mặc định gọi mẫu nhanh. Mẫu thường "nghĩ thầm" 5–60 giây rồi mới viết chữ đầu tiên,
+// suốt lúc đó người dùng chỉ thấy khối chờ; mẫu nhanh không nghĩ trước nên chữ ra gần như ngay. Cần câu trả lời nghĩ kỹ hơn thì bật "Kỹ"
+// (Cài đặt, hoặc menu ⋯ của tài liệu): khi ấy gọi như cũ, không nêu mẫu nào.
+const deepMode = () => !!prefs().deep;
+async function answerOpts() {
+  if (deepMode()) return {};
+  const tiers = (await getLimits())?.modelTiers;
+  return !tiers || tiers.includes("quick") ? { modelTier: "quick" } : {};
+}
+// vẽ câu trả lời đang được viết. Mỗi lần vẽ là dựng lại cả khung chữ (Markdown → HTML), nên không vẽ quá chừng 11 lần mỗi giây dù chữ về dồn dập:
+// mắt vẫn thấy chữ chạy đều, còn máy không phải dựng và vẽ lại cả thẻ 60 lần mỗi giây (trên điện thoại, vẽ không kịp là lộ ra các mảng chưa vẽ).
+// Lần vẽ đầu tiên không phải chờ. poke(): có chữ mới; stop(): thôi vẽ (câu trả lời đã xong hoặc bị dừng).
+function streamPainter(paint, every = 90) {
+  let raf = 0, last = -1e9;
+  const tick = (ts) => { if (ts - last < every) { raf = requestAnimationFrame(tick); return; } raf = 0; last = ts; paint(); };
+  return { poke() { if (!raf) raf = requestAnimationFrame(tick); }, stop() { cancelAnimationFrame(raf); raf = 0; } };
+}
+// ghi lại (chỉ trên máy này) lần trả lời gần nhất mất bao lâu, để hiện ở cuối bảng Cài đặt: chờ bao nhiêu giây thì ra chữ, bao nhiêu giây thì xong,
+// chữ về mấy nhịp (1 nhịp = app này chưa phát chữ dần được) và mẫu nào đã trả lời. Không ghi nội dung.
+function noteAnswer(t0, tInk, beats, tier) {
+  const now = performance.now(), sec = (ms) => Math.max(0, Math.round(ms / 100) / 10);
+  lsSet("lastAns", JSON.stringify({ w: sec((tInk || now) - t0), d: sec(now - t0), n: beats, tier: tier === "quick" ? "quick" : tier === "complex" ? "complex" : "default" }));
+}
+function lastAnswerText() {
+  try {
+    const a = JSON.parse(lsGet("lastAns", "null")); if (!a || typeof a.w !== "number") return "";
+    const fmt = (n) => String(n).replace(".", ",");
+    return `Lần trả lời gần nhất: ${fmt(a.w)} giây thì ra chữ, ${fmt(a.d)} giây thì xong (${a.n} nhịp chữ, kiểu ${a.tier === "quick" ? "Nhanh" : "Kỹ"}).`;
+  } catch { return ""; }
+}
 const getMcp = () => Promise.resolve(window.claude?.use?.("mcp") ?? null);
 function sampleErr(e) {
   const c = e?.code;

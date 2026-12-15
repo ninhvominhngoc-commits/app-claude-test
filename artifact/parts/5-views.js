@@ -235,15 +235,18 @@ async function openPlan() {
   const out = $("#planOut", el);
   const stopWait = runWait(out, [[6, "Đang xếp các mốc thi và hạn nộp…"], [15, "Đang chia việc theo từng ngày…"], [28, "Kế hoạch hơi dài, sắp xong rồi…"]]);
   const courses = state.courses.map((c) => `- ${c.title}${c.examContent ? " — programme : " + c.examContent : ""} (${(state.decks[c.id] || []).length} flashcards)`).join("\n") || "(aucun)";
+  let buf = "";
+  const painter = streamPainter(() => { const html = md(buf); if (out.isConnected && hasInk(html)) out.innerHTML = html; });
   try {
     const r = await sample(`Tu es un coach de révision pour un·e étudiant·e vietnamien·ne en L1 EEA à Sorbonne Université. Réponds en vietnamien (garde les noms des matières en français).
 Date du jour : ${todayISO()}.
 Échéances :\n${agendaText(state.agenda.filter((a) => !a.done && (!a.date || a.date >= todayISO())))}
 Cours importés :\n${courses}
 Fais un plan de révision réaliste jusqu'au dernier examen : sessions de 25-50 min, répétition espacée (J+1, J+3, J+7), priorités selon les dates et le programme. Markdown court, un tableau par semaine, ton motivant et un peu drôle.`,
-      { onText: ({ text }) => { const html = md(text); if (out.isConnected && hasInk(html)) out.innerHTML = html; }, cache: false });
+      { ...(await answerOpts()), onText: ({ text }) => { buf = text; painter.poke(); }, cache: false });
+    painter.stop();
     if (out.isConnected) setMd(out, r.text);
-  } catch (err) { if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
+  } catch (err) { painter.stop(); if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
   finally { stopWait(); }
 }
 
@@ -296,7 +299,9 @@ async function runCheck(btn) {
   const files = ckFiles.slice(0, max);
   if (!text && !files.length) return toast("Dán nội dung hoặc chọn ảnh trước nhé");
   const out = $("#ckOut");
-  out.innerHTML = `<div class="card">${thinking("Claude đang đọc…")}</div>`;
+  // cùng bong bóng chờ như trò chuyện (không dùng thẻ trắng: Claude đọc và nghĩ có khi cả chục giây)
+  out.innerHTML = `<div>${waitHtml("Claude đang đọc…")}</div>`;
+  const stopWait = runWait(out, [[6, "Đang soát từng ý trong tin…"], [15, "Đang dò ngày đăng và nguồn…"], [28, "Tin hơi dài, sắp xong rồi…"]]);
   btn.disabled = true;
   try {
     const r = await sample.json(`Tu aides un·e étudiant·e vietnamien·ne de L1 EEA à Sorbonne Université (campus Pierre et Marie Curie, Jussieu). Date du jour : ${todayISO()}.
@@ -326,5 +331,5 @@ ${text || "(voir images)"}`, { images: files.length ? files : undefined, cache: 
     typeset(out);
     $("#ckText").value = ""; ckFiles = []; $("#ckFiles").value = ""; renderThumbs();
   } catch (err) { out.innerHTML = `<div class="card"><span class="err">${esc(sampleErr(err))}</span></div>`; }
-  finally { btn.disabled = false; }
+  finally { stopWait(); btn.disabled = false; }
 }

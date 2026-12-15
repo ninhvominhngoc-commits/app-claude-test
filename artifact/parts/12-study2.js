@@ -227,16 +227,19 @@ async function openGuide(id) {
   if (a.guide) { typeset(out); return; }
   const sample = await getSample(); if (!sample) { out.innerHTML = `<p class="err">${esc(NEED_CLAUDE)}</p>`; return; }
   const stopWait = runWait(out, [[6, "Đang xem việc này cần nộp gì…"], [15, "Đang ước lượng thời gian từng bước…"], [28, "Hướng dẫn hơi dài, sắp xong rồi…"]]);
+  let buf = "";
+  const painter = streamPainter(() => { const html = md(buf); if (out.isConnected && hasInk(html)) out.innerHTML = html; });
   try {
     const r = await sample(`Tu aides un·e étudiant·e vietnamien·ne de L1 EEA (Sorbonne Université) à organiser son travail. Réponds en vietnamien (garde les termes officiels en français entre parenthèses).
 Tâche : ${a.title}${a.course ? ` — cours ${a.course}` : ""}${a.date ? ` — échéance ${a.date} ${a.time || ""}` : ""} (aujourd'hui : ${todayISO()}).
 Détails : ${a.details || a.to_submit || a.exam_content || "(aucun)"}
 Ses cours importés : ${state.courses.map((c) => c.title).join(", ") || "(aucun)"}
 Donne en Markdown court : 1) ce qu'il faut rendre ou faire concrètement, 2) les étapes avec un temps estimé (sessions de 25 à 45 min), 3) quand commencer pour finir sans stress, 4) les pièges de présentation à éviter si c'est un devoir ou un examen. N'invente pas de consignes : si une information manque, dis ce qu'il faut vérifier sur Moodle.`,
-      { onText: ({ text }) => { const html = md(text); if (out.isConnected && hasInk(html)) out.innerHTML = html; }, cache: false });
+      { ...(await answerOpts()), onText: ({ text }) => { buf = text; painter.poke(); }, cache: false });
+    painter.stop();
     const cur = state.agenda.find((x) => x.id === id); // lịch có thể vừa được trộn lại từ máy khác trong lúc Claude viết
     if (cur) { cur.guide = r.text; touch(cur); saveAgenda(); }
     if (out.isConnected) setMd(out, r.text);
-  } catch (err) { if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
+  } catch (err) { painter.stop(); if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
   finally { stopWait(); }
 }

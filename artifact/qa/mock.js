@@ -40,10 +40,10 @@
     try {
       if (cfg.think) await wait(cfg.think, opts.signal); // Claude nghĩ một lúc rồi mới viết: trong lúc đó onText chưa được gọi lần nào
       if (cfg.oneShot) { await wait(12, opts.signal); acc = answer; opts.onText?.({ text: acc, delta: acc }); } // app chưa phát chữ dần được: onText chỉ được gọi một lần, với trọn câu trả lời
-      else if (cfg.parts) { for (const part of cfg.parts) { await wait(cfg.gap || 300, opts.signal); acc += part; opts.onText?.({ text: acc, delta: part }); } return { text: acc, truncated: false }; } // bài thử tự chia mẩu: mẩu đầu chỉ có ký hiệu định dạng, chưa có chữ
+      else if (cfg.parts) { for (const part of cfg.parts) { await wait(cfg.gap || 300, opts.signal); acc += part; opts.onText?.({ text: acc, delta: part }); } return { text: acc, truncated: false, modelTierApplied: opts.modelTier || "default" }; } // bài thử tự chia mẩu: mẩu đầu chỉ có ký hiệu định dạng, chưa có chữ
       else for (const part of answer.match(/.{1,10}/gs)) { await wait(cfg.slow ? 120 : 12, opts.signal); acc += part; opts.onText?.({ text: acc, delta: part }); }
     } catch (e) { throw { code: "cancelled", text: acc }; }
-    return { text: answer, truncated: !!cfg.truncated };
+    return { text: answer, truncated: !!cfg.truncated, modelTierApplied: cfg.applied || opts.modelTier || "default" };
   }
   sample.json = async (input, opts = {}) => {
     const s = typeof input === "string" ? input : input[input.length - 1].content;
@@ -71,7 +71,10 @@
     if (s.includes("Analyse le contenu")) return { resume_vi: "Thông báo hoãn TD thứ Năm." + WIDE, date_publication: "18/11", fiabilite: "rumeur", points_a_verifier: ["TD L1EE001 bị hoãn"], impact_vi: "Có thể không cần lên trường thứ Năm.", events: [{ type: "event", title: "TD reporté", date: plus(2) }] };
     return {};
   };
-  sample.limits = async () => (cfg.noImages ? { maxPromptBytes: 262144 } : { maxPromptBytes: 262144, images: { maxCount: 5, maxInputBytes: 5e6, mediaTypes: ["image/png", "image/jpeg"] } });
+  // cfg.tiers: app xem báo rõ các mẫu dùng được (vd ["default"]: không có mẫu nhanh); không đặt thì như app không báo gì
+  sample.limits = async () => ({ maxPromptBytes: 262144, ...(cfg.noImages ? {} : { images: { maxCount: 5, maxInputBytes: 5e6, mediaTypes: ["image/png", "image/jpeg"] } }), ...(cfg.tiers ? { modelTiers: cfg.tiers } : {}) });
+  // cfg.noLimits: app xem cũ. "missing": không có hàm limits(); giá trị khác: limits() báo lỗi
+  if (cfg.noLimits === "missing") delete sample.limits; else if (cfg.noLimits) sample.limits = async () => { throw { code: "unavailable", message: "mock" }; };
   const mcp = { callTool: async (server, tool, input) => {
     window.__calls.push({ kind: "mcp", tool, input: clone(input) });
     await wait(40);

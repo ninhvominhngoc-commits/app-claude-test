@@ -1321,18 +1321,16 @@ details.card:not([open]) { row-gap: 0; }
    Dùng clip chứ không dùng hidden: khung trang không thành khung cuộn, nên thanh trên và ô nhập vẫn dính vào mép màn; chiều dọc để nguyên. */
 main.wrap, section.immersive { overflow-x: clip; }
 .typing i { background: var(--heart); }
-/* khối chờ một câu trả lời dài (trò chuyện, kế hoạch ôn thi, hướng dẫn): ba chấm + dòng trạng thái đậm hơn, số giây đã chờ nằm bên phải,
-   bên dưới là ba vạch giả chữ có ánh sáng lướt qua, để thẻ trắng không trông như bị trống trong lúc chờ */
-.wait { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 8px; }
-.wait .typing { min-width: 0; color: var(--ink-2); font-size: 14.5px; font-weight: 700; }
+/* khối chờ một câu trả lời (trò chuyện, kế hoạch ôn thi, hướng dẫn, kiểm tra tin): một bong bóng màu bơ gọn, ba chấm nhún + dòng trạng thái, số giây đã chờ nằm bên phải.
+   Không phải thẻ trắng: Claude có khi im lặng cả chục giây trước chữ đầu tiên, một mảng trắng nằm im chừng ấy lâu trông như trang bị lỗi */
+.wait { display: inline-grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; max-width: 100%; vertical-align: top; padding: 8px 14px 8px 12px; background: var(--t-butter); color: var(--ink); border: var(--bw) solid var(--outline); border-radius: 8px 20px 20px 20px; box-shadow: 0 2px 0 var(--chunk); }
+.wait .typing { min-width: 0; color: inherit; font-size: 14.5px; font-weight: 700; }
 .wait .typing i { flex: none; width: 8px; height: 8px; }
 .wait-t { min-width: 0; overflow-wrap: anywhere; }
-.wait-s { color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wait-sk { grid-column: 1 / -1; display: grid; gap: 8px; }
-.wait-sk i { display: block; height: 10px; border-radius: 6px; background: linear-gradient(100deg, var(--line) 30%, var(--surface-2) 50%, var(--line) 70%) 0 0 / 300% 100%; animation: wait-shine 1.8s linear infinite; }
-.wait-sk i:nth-child(2) { width: 86%; } .wait-sk i:nth-child(3) { width: 58%; }
-@keyframes wait-shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
-@media (prefers-reduced-motion: reduce) { .wait-sk i { animation: none; } }
+.wait-s { color: var(--k-butter); font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wait-s:empty { display: none; }
+/* trong cuộc trò chuyện: lúc còn chờ thì thẻ trắng của câu trả lời chưa hiện, chỉ có bong bóng; có chữ thật rồi thẻ mới hiện ra */
+.msg.a .md:has(> .wait) { background: none; border: 0; border-image: none; box-shadow: none; padding: 0; }
 
 /* --- thẻ ôn, lịch, thống kê, tiến độ --- */
 .flash .face { border: var(--bw) solid var(--outline); box-shadow: 0 3px 0 var(--chunk); border-radius: 28px 24px 30px 26px / 26px 30px 24px 28px; }
@@ -1972,10 +1970,11 @@ const NEED_CLAUDE = "Mở app trên claude.ai (đã đăng nhập) để dùng C
 const FEYN = "[EXPLICATION FEYNMAN] ";
 const icon = (n, cls = "") => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
 const thinking = (label = "") => `<span class="typing" role="status"><i></i><i></i><i></i>${label ? `<span>${esc(label)}</span>` : ""}</span>`;
-// khối chờ một câu trả lời dài: ba chấm nhún + dòng trạng thái + số giây đã chờ + ba vạch giả chữ.
-// Trên app chưa phát chữ dần được (onText chỉ gọi một lần, khi đã có trọn câu trả lời) thì suốt mấy chục giây chờ người dùng chỉ thấy đúng khối này:
-// nó phải trông rõ là "đang làm", không phải một ô trắng trơn với ba chấm bé xíu.
-const waitHtml = (label) => `<div class="wait"><span class="typing" role="status"><i></i><i></i><i></i><span class="wait-t">${esc(label)}</span></span><span class="wait-s" aria-hidden="true"></span><div class="wait-sk" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+// số bản, hiện ở cuối bảng Cài đặt: để biết máy đang chạy bản nào (app trên điện thoại có khi còn giữ bản cũ)
+const BUILD = 38;
+// khối chờ một câu trả lời: một bong bóng màu, gọn (ba chấm nhún + dòng trạng thái + số giây đã chờ), đứng ở chỗ câu trả lời sắp hiện.
+// Không dùng thẻ trắng: Claude có khi im lặng cả chục giây trước khi viết chữ đầu tiên, một mảng trắng nằm im chừng ấy lâu trông như trang bị lỗi.
+const waitHtml = (label) => `<div class="wait"><span class="typing" role="status"><i></i><i></i><i></i><span class="wait-t">${esc(label)}</span></span><span class="wait-s" aria-hidden="true"></span></div>`;
 // cho khối chờ trong host "sống": đổi dòng trạng thái theo các mốc [giây, chữ] tăng dần, đếm giây từ giây thứ 5. Trả về hàm dừng; tự dừng khi khối chờ đã bị thay bằng câu trả lời.
 function runWait(host, steps = []) {
   const t0 = Date.now();
@@ -2268,7 +2267,38 @@ async function loadCourseText(c) {
 // ================= Claude & Gmail =================
 let samplePromise = null, limitsPromise = null;
 const getSample = () => (samplePromise ||= Promise.resolve(window.claude?.use?.("sample") ?? null));
-const getLimits = () => (limitsPromise ||= getSample().then((s) => (s ? s.limits().catch(() => null) : null)));
+// giới hạn của app xem (cỡ đầu vào, ảnh, các mức mẫu). App xem cũ không có limits(), hoặc gọi không được: coi như không biết gì (null), không để lỗi này chặn câu hỏi.
+const getLimits = () => (limitsPromise ||= getSample().then((s) => (typeof s?.limits === "function" ? s.limits() : null)).catch(() => null));
+// Câu trả lời bằng chữ (trò chuyện, kế hoạch ôn, hướng dẫn làm việc): mặc định gọi mẫu nhanh. Mẫu thường "nghĩ thầm" 5–60 giây rồi mới viết chữ đầu tiên,
+// suốt lúc đó người dùng chỉ thấy khối chờ; mẫu nhanh không nghĩ trước nên chữ ra gần như ngay. Cần câu trả lời nghĩ kỹ hơn thì bật "Kỹ"
+// (Cài đặt, hoặc menu ⋯ của tài liệu): khi ấy gọi như cũ, không nêu mẫu nào.
+const deepMode = () => !!prefs().deep;
+async function answerOpts() {
+  if (deepMode()) return {};
+  const tiers = (await getLimits())?.modelTiers;
+  return !tiers || tiers.includes("quick") ? { modelTier: "quick" } : {};
+}
+// vẽ câu trả lời đang được viết. Mỗi lần vẽ là dựng lại cả khung chữ (Markdown → HTML), nên không vẽ quá chừng 11 lần mỗi giây dù chữ về dồn dập:
+// mắt vẫn thấy chữ chạy đều, còn máy không phải dựng và vẽ lại cả thẻ 60 lần mỗi giây (trên điện thoại, vẽ không kịp là lộ ra các mảng chưa vẽ).
+// Lần vẽ đầu tiên không phải chờ. poke(): có chữ mới; stop(): thôi vẽ (câu trả lời đã xong hoặc bị dừng).
+function streamPainter(paint, every = 90) {
+  let raf = 0, last = -1e9;
+  const tick = (ts) => { if (ts - last < every) { raf = requestAnimationFrame(tick); return; } raf = 0; last = ts; paint(); };
+  return { poke() { if (!raf) raf = requestAnimationFrame(tick); }, stop() { cancelAnimationFrame(raf); raf = 0; } };
+}
+// ghi lại (chỉ trên máy này) lần trả lời gần nhất mất bao lâu, để hiện ở cuối bảng Cài đặt: chờ bao nhiêu giây thì ra chữ, bao nhiêu giây thì xong,
+// chữ về mấy nhịp (1 nhịp = app này chưa phát chữ dần được) và mẫu nào đã trả lời. Không ghi nội dung.
+function noteAnswer(t0, tInk, beats, tier) {
+  const now = performance.now(), sec = (ms) => Math.max(0, Math.round(ms / 100) / 10);
+  lsSet("lastAns", JSON.stringify({ w: sec((tInk || now) - t0), d: sec(now - t0), n: beats, tier: tier === "quick" ? "quick" : tier === "complex" ? "complex" : "default" }));
+}
+function lastAnswerText() {
+  try {
+    const a = JSON.parse(lsGet("lastAns", "null")); if (!a || typeof a.w !== "number") return "";
+    const fmt = (n) => String(n).replace(".", ",");
+    return `Lần trả lời gần nhất: ${fmt(a.w)} giây thì ra chữ, ${fmt(a.d)} giây thì xong (${a.n} nhịp chữ, kiểu ${a.tier === "quick" ? "Nhanh" : "Kỹ"}).`;
+  } catch { return ""; }
+}
 const getMcp = () => Promise.resolve(window.claude?.use?.("mcp") ?? null);
 function sampleErr(e) {
   const c = e?.code;
@@ -2769,7 +2799,8 @@ async function send(text, { canned = false } = {}) {
   if (!chat.turns.length) box.innerHTML = "";
   box.insertAdjacentHTML("beforeend", userHtml(content));
   const uEl = box.lastElementChild;
-  box.insertAdjacentHTML("beforeend", tutorHtml(waitHtml("đang pha trà…")));
+  const deep = deepMode();
+  box.insertAdjacentHTML("beforeend", tutorHtml(waitHtml(deep ? "đang nghĩ cho kỹ…" : "đang pha trà…")));
   const aMsg = box.lastElementChild, aMd = aMsg.querySelector(".md");
   // giữ câu trả lời trong tầm mắt mà không làm mất chỗ đang đọc. Còn vừa một màn: bám theo dòng cuối. Dài hơn một màn: dừng ở chỗ đầu thẻ nằm ngay dưới thanh trên
   // (đọc từ đầu rồi tự kéo xuống), kể cả khi cả câu trả lời hiện ra một lượt: không nhảy xuống cuối một bài chưa đọc chữ nào.
@@ -2778,7 +2809,7 @@ async function send(text, { canned = false } = {}) {
   // đang "bám theo" khi trang ở cuối, hoặc đứng đúng chỗ đầu thẻ mà follow() vừa đặt. Người dùng tự kéo đi chỗ khác thì thôi, không kéo họ về.
   const sticking = () => nearBottom() || Math.abs(window.scrollY - anchorY()) <= 2;
   const [wf, wt] = rangeOf(c);
-  const stopWait = runWait(aMd, [[4, `đang lật ${wf === wt ? `trang ${wf}` : `trang ${wf}–${wt}`}…`], [10, "đang gom chuyện cho thật juicy…"], [20, "chuyện hơi dài, sắp kể rồi…"]]);
+  const stopWait = runWait(aMd, [[4, `đang lật ${wf === wt ? `trang ${wf}` : `trang ${wf}–${wt}`}…`], [10, deep ? "đang nghĩ kỹ từng bước…" : "đang gom chuyện cho thật juicy…"], [20, deep ? "nghĩ kỹ nên hơi lâu, sắp kể rồi…" : "chuyện hơi dài, sắp kể rồi…"]]);
   // trên điện thoại: cất bàn phím ngay khi gửi, để câu hỏi và khối chờ không bị bàn phím che mất (lúc đang trả lời cũng chưa gửi tiếp được)
   if (!finePointer) $("#chatIn").blur();
   scrollToEnd(true);
@@ -2786,7 +2817,10 @@ async function send(text, { canned = false } = {}) {
   chatAbort = new AbortController(); updateComposer();
 
   const fixP = canned ? Promise.resolve(null) : grammarCheck(sample, text);
-  let answer = "", raf = 0, stick = false, done = null;
+  let answer = "", stick = false, done = null, tInk = 0, beats = 0;
+  const t0 = performance.now();
+  // giữ khối chờ cho tới khi câu trả lời có chữ thật để đọc: không thay nó bằng một thẻ rỗng
+  const painter = streamPainter(() => { const html = md(answer); if (!hasInk(html)) return; tInk ||= performance.now(); const stick = sticking(); aMd.innerHTML = html; if (stick) follow(); });
   try {
   // đầu vào: chỉ dẫn + tài liệu nằm trong lượt đầu tiên còn giữ, rồi lịch sử gần nhất
   const pages = await loadCourseText(c);
@@ -2805,16 +2839,14 @@ async function send(text, { canned = false } = {}) {
   const input = history.map((t, i) => (i === 0 ? { role: "user", content: GOSSIP(c, docText, `${from}-${to}`, vi) + "\n\nMon message : " + t.content } : t));
   if (vi) input[input.length - 1] = { role: "user", content: input[input.length - 1].content + "\n\n(Réponds en vietnamien, termes techniques en français entre parenthèses.)" };
 
-    const r = await sample(input, {
-      // giữ khối chờ cho tới khi câu trả lời có chữ thật để đọc: không thay nó bằng một thẻ rỗng
-      onText: ({ text: t }) => { answer = t; if (!raf) raf = requestAnimationFrame(() => { raf = 0; const html = md(answer); if (!hasInk(html)) return; const stick = sticking(); aMd.innerHTML = html; if (stick) follow(); }); },
-      signal: chatAbort.signal, cache: false });
-    cancelAnimationFrame(raf); raf = 0;
+    const r = await sample(input, { ...(await answerOpts()), onText: ({ text: t }) => { answer = t; beats++; painter.poke(); }, signal: chatAbort.signal, cache: false });
+    painter.stop();
     answer = r.text;
+    noteAnswer(t0, tInk, beats, r.modelTierApplied || (deep ? "default" : "quick"));
     stick = sticking();
     done = setMd(aMd, answer + (r.truncated ? "\n\n_(Câu trả lời bị cắt ngắn. Thử chọn ít trang hơn.)_" : ""));
   } catch (err) {
-    cancelAnimationFrame(raf); raf = 0;
+    painter.stop();
     if (err?.text) answer = err.text;
     stick = sticking();
     aMd.innerHTML = (answer ? md(answer) : "") + (err?.code === "cancelled" ? `<p class="faint small">Đã dừng.</p>` : `<p class="err">${esc(sampleErr(err))}</p>`);
@@ -2842,6 +2874,7 @@ function openCourseMenu() {
     <button class="menu-i" data-act="c-cards"><span class="badge-ic" style="${tint("lav")}">${icon("cards")}</span><span><strong>Tạo flashcards</strong><span class="faint small">Từ trang ${f}–${t} đang học</span></span></button>
     <button class="menu-i" data-act="c-range"><span class="badge-ic" style="${tint("sky")}">${icon("pages")}</span><span><strong>Chọn trang học</strong><span class="faint small">Đang chọn trang ${f}–${t} / ${c.pageCount}</span></span></button>
     <button class="menu-i" data-act="c-exam"><span class="badge-ic" style="${tint("rose")}">${icon("target")}</span><span><strong>Nội dung thi</strong><span class="faint small">${esc(c.examContent || "Chưa nhập")}</span></span></button>
+    <button class="menu-i" data-act="c-speed"><span class="badge-ic" style="${tint("butter")}">${icon("bulb")}</span><span><strong>Kiểu trả lời: ${deepMode() ? "Kỹ" : "Nhanh"}</strong><span class="faint small">${deepMode() ? "Nghĩ kỹ rồi mới kể, chờ lâu hơn. Chạm để đổi sang Nhanh" : "Chữ ra gần như ngay. Chạm để đổi sang Kỹ (nghĩ lâu hơn)"}</span></span></button>
     <button class="menu-i" data-act="c-reset"><span class="badge-ic" style="${tint("mint")}">${icon("refresh")}</span><span><strong>Buổi học mới</strong><span class="faint small">Xoá cuộc trò chuyện, giữ flashcards</span></span></button>
     <button class="menu-i danger" data-act="c-delete"><span class="badge-ic">${icon("trash")}</span><span><strong>Xoá tài liệu</strong><span class="faint small">Xoá tài liệu, trò chuyện và thẻ của nó</span></span></button>
   </div>` });
@@ -3150,15 +3183,18 @@ async function openPlan() {
   const out = $("#planOut", el);
   const stopWait = runWait(out, [[6, "Đang xếp các mốc thi và hạn nộp…"], [15, "Đang chia việc theo từng ngày…"], [28, "Kế hoạch hơi dài, sắp xong rồi…"]]);
   const courses = state.courses.map((c) => `- ${c.title}${c.examContent ? " — programme : " + c.examContent : ""} (${(state.decks[c.id] || []).length} flashcards)`).join("\n") || "(aucun)";
+  let buf = "";
+  const painter = streamPainter(() => { const html = md(buf); if (out.isConnected && hasInk(html)) out.innerHTML = html; });
   try {
     const r = await sample(`Tu es un coach de révision pour un·e étudiant·e vietnamien·ne en L1 EEA à Sorbonne Université. Réponds en vietnamien (garde les noms des matières en français).
 Date du jour : ${todayISO()}.
 Échéances :\n${agendaText(state.agenda.filter((a) => !a.done && (!a.date || a.date >= todayISO())))}
 Cours importés :\n${courses}
 Fais un plan de révision réaliste jusqu'au dernier examen : sessions de 25-50 min, répétition espacée (J+1, J+3, J+7), priorités selon les dates et le programme. Markdown court, un tableau par semaine, ton motivant et un peu drôle.`,
-      { onText: ({ text }) => { const html = md(text); if (out.isConnected && hasInk(html)) out.innerHTML = html; }, cache: false });
+      { ...(await answerOpts()), onText: ({ text }) => { buf = text; painter.poke(); }, cache: false });
+    painter.stop();
     if (out.isConnected) setMd(out, r.text);
-  } catch (err) { if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
+  } catch (err) { painter.stop(); if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
   finally { stopWait(); }
 }
 
@@ -3211,7 +3247,9 @@ async function runCheck(btn) {
   const files = ckFiles.slice(0, max);
   if (!text && !files.length) return toast("Dán nội dung hoặc chọn ảnh trước nhé");
   const out = $("#ckOut");
-  out.innerHTML = `<div class="card">${thinking("Claude đang đọc…")}</div>`;
+  // cùng bong bóng chờ như trò chuyện (không dùng thẻ trắng: Claude đọc và nghĩ có khi cả chục giây)
+  out.innerHTML = `<div>${waitHtml("Claude đang đọc…")}</div>`;
+  const stopWait = runWait(out, [[6, "Đang soát từng ý trong tin…"], [15, "Đang dò ngày đăng và nguồn…"], [28, "Tin hơi dài, sắp xong rồi…"]]);
   btn.disabled = true;
   try {
     const r = await sample.json(`Tu aides un·e étudiant·e vietnamien·ne de L1 EEA à Sorbonne Université (campus Pierre et Marie Curie, Jussieu). Date du jour : ${todayISO()}.
@@ -3241,7 +3279,7 @@ ${text || "(voir images)"}`, { images: files.length ? files : undefined, cache: 
     typeset(out);
     $("#ckText").value = ""; ckFiles = []; $("#ckFiles").value = ""; renderThumbs();
   } catch (err) { out.innerHTML = `<div class="card"><span class="err">${esc(sampleErr(err))}</span></div>`; }
-  finally { btn.disabled = false; }
+  finally { stopWait(); btn.disabled = false; }
 }
 // ================= tiến độ học: 3 mục tiêu mỗi ngày, tiến độ từng môn, phiên tập trung =================
 // Dựa trên cách học có bằng chứng: tập trung theo phiên (Pomodoro), ôn ngắt quãng, luyện truy hồi (làm đề, kể lại bài theo cách mình hiểu),
@@ -3480,7 +3518,7 @@ document.addEventListener("visibilitychange", async () => {
 });
 
 // ================= cài đặt, âm thanh, tập trung nghiêm, thống kê =================
-const PREF_DEFAULT = { name: "Elec", sfx: true, wake: true, strict: false, dur: 25 };
+const PREF_DEFAULT = { name: "Elec", sfx: true, wake: true, strict: false, dur: 25, deep: false };
 const prefs = () => ({ ...PREF_DEFAULT, ...(state.prefs || {}) });
 
 // --- âm thanh nhỏ (không có nhạc nền) ---
@@ -3519,12 +3557,16 @@ function openSettings() {
     </div>
     <p class="small muted">Âm thanh chỉ là tiếng “ting” nhỏ khi lật thẻ và xong phiên. Phiên nghiêm không có nút dừng sớm (chỉ có thoát khẩn cấp, trừ 10 điểm). Khoá màn hình thì không sao; rời app quá 15 giây, khi quay lại app sẽ hỏi bạn vừa khoá màn hình hay mở app khác (mở app khác thì phiên dừng). Bật “Luôn tập trung nghiêm” để nút Bắt đầu cũng chạy phiên nghiêm.</p>
     <div class="field"><span>Thời gian tập trung mặc định</span><div class="pills" id="stDur">${DURS.map((d) => `<button type="button" data-d="${d}" aria-pressed="${d === p.dur}">${d} phút</button>`).join("")}</div></div>
-    <button class="btn primary block" id="stSave">Lưu</button>`,
+    <div class="field"><span>${TUTOR_NAME} trả lời</span><div class="pills" id="stSpeed"><button type="button" data-deep="0" aria-pressed="${!p.deep}">Nhanh</button><button type="button" data-deep="1" aria-pressed="${!!p.deep}">Kỹ</button></div></div>
+    <p class="small muted" id="stSpeedHint">Nhanh: chữ ra gần như ngay. Kỹ: Claude nghĩ thầm rồi mới viết, có khi chờ tới một phút; hợp với bài khó.</p>
+    <button class="btn primary block" id="stSave">Lưu</button>
+    <p class="faint small center" id="stVer">Bản ${BUILD}${lastAnswerText() ? ` · ${esc(lastAnswerText())}` : ""}</p>`,
     onMount: (el) => {
-      let dur = p.dur;
+      let dur = p.dur, deep = !!p.deep;
+      $$("#stSpeed button", el).forEach((b) => b.addEventListener("click", () => { deep = b.dataset.deep === "1"; $$("#stSpeed button", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
       $$("#stDur button", el).forEach((b) => b.addEventListener("click", () => { dur = +b.dataset.d; $$("#stDur button", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
       $("#stSave", el).addEventListener("click", () => {
-        state.prefs = { ...(state.prefs || {}), sfx: $("#stSfx", el).checked, wake: $("#stWake", el).checked, strict: $("#stStrict", el).checked, dur };
+        state.prefs = { ...(state.prefs || {}), sfx: $("#stSfx", el).checked, wake: $("#stWake", el).checked, strict: $("#stStrict", el).checked, dur, deep };
         save("prefs", state.prefs);
         focusPick.dur = dur; focusPick.strict = !!state.prefs.strict;
         if (state.prefs.sfx) { audioCtx(); sfx("pop"); }
@@ -3865,6 +3907,31 @@ function openQuests() {
   vv.addEventListener("resize", later); vv.addEventListener("scroll", later); window.addEventListener("scroll", later, { passive: true });
   sync();
 })();
+
+// iPhone: sau khi bàn phím cất đi (vừa gửi câu hỏi chẳng hạn), khung nhìn của trang có khi chưa được trình duyệt tính lại ngay: thanh dính lệch chỗ,
+// vùng bàn phím vừa che chưa được vẽ lại, mãi tới lần cuộn kế tiếp mới đúng. Lúc đang chờ câu trả lời thì chẳng có lần cuộn nào, nên tự nhích trang 1px
+// rồi trả về chỗ cũ ở khung hình sau: đủ để trình duyệt tính lại, mắt không thấy gì. Không đụng vào khi tay đang chạm, đang gõ ô khác hay trang đang cuộn.
+if (!finePointer) (() => {
+  let touching = false, timers = [];
+  const isField = (el) => !!el && (el.tagName === "TEXTAREA" || el.isContentEditable || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|file|color|image)$/.test(el.type)));
+  for (const [ev, on] of [["touchstart", true], ["touchend", false], ["touchcancel", false]]) document.addEventListener(ev, () => { touching = on; }, { passive: true, capture: true });
+  const nudge = () => {
+    if (touching || isField(document.activeElement)) return;
+    const y = window.scrollY;
+    requestAnimationFrame(() => {
+      if (touching || window.scrollY !== y) return; // trang đang cuộn (mượt hoặc theo đà): trình duyệt đang tự cập nhật khung nhìn rồi
+      if (document.documentElement.scrollHeight - window.innerHeight < 1) return;
+      const y1 = y >= 1 ? y - 1 : y + 1;
+      window.scrollTo({ top: y1, left: window.scrollX, behavior: "auto" });
+      requestAnimationFrame(() => { if (!touching && Math.abs(window.scrollY - y1) < 1) window.scrollTo({ top: y, left: window.scrollX, behavior: "auto" }); });
+    });
+  };
+  document.addEventListener("focusout", (e) => {
+    if (!isField(e.target)) return;
+    timers.forEach(clearTimeout);
+    timers = [450, 1100].map((ms) => setTimeout(nudge, ms));
+  });
+})();
 // ================= Luyện đề: đề tương tự + chấm cách trình bày; Nhập việc từ Moodle (.ics) =================
 let studySeg = "docs";
 const examData = {}; // mã đề → { exercises, style } (tải khi cần)
@@ -4094,17 +4161,20 @@ async function openGuide(id) {
   if (a.guide) { typeset(out); return; }
   const sample = await getSample(); if (!sample) { out.innerHTML = `<p class="err">${esc(NEED_CLAUDE)}</p>`; return; }
   const stopWait = runWait(out, [[6, "Đang xem việc này cần nộp gì…"], [15, "Đang ước lượng thời gian từng bước…"], [28, "Hướng dẫn hơi dài, sắp xong rồi…"]]);
+  let buf = "";
+  const painter = streamPainter(() => { const html = md(buf); if (out.isConnected && hasInk(html)) out.innerHTML = html; });
   try {
     const r = await sample(`Tu aides un·e étudiant·e vietnamien·ne de L1 EEA (Sorbonne Université) à organiser son travail. Réponds en vietnamien (garde les termes officiels en français entre parenthèses).
 Tâche : ${a.title}${a.course ? ` — cours ${a.course}` : ""}${a.date ? ` — échéance ${a.date} ${a.time || ""}` : ""} (aujourd'hui : ${todayISO()}).
 Détails : ${a.details || a.to_submit || a.exam_content || "(aucun)"}
 Ses cours importés : ${state.courses.map((c) => c.title).join(", ") || "(aucun)"}
 Donne en Markdown court : 1) ce qu'il faut rendre ou faire concrètement, 2) les étapes avec un temps estimé (sessions de 25 à 45 min), 3) quand commencer pour finir sans stress, 4) les pièges de présentation à éviter si c'est un devoir ou un examen. N'invente pas de consignes : si une information manque, dis ce qu'il faut vérifier sur Moodle.`,
-      { onText: ({ text }) => { const html = md(text); if (out.isConnected && hasInk(html)) out.innerHTML = html; }, cache: false });
+      { ...(await answerOpts()), onText: ({ text }) => { buf = text; painter.poke(); }, cache: false });
+    painter.stop();
     const cur = state.agenda.find((x) => x.id === id); // lịch có thể vừa được trộn lại từ máy khác trong lúc Claude viết
     if (cur) { cur.guide = r.text; touch(cur); saveAgenda(); }
     if (out.isConnected) setMd(out, r.text);
-  } catch (err) { if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
+  } catch (err) { painter.stop(); if (out.isConnected) out.innerHTML = (err?.text ? md(err.text) : "") + `<p class="err">${esc(sampleErr(err))}</p>`; }
   finally { stopWait(); }
 }
 // ================= điểm trong ngày, khung giờ học / giờ ngủ, phân tích tuần =================
@@ -4955,6 +5025,10 @@ const ACTIONS = {
   "c-cards": openCardsSheet,
   "c-range": openRangeSheet,
   "c-exam": openExamSheet,
+  "c-speed": () => {
+    state.prefs = { ...(state.prefs || {}), deep: !deepMode() }; save("prefs", state.prefs);
+    closeSheet(); toast(deepMode() ? `${TUTOR_NAME} sẽ nghĩ kỹ rồi mới kể (chờ lâu hơn)` : `${TUTOR_NAME} sẽ kể ngay, chữ ra gần như tức thì`, 3200);
+  },
   "c-reset": () => openConfirm({ title: "Bắt đầu buổi học mới?", text: "Cuộc trò chuyện hiện tại sẽ bị xoá. Flashcards vẫn giữ nguyên.", yes: "Buổi mới",
     onYes: () => { const c = curCourse(); if (!c) return; chatAbort?.abort(); state.chats[c.id] = { turns: [] }; saveChat(c.id); setTimeout(renderCourse, 0); } }),
   "c-delete": () => {

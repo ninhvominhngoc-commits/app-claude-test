@@ -558,7 +558,7 @@ async function sec21() {
   const SMALL = [{ role: "user", content: "Bonjour" }, { role: "assistant", content: "Salut ! **Prêt** ?" }];
   const MANY = Array.from({ length: 5 }, (_, i) => [{ role: "user", content: `Câu hỏi số ${i + 1} về danh sách` }, { role: "assistant", content: `**Trà đây** số ${i + 1}: cô Danh sách cho sửa tại chỗ, cô Chuỗi thì không. Nhớ nhé, chỉ số bắt đầu từ 0.` }]).flat();
 
-  // PART=A,C… (kèm ONLY=21): chỉ chạy vài phần của mục này cho nhanh; không đặt thì chạy cả sáu phần
+  // PART=A,C… (kèm ONLY=21): chỉ chạy vài phần của mục này cho nhanh; không đặt thì chạy cả bảy phần
   const part = (x) => !process.env.PART || process.env.PART.split(",").includes(x);
 
   // --- A. Trang trò chuyện: từng loại nội dung không ngắt dòng được ---
@@ -650,11 +650,16 @@ async function sec21() {
       await p.fill("#chatIn", "Kể về danh sách đi"); await p.focus("#chatIn"); await p.evaluate(() => document.querySelector("#sendBtn").click()); await p.waitForTimeout(250);
       const w = await p.evaluate(() => {
         const a = [...document.querySelectorAll("#thread .msg.a")].pop(), md = a.querySelector(".md"), w = md.querySelector(".wait"), r = a.getBoundingClientRect(), c = document.querySelector("#v-course .composer").getBoundingClientRect(), u = [...document.querySelectorAll("#thread .msg.u")].pop().getBoundingClientRect(), t = document.querySelector("#v-course .topbar").getBoundingClientRect(), lab = w?.querySelector(".wait-t");
+        const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number), wr = w?.getBoundingClientRect(), cs = getComputedStyle(md);
         return { has: !!w, role: w?.querySelector(".typing")?.getAttribute("role"), label: lab?.textContent, fs: lab ? parseFloat(getComputedStyle(lab).fontSize) : 0, fw: lab ? +getComputedStyle(lab).fontWeight : 0, secs: w?.querySelector(".wait-s")?.textContent,
-          dots: w ? [...w.querySelectorAll(".typing > i")].map((i) => Math.round(i.getBoundingClientRect().width)) : [], bars: w ? [...w.querySelectorAll(".wait-sk i")].map((i) => { const q = i.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height), getComputedStyle(i).backgroundImage !== "none" ? 1 : 0]; }) : [],
+          dots: w ? [...w.querySelectorAll(".typing > i")].map((i) => Math.round(i.getBoundingClientRect().width)) : [], bars: w ? w.querySelectorAll(".wait-sk, .wait-sk i").length : -1,
+          bg: w ? rgb(getComputedStyle(w).backgroundColor) : [], box: wr ? [Math.round(wr.width), Math.round(wr.height)] : [], hostBg: rgb(cs.backgroundColor), hostBorder: parseFloat(cs.borderTopWidth) + parseFloat(cs.borderLeftWidth), hostPad: parseFloat(cs.paddingTop) + parseFloat(cs.paddingLeft), hostImg: cs.borderImageSource, tw: Math.round(document.querySelector("#thread").getBoundingClientRect().width),
           h: Math.round(md.getBoundingClientRect().height), inView: r.bottom <= c.top + 1 && u.top >= t.bottom - 1, focus: document.activeElement?.id || "", val: document.querySelector("#chatIn").value, stop: !document.querySelector("#stopBtn").hidden, sx: Math.round(scrollX) };
       });
-      check("Trò chuyện: vừa gửi là thẻ trả lời hiện khối chờ rõ ràng (ba chấm, dòng 'đang pha trà…' chữ đậm, ba vạch giả chữ dài ngắn khác nhau), không phải một thẻ trắng trơn", w.has && w.role === "status" && w.label === "đang pha trà…" && w.dots.length === 3 && w.dots.every((d) => d >= 8) && w.fs >= 14 && w.fw >= 700 && w.bars.length === 3 && w.bars.every((x) => x[1] >= 9 && x[2] === 1) && w.bars[0][0] > w.bars[1][0] && w.bars[1][0] > w.bars[2][0] && w.bars[2][0] >= 100 && w.h >= 90 && w.secs === "", JSON.stringify(w));
+      // màu có sắc (không phải trắng hay gần trắng): kênh thấp nhất phải dưới 235; nền trong suốt: alpha = 0
+      const tinted = (c) => c.length >= 3 && (c[3] === undefined || c[3] > .9) && Math.min(c[0], c[1], c[2]) < 235, clear = (c) => c.length === 4 && c[3] === 0;
+      check("Trò chuyện: vừa gửi là hiện bong bóng chờ gọn, có màu (ba chấm, dòng 'đang pha trà…' chữ đậm); chỗ câu trả lời không còn thẻ trắng nào, cũng không còn vạch giả chữ", w.has && w.role === "status" && w.label === "đang pha trà…" && w.dots.length === 3 && w.dots.every((d) => d >= 8) && w.fs >= 14 && w.fw >= 700 && w.bars === 0 && w.secs === ""
+        && tinted(w.bg) && clear(w.hostBg) && w.hostBorder === 0 && w.hostPad === 0 && w.hostImg === "none" && w.box[1] >= 36 && w.box[1] <= 52 && w.box[0] >= 120 && w.box[0] <= w.tw * .7 && w.h <= 56, JSON.stringify(w));
       check("Trò chuyện: câu vừa hỏi và khối chờ nằm trọn trong màn hình, không bị thanh trên hay ô nhập che, trang không lệch ngang", w.inView && w.sx === 0, JSON.stringify(w));
       check("Trò chuyện (màn cảm ứng): gửi xong thì ô nhập thôi được chọn để bàn phím hạ xuống, ô nhập trống, hiện nút dừng", w.focus !== "chatIn" && w.val === "" && w.stop, JSON.stringify(w));
       const seen = [];
@@ -730,14 +735,15 @@ async function sec21() {
     }
   }
 
-  // --- E. Kế hoạch ôn thi và Hướng dẫn: cùng khối chờ ---
+  // --- E. Kế hoạch ôn thi, Hướng dẫn và Kiểm tra tin: cùng bong bóng chờ ---
   if (part("E")) {
-    for (const [label, sel, first, next, go] of [["Kế hoạch ôn thi", "#planOut", "Đang lập kế hoạch…", "Đang xếp các mốc thi và hạn nộp…", async (p) => { await tab(p, "agenda"); await p.click('[data-act="plan"]'); }], ["Hướng dẫn làm việc", "#gdOut", "Claude đang chia nhỏ công việc…", "Đang xem việc này cần nộp gì…", (p) => p.click('#hNow [data-act="ev-guide"]')]]) {
-      const p = await open({ width: 393, seed: true, cfg: { think: 60000 } });
+    for (const [label, sel, first, next, go] of [["Kế hoạch ôn thi", "#planOut", "Đang lập kế hoạch…", "Đang xếp các mốc thi và hạn nộp…", async (p) => { await tab(p, "agenda"); await p.click('[data-act="plan"]'); }], ["Hướng dẫn làm việc", "#gdOut", "Claude đang chia nhỏ công việc…", "Đang xem việc này cần nộp gì…", (p) => p.click('#hNow [data-act="ev-guide"]')],
+      ["Kiểm tra tin", "#ckOut", "Claude đang đọc…", "Đang soát từng ý trong tin…", async (p) => { await tab(p, "inbox"); await p.click('#iSeg button[data-seg="check"]'); await p.waitForTimeout(200); await p.fill("#ckText", "TD reporté jeudi"); await p.click("#ckGo"); }]]) {
+      const p = await open({ width: 393, seed: true, cfg: { think: 60000, slowJson: 60000 } });
       await go(p); await p.waitForTimeout(450);
-      const read = () => p.evaluate((sel) => { const w = document.querySelector(sel + " .wait"); return w ? { t: w.querySelector(".wait-t").textContent, s: w.querySelector(".wait-s").textContent, bars: w.querySelectorAll(".wait-sk i").length, h: Math.round(w.getBoundingClientRect().height) } : null; }, sel);
+      const read = () => p.evaluate((sel) => { const w = document.querySelector(sel + " .wait"); return w ? { t: w.querySelector(".wait-t").textContent, s: w.querySelector(".wait-s").textContent, bars: w.querySelectorAll(".wait-sk, .wait-sk i").length, h: Math.round(w.getBoundingClientRect().height), wd: Math.round(w.getBoundingClientRect().width), room: Math.round(document.querySelector(sel).getBoundingClientRect().width), card: !!w.closest(".card"), bg: (getComputedStyle(w).backgroundColor.match(/[\d.]+/g) || []).map(Number) } : null; }, sel);
       const w0 = await read(); await p.clock.fastForward(7000); await p.waitForTimeout(200); const w1 = await read();
-      check(`${label}: trong lúc chờ có khối chờ rõ ràng, chờ lâu thì đổi dòng trạng thái và đếm giây`, !!w0 && w0.t === first && w0.bars === 3 && w0.h >= 60 && w0.s === "" && !!w1 && w1.t === next && /^[7-8] giây$/.test(w1.s), JSON.stringify({ w0, w1 }));
+      check(`${label}: trong lúc chờ có bong bóng chờ gọn, có màu (không phải mảng trắng), chờ lâu thì đổi dòng trạng thái và đếm giây`, !!w0 && w0.t === first && w0.bars === 0 && !w0.card && w0.h >= 36 && w0.h <= 60 && w0.wd >= 120 && w0.wd <= w0.room && Math.min(...w0.bg.slice(0, 3)) < 235 && w0.s === "" && !!w1 && w1.t === next && /^[7-8] giây$/.test(w1.s) && w1.h <= 84, JSON.stringify({ w0, w1 }));
       { const sp = await spill(p); check(`Chữ ${label} lúc đang chờ: không tràn khỏi khung, không bị cắt`, !sp.length, sp.join(" ; ")); }
       await p.keyboard.press("Escape"); await p.waitForTimeout(250); await p.clock.fastForward(3000); await p.waitForTimeout(150); // đóng bảng giữa chừng: bộ đếm tự dừng, không báo lỗi
       await p.close();
@@ -777,6 +783,122 @@ async function sec21() {
       const g = await frame(p, ".tabbar", null);
       check("Lưới an toàn (trang Hôm nay): một khối lạ rộng 900px lọt vào trang thì khung nhìn vẫn rộng đúng bằng màn hình, lăn ngang không làm trang trượt, thanh tab vẫn phủ hết đáy màn", g.wide === 900 && g.inside > 400 && g.iw === 393 && g.ih === 746 && g.sw === 393 && g.x === 0 && g.vx === 0 && g.vs === 1 && f0.inside <= 0 && f0.bar[2] >= 300 && f0.bar[3] <= 746 && String(g.bar) === String(f0.bar), JSON.stringify({ f0, g }));
       await p.close();
+    }
+  }
+
+  // --- G. Chờ lâu trước chữ đầu tiên: mẫu nhanh theo mặc định, kiểu Kỹ khi cần, nhịp vẽ khi chữ về dồn dập, số bản, nhích khung nhìn sau khi cất bàn phím ---
+  // Mẫu thường "nghĩ thầm" 5–60 giây rồi mới viết chữ đầu tiên; suốt lúc đó chỗ câu trả lời từng là một thẻ trắng nằm im (người dùng thấy "mảng trắng").
+  if (part("G")) {
+    const tiers = (p) => p.evaluate(() => window.__calls.filter((c) => c.kind === "sample").map((c) => c.opts.modelTier ?? null));
+    const prefsOf = async (p) => (await store(p))["data/users/u1/prefs"] || {};
+    const speedRow = (p) => p.$eval('[data-act="c-speed"]', (e) => e.innerText.replace(/\s+/g, " ").trim());
+    {
+      const p = await openChat({ width: 393, height: 746 });
+      await ask(p); await idle(p);
+      const t1 = await tiers(p);
+      check("Kiểu trả lời mặc định (Nhanh): câu hỏi trong trò chuyện gọi mẫu nhanh, chữ ra không phải chờ Claude nghĩ thầm", t1.length === 1 && t1[0] === "quick", JSON.stringify(t1));
+      // bảng Cài đặt mở ngay trên trang trò chuyện (nút bánh răng nằm ở trang Hôm nay): xem dòng số bản
+      await p.evaluate(() => document.querySelector('[data-act="settings"]').click()); await p.waitForTimeout(350);
+      const ver = (await txt(p, "#stVer")).trim();
+      { const sp = await spill(p); check("Cài đặt: cuối bảng ghi số bản và lần trả lời gần nhất mất bao lâu (mấy giây ra chữ, mấy giây xong, mấy nhịp chữ, kiểu nào); chữ không tràn", /^Bản \d+ · Lần trả lời gần nhất: [\d,]+ giây thì ra chữ, [\d,]+ giây thì xong \(\d+ nhịp chữ, kiểu Nhanh\)\.$/.test(ver) && +ver.match(/\((\d+) nhịp/)[1] > 5 && !sp.length, ver + " | " + sp.join(" ; ")); }
+      await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+      await p.click('[data-act="c-menu"]'); await p.waitForTimeout(300);
+      const row = await speedRow(p);
+      { const sp = await spill(p); check("Menu tài liệu: có dòng 'Kiểu trả lời: Nhanh' kèm lời mời đổi sang Kỹ; chữ không tràn, không bị cắt", /^Kiểu trả lời: Nhanh/.test(row) && /đổi sang Kỹ/.test(row) && !sp.length, row + " | " + sp.join(" ; ")); }
+      await p.click('[data-act="c-speed"]'); await p.waitForTimeout(350);
+      const pr = await prefsOf(p), toast = await txt(p, "#toast"), stillOpen = await p.evaluate(() => document.querySelector("#sheetRoot").classList.contains("open"));
+      check("Menu tài liệu: chạm 'Kiểu trả lời' thì đổi sang Kỹ, lưu lại, đóng bảng và báo rõ là sẽ chờ lâu hơn", pr.deep === true && /nghĩ kỹ/.test(toast) && /lâu hơn/.test(toast) && !stillOpen, JSON.stringify({ pr, toast, stillOpen }));
+      await p.evaluate(() => { window.__cfg.think = 60000; });
+      await p.fill("#chatIn", "Giải kỹ giúp tớ bài này"); await p.click("#sendBtn"); await p.waitForTimeout(300);
+      const t2 = await tiers(p), lab0 = await txt(p, "#thread .wait-t");
+      await p.clock.fastForward(11000); await p.waitForTimeout(200);
+      const lab1 = await txt(p, "#thread .wait-t");
+      await p.clock.fastForward(10000); await p.waitForTimeout(200);
+      const lab2 = await txt(p, "#thread .wait-t");
+      check("Kiểu Kỹ: câu hỏi gọi như cũ (không nêu mẫu nhanh), bong bóng chờ nói rõ là đang nghĩ kỹ nên lâu", t2.length === 2 && t2[1] === null && lab0 === "đang nghĩ cho kỹ…" && lab1 === "đang nghĩ kỹ từng bước…" && lab2 === "nghĩ kỹ nên hơi lâu, sắp kể rồi…", JSON.stringify({ t2, lab0, lab1, lab2 }));
+      { const sp = await spill(p, "#v-course *"); check("Chữ bong bóng chờ kiểu Kỹ (dòng dài nhất kèm số giây): không tràn, không bị cắt", !sp.length, sp.join(" ; ")); }
+      await p.click("#stopBtn"); await p.waitForTimeout(350);
+      await p.click('[data-act="c-menu"]'); await p.waitForTimeout(300);
+      const row2 = await speedRow(p);
+      { const sp = await spill(p); check("Menu tài liệu (đang Kỹ): dòng ghi 'Kiểu trả lời: Kỹ' kèm lời mời đổi sang Nhanh; chữ không tràn", /^Kiểu trả lời: Kỹ/.test(row2) && /đổi sang Nhanh/.test(row2) && !sp.length, row2 + " | " + sp.join(" ; ")); }
+      await p.click('[data-act="c-speed"]'); await p.waitForTimeout(350);
+      const pr2 = await prefsOf(p), toast2 = await txt(p, "#toast");
+      check("Menu tài liệu: chạm lần nữa thì về lại Nhanh", pr2.deep === false && /kể ngay/.test(toast2), JSON.stringify({ pr2, toast2 }));
+      await p.close();
+    }
+    {
+      // Cài đặt: chọn kiểu trả lời; Kế hoạch ôn và Hướng dẫn theo cùng kiểu
+      const p = await open({ width: 393, height: 746, seed: true });
+      await p.click(".home .gear"); await p.waitForTimeout(350);
+      const s0 = await p.evaluate(() => ({ fast: document.querySelector('#stSpeed [data-deep="0"]').getAttribute("aria-pressed"), deep: document.querySelector('#stSpeed [data-deep="1"]').getAttribute("aria-pressed"), ver: document.querySelector("#stVer").textContent.trim() }));
+      { const sp = await spill(p); check("Cài đặt: có mục chọn kiểu trả lời (đang Nhanh) và số bản ở cuối bảng; chưa hỏi lần nào thì chỉ ghi số bản; chữ không tràn", s0.fast === "true" && s0.deep === "false" && /^Bản \d+$/.test(s0.ver) && !sp.length, JSON.stringify(s0) + " | " + sp.join(" ; ")); }
+      await p.click('#stSpeed [data-deep="1"]'); await p.click("#stSave"); await p.waitForTimeout(300);
+      const pr = await prefsOf(p);
+      check("Cài đặt: chọn Kỹ rồi Lưu thì lưu kiểu trả lời, các cài đặt khác giữ nguyên", pr.deep === true && pr.dur === 25 && pr.sfx === true && pr.strict === false, JSON.stringify(pr));
+      const planDone = () => p.waitForFunction(() => document.querySelector("#planOut") && !document.querySelector("#planOut .wait") && document.querySelector("#planOut").innerText.trim().length > 20, null, { timeout: 15000 });
+      await tab(p, "agenda"); await p.click('[data-act="plan"]'); await planDone();
+      const tA = await tiers(p);
+      await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+      await tab(p, "home"); await p.click(".home .gear"); await p.waitForTimeout(300);
+      const s1 = await p.evaluate(() => document.querySelector('#stSpeed [data-deep="1"]').getAttribute("aria-pressed"));
+      await p.click('#stSpeed [data-deep="0"]'); await p.click("#stSave"); await p.waitForTimeout(300);
+      await tab(p, "agenda"); await p.click('[data-act="plan"]'); await planDone();
+      await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+      await tab(p, "home"); await p.click('#hNow [data-act="ev-guide"]');
+      await p.waitForFunction(() => document.querySelector("#gdOut") && !document.querySelector("#gdOut .wait") && document.querySelector("#gdOut").innerText.trim().length > 20, null, { timeout: 15000 });
+      const tB = await tiers(p);
+      check("Kế hoạch ôn và Hướng dẫn theo cùng kiểu trả lời: đang Kỹ thì gọi như cũ, về Nhanh thì gọi mẫu nhanh; mở lại Cài đặt thấy đúng kiểu đã lưu", tA.length === 1 && tA[0] === null && s1 === "true" && tB.length === 3 && tB[1] === "quick" && tB[2] === "quick", JSON.stringify({ tA, s1, tB }));
+      await p.close();
+    }
+    {
+      const p = await openChat({ width: 393, height: 746, cfg: { tiers: ["default", "complex"] } });
+      await ask(p); await idle(p);
+      const t = await tiers(p), text = (await txt(p, lastA)).trim();
+      check("App xem báo là không có mẫu nhanh: câu hỏi vẫn gửi và có câu trả lời, gọi như cũ (không nêu mẫu)", t.length === 1 && t[0] === null && text.length > 40, JSON.stringify({ t, n: text.length }));
+      await p.close();
+    }
+    for (const [how, label] of [["missing", "không có hàm limits()"], ["fail", "limits() báo lỗi"]]) {
+      const p = await openChat({ width: 393, height: 746, cfg: { noLimits: how } });
+      await ask(p); await idle(p);
+      const t = await tiers(p), text = (await txt(p, lastA)).trim(), err = await p.evaluate(() => !!document.querySelector("#thread .msg.a:last-child .err"));
+      check(`App xem cũ (${label}): câu hỏi vẫn gửi và có câu trả lời, không báo lỗi; không biết có mẫu nào thì vẫn xin mẫu nhanh`, t.length === 1 && t[0] === "quick" && text.length > 40 && !err, JSON.stringify({ t, n: text.length, err }));
+      await p.close();
+    }
+    {
+      // chữ về dồn dập (60 mẩu, cách nhau 8 ms): thẻ trả lời không bị dựng lại theo từng mẩu hay từng khung hình
+      const parts = Array.from({ length: 60 }, (_, i) => (i ? ` từ${i}` : "Mở đầu câu chuyện"));
+      const p = await openChat({ width: 393, height: 746, cfg: { parts, gap: 8 } });
+      await p.evaluate(() => {
+        window.__paints = [];
+        new MutationObserver((ms) => { const md = [...document.querySelectorAll("#thread .msg.a .md")].pop(); if (ms.some((m) => m.target === md)) window.__paints.push(Math.round(performance.now())); }).observe(document.querySelector("#thread"), { childList: true, subtree: true });
+      });
+      await ask(p); await idle(p); await p.waitForTimeout(250);
+      const r = await p.evaluate(() => ({ t: window.__paints, text: [...document.querySelectorAll("#thread .msg.a .md")].pop().innerText.trim(), calls: window.__calls.filter((c) => c.kind === "sample").length }));
+      const gaps = r.t.slice(1).map((t, i) => t - r.t[i]), stream = gaps.slice(0, -1); // khoảng cuối là lần dựng chót khi câu trả lời xong: không phải chờ
+      check("Chữ về dồn dập (60 mẩu trong nửa giây): thẻ trả lời chỉ được dựng lại vài lần, mỗi lần cách nhau ít nhất chừng 90 ms, và cuối cùng vẫn đủ chữ", r.calls === 1 && r.t.length >= 3 && r.t.length <= 14 && stream.every((g) => g >= 75) && /^Mở đầu câu chuyện/.test(r.text) && / từ59$/.test(r.text), JSON.stringify({ n: r.t.length, gaps, tail: r.text.slice(-12) }));
+      await p.close();
+    }
+    {
+      // sau khi ô nhập thôi được chọn (bàn phím cất đi) trên màn cảm ứng: trang tự nhích 1px rồi về đúng chỗ cũ, để trình duyệt tính lại khung nhìn
+      const p = await openChat({ width: 393, height: 746 }, MANY);
+      await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(250);
+      const y0 = await p.evaluate(() => { window.__ys = []; window.addEventListener("scroll", () => window.__ys.push(Math.round(window.scrollY)), { passive: true }); return Math.round(window.scrollY); });
+      await p.focus("#chatIn"); await p.waitForTimeout(120); await p.evaluate(() => document.querySelector("#chatIn").blur());
+      await p.waitForTimeout(1800);
+      const n = await p.evaluate(() => ({ ys: window.__ys, y: Math.round(window.scrollY) }));
+      check("Màn cảm ứng: sau khi ô nhập thôi được chọn (bàn phím cất đi), trang tự nhích 1px rồi về đúng chỗ cũ, hai lần, không lệch đi đâu", y0 > 100 && n.y === y0 && n.ys.filter((y) => y === y0 - 1).length === 2 && n.ys.every((y) => Math.abs(y - y0) <= 1), JSON.stringify({ y0, n }));
+      await p.evaluate(() => { window.__ys = []; });
+      await p.focus("#chatIn"); await p.waitForTimeout(80); await p.evaluate(() => document.querySelector("#chatIn").blur()); await p.waitForTimeout(80); await p.focus("#chatIn"); await p.waitForTimeout(1600);
+      const m = await p.evaluate(() => ({ ys: window.__ys, focus: document.activeElement?.id || "" }));
+      check("Màn cảm ứng: chọn lại ô nhập ngay (đang gõ tiếp) thì trang không tự nhích", m.focus === "chatIn" && m.ys.length === 0, JSON.stringify(m));
+      await p.close();
+      const d = await openChat({ width: 900, height: 600, mobile: false }, MANY);
+      await d.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await d.waitForTimeout(250);
+      const e0 = await d.evaluate(() => { window.__ys = []; window.addEventListener("scroll", () => window.__ys.push(Math.round(window.scrollY)), { passive: true }); return { y: Math.round(window.scrollY), end: Math.round(document.documentElement.scrollHeight - window.innerHeight) }; });
+      await d.focus("#chatIn"); await d.waitForTimeout(120); await d.evaluate(() => document.querySelector("#chatIn").blur()); await d.waitForTimeout(1600);
+      const e = await d.evaluate(() => window.__ys);
+      check("Máy tính (chuột): không có bàn phím ảo nên trang không tự nhích", e0.end > 50 && e.length === 0, JSON.stringify({ e0, e }));
+      await d.close();
     }
   }
 }

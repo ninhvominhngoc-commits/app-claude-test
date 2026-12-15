@@ -1,6 +1,6 @@
 
 // ================= cài đặt, âm thanh, tập trung nghiêm, thống kê =================
-const PREF_DEFAULT = { name: "Elec", sfx: true, wake: true, strict: false, dur: 25 };
+const PREF_DEFAULT = { name: "Elec", sfx: true, wake: true, strict: false, dur: 25, deep: false };
 const prefs = () => ({ ...PREF_DEFAULT, ...(state.prefs || {}) });
 
 // --- âm thanh nhỏ (không có nhạc nền) ---
@@ -39,12 +39,16 @@ function openSettings() {
     </div>
     <p class="small muted">Âm thanh chỉ là tiếng “ting” nhỏ khi lật thẻ và xong phiên. Phiên nghiêm không có nút dừng sớm (chỉ có thoát khẩn cấp, trừ 10 điểm). Khoá màn hình thì không sao; rời app quá 15 giây, khi quay lại app sẽ hỏi bạn vừa khoá màn hình hay mở app khác (mở app khác thì phiên dừng). Bật “Luôn tập trung nghiêm” để nút Bắt đầu cũng chạy phiên nghiêm.</p>
     <div class="field"><span>Thời gian tập trung mặc định</span><div class="pills" id="stDur">${DURS.map((d) => `<button type="button" data-d="${d}" aria-pressed="${d === p.dur}">${d} phút</button>`).join("")}</div></div>
-    <button class="btn primary block" id="stSave">Lưu</button>`,
+    <div class="field"><span>${TUTOR_NAME} trả lời</span><div class="pills" id="stSpeed"><button type="button" data-deep="0" aria-pressed="${!p.deep}">Nhanh</button><button type="button" data-deep="1" aria-pressed="${!!p.deep}">Kỹ</button></div></div>
+    <p class="small muted" id="stSpeedHint">Nhanh: chữ ra gần như ngay. Kỹ: Claude nghĩ thầm rồi mới viết, có khi chờ tới một phút; hợp với bài khó.</p>
+    <button class="btn primary block" id="stSave">Lưu</button>
+    <p class="faint small center" id="stVer">Bản ${BUILD}${lastAnswerText() ? ` · ${esc(lastAnswerText())}` : ""}</p>`,
     onMount: (el) => {
-      let dur = p.dur;
+      let dur = p.dur, deep = !!p.deep;
+      $$("#stSpeed button", el).forEach((b) => b.addEventListener("click", () => { deep = b.dataset.deep === "1"; $$("#stSpeed button", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
       $$("#stDur button", el).forEach((b) => b.addEventListener("click", () => { dur = +b.dataset.d; $$("#stDur button", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
       $("#stSave", el).addEventListener("click", () => {
-        state.prefs = { ...(state.prefs || {}), sfx: $("#stSfx", el).checked, wake: $("#stWake", el).checked, strict: $("#stStrict", el).checked, dur };
+        state.prefs = { ...(state.prefs || {}), sfx: $("#stSfx", el).checked, wake: $("#stWake", el).checked, strict: $("#stStrict", el).checked, dur, deep };
         save("prefs", state.prefs);
         focusPick.dur = dur; focusPick.strict = !!state.prefs.strict;
         if (state.prefs.sfx) { audioCtx(); sfx("pop"); }

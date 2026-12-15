@@ -197,9 +197,12 @@ def run(a):
     if part("C"):
         open_chat(a, cfg={"answer": LONG, "think": 7000, "oneShot": True})
         ask(a); time.sleep(1.2)
-        w = a.ev("(() => { const m = [...document.querySelectorAll('#thread .msg.a')].pop(), w = m.querySelector('.wait'); if (!w) return null; const r = w.getBoundingClientRect(), sk = [...w.querySelectorAll('.wait-sk i')].map((i) => { const q = i.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }); return { w: Math.round(r.width), h: Math.round(r.height), label: w.querySelector('.wait-t').textContent, sk, vis: r.top >= 0 && r.bottom <= innerHeight, cardW: Math.round(m.getBoundingClientRect().width) }; })()")
-        check("[WebKit] Khối chờ hiện ngay sau khi gửi: rộng bằng thẻ, có dòng trạng thái và ba vạch giả chữ, nằm trong màn",
-              bool(w) and w["w"] >= 250 and w["label"].startswith("đang") and len(w["sk"]) == 3 and all(x[0] > 60 and x[1] == 10 for x in w["sk"]) and w["vis"], w)
+        w = a.ev("(() => { const m = [...document.querySelectorAll('#thread .msg.a')].pop(), w = m.querySelector('.wait'); if (!w) return null; const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number), r = w.getBoundingClientRect(), host = w.parentElement, hs = getComputedStyle(host); return { w: Math.round(r.width), h: Math.round(r.height), label: w.querySelector('.wait-t').textContent, dots: w.querySelectorAll('.typing > i').length, bars: w.querySelectorAll('.wait-sk, .wait-sk i').length, bg: rgb(getComputedStyle(w).backgroundColor), hostBg: rgb(hs.backgroundColor), hostBorder: parseFloat(hs.borderTopWidth) + parseFloat(hs.borderLeftWidth), hostPad: parseFloat(hs.paddingTop) + parseFloat(hs.paddingLeft), hostImg: hs.borderImageSource, hostH: Math.round(host.getBoundingClientRect().height), tw: Math.round(document.querySelector('#thread').getBoundingClientRect().width), vis: r.top >= 0 && r.bottom <= innerHeight }; })()")
+        tinted = bool(w) and len(w["bg"]) >= 3 and (len(w["bg"]) < 4 or w["bg"][3] > .9) and min(w["bg"][:3]) < 235   # nền có màu, không trắng, không trong suốt
+        clear = bool(w) and len(w["hostBg"]) == 4 and w["hostBg"][3] == 0                                              # khung chứa không còn nền thẻ trắng
+        check("[WebKit] Vừa gửi là hiện bong bóng chờ gọn, có màu (ba chấm và dòng trạng thái), nằm trong màn; chỗ câu trả lời không còn thẻ trắng, không còn vạch giả chữ",
+              bool(w) and w["label"].startswith("đang") and w["dots"] == 3 and w["bars"] == 0 and tinted and clear and w["hostBorder"] == 0 and w["hostPad"] == 0 and w["hostImg"] == "none"
+              and 36 <= w["h"] <= 52 and 120 <= w["w"] <= w["tw"] * .7 and w["hostH"] <= 56 and w["vis"], w)
         a.shot("wait-1s")
         time.sleep(4.5)
         w2 = a.ev("(() => { const w = document.querySelector('#thread .msg.a:last-child .wait'); return w ? { label: w.querySelector('.wait-t').textContent, secs: w.querySelector('.wait-s').textContent } : null; })()")

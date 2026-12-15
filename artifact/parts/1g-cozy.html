@@ -429,18 +429,16 @@ details.card:not([open]) { row-gap: 0; }
    Dùng clip chứ không dùng hidden: khung trang không thành khung cuộn, nên thanh trên và ô nhập vẫn dính vào mép màn; chiều dọc để nguyên. */
 main.wrap, section.immersive { overflow-x: clip; }
 .typing i { background: var(--heart); }
-/* khối chờ một câu trả lời dài (trò chuyện, kế hoạch ôn thi, hướng dẫn): ba chấm + dòng trạng thái đậm hơn, số giây đã chờ nằm bên phải,
-   bên dưới là ba vạch giả chữ có ánh sáng lướt qua, để thẻ trắng không trông như bị trống trong lúc chờ */
-.wait { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 8px; }
-.wait .typing { min-width: 0; color: var(--ink-2); font-size: 14.5px; font-weight: 700; }
+/* khối chờ một câu trả lời (trò chuyện, kế hoạch ôn thi, hướng dẫn, kiểm tra tin): một bong bóng màu bơ gọn, ba chấm nhún + dòng trạng thái, số giây đã chờ nằm bên phải.
+   Không phải thẻ trắng: Claude có khi im lặng cả chục giây trước chữ đầu tiên, một mảng trắng nằm im chừng ấy lâu trông như trang bị lỗi */
+.wait { display: inline-grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; max-width: 100%; vertical-align: top; padding: 8px 14px 8px 12px; background: var(--t-butter); color: var(--ink); border: var(--bw) solid var(--outline); border-radius: 8px 20px 20px 20px; box-shadow: 0 2px 0 var(--chunk); }
+.wait .typing { min-width: 0; color: inherit; font-size: 14.5px; font-weight: 700; }
 .wait .typing i { flex: none; width: 8px; height: 8px; }
 .wait-t { min-width: 0; overflow-wrap: anywhere; }
-.wait-s { color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wait-sk { grid-column: 1 / -1; display: grid; gap: 8px; }
-.wait-sk i { display: block; height: 10px; border-radius: 6px; background: linear-gradient(100deg, var(--line) 30%, var(--surface-2) 50%, var(--line) 70%) 0 0 / 300% 100%; animation: wait-shine 1.8s linear infinite; }
-.wait-sk i:nth-child(2) { width: 86%; } .wait-sk i:nth-child(3) { width: 58%; }
-@keyframes wait-shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
-@media (prefers-reduced-motion: reduce) { .wait-sk i { animation: none; } }
+.wait-s { color: var(--k-butter); font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wait-s:empty { display: none; }
+/* trong cuộc trò chuyện: lúc còn chờ thì thẻ trắng của câu trả lời chưa hiện, chỉ có bong bóng; có chữ thật rồi thẻ mới hiện ra */
+.msg.a .md:has(> .wait) { background: none; border: 0; border-image: none; box-shadow: none; padding: 0; }
 
 /* --- thẻ ôn, lịch, thống kê, tiến độ --- */
 .flash .face { border: var(--bw) solid var(--outline); box-shadow: 0 3px 0 var(--chunk); border-radius: 28px 24px 30px 26px / 26px 30px 24px 28px; }

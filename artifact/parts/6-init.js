@@ -62,6 +62,10 @@ const ACTIONS = {
   "c-cards": openCardsSheet,
   "c-range": openRangeSheet,
   "c-exam": openExamSheet,
+  "c-speed": () => {
+    state.prefs = { ...(state.prefs || {}), deep: !deepMode() }; save("prefs", state.prefs);
+    closeSheet(); toast(deepMode() ? `${TUTOR_NAME} sẽ nghĩ kỹ rồi mới kể (chờ lâu hơn)` : `${TUTOR_NAME} sẽ kể ngay, chữ ra gần như tức thì`, 3200);
+  },
   "c-reset": () => openConfirm({ title: "Bắt đầu buổi học mới?", text: "Cuộc trò chuyện hiện tại sẽ bị xoá. Flashcards vẫn giữ nguyên.", yes: "Buổi mới",
     onYes: () => { const c = curCourse(); if (!c) return; chatAbort?.abort(); state.chats[c.id] = { turns: [] }; saveChat(c.id); setTimeout(renderCourse, 0); } }),
   "c-delete": () => {

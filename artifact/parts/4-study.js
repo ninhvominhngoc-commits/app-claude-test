@@ -257,7 +257,8 @@ async function send(text, { canned = false } = {}) {
   if (!chat.turns.length) box.innerHTML = "";
   box.insertAdjacentHTML("beforeend", userHtml(content));
   const uEl = box.lastElementChild;
-  box.insertAdjacentHTML("beforeend", tutorHtml(waitHtml("đang pha trà…")));
+  const deep = deepMode();
+  box.insertAdjacentHTML("beforeend", tutorHtml(waitHtml(deep ? "đang nghĩ cho kỹ…" : "đang pha trà…")));
   const aMsg = box.lastElementChild, aMd = aMsg.querySelector(".md");
   // giữ câu trả lời trong tầm mắt mà không làm mất chỗ đang đọc. Còn vừa một màn: bám theo dòng cuối. Dài hơn một màn: dừng ở chỗ đầu thẻ nằm ngay dưới thanh trên
   // (đọc từ đầu rồi tự kéo xuống), kể cả khi cả câu trả lời hiện ra một lượt: không nhảy xuống cuối một bài chưa đọc chữ nào.
@@ -266,7 +267,7 @@ async function send(text, { canned = false } = {}) {
   // đang "bám theo" khi trang ở cuối, hoặc đứng đúng chỗ đầu thẻ mà follow() vừa đặt. Người dùng tự kéo đi chỗ khác thì thôi, không kéo họ về.
   const sticking = () => nearBottom() || Math.abs(window.scrollY - anchorY()) <= 2;
   const [wf, wt] = rangeOf(c);
-  const stopWait = runWait(aMd, [[4, `đang lật ${wf === wt ? `trang ${wf}` : `trang ${wf}–${wt}`}…`], [10, "đang gom chuyện cho thật juicy…"], [20, "chuyện hơi dài, sắp kể rồi…"]]);
+  const stopWait = runWait(aMd, [[4, `đang lật ${wf === wt ? `trang ${wf}` : `trang ${wf}–${wt}`}…`], [10, deep ? "đang nghĩ kỹ từng bước…" : "đang gom chuyện cho thật juicy…"], [20, deep ? "nghĩ kỹ nên hơi lâu, sắp kể rồi…" : "chuyện hơi dài, sắp kể rồi…"]]);
   // trên điện thoại: cất bàn phím ngay khi gửi, để câu hỏi và khối chờ không bị bàn phím che mất (lúc đang trả lời cũng chưa gửi tiếp được)
   if (!finePointer) $("#chatIn").blur();
   scrollToEnd(true);
@@ -274,7 +275,10 @@ async function send(text, { canned = false } = {}) {
   chatAbort = new AbortController(); updateComposer();
 
   const fixP = canned ? Promise.resolve(null) : grammarCheck(sample, text);
-  let answer = "", raf = 0, stick = false, done = null;
+  let answer = "", stick = false, done = null, tInk = 0, beats = 0;
+  const t0 = performance.now();
+  // giữ khối chờ cho tới khi câu trả lời có chữ thật để đọc: không thay nó bằng một thẻ rỗng
+  const painter = streamPainter(() => { const html = md(answer); if (!hasInk(html)) return; tInk ||= performance.now(); const stick = sticking(); aMd.innerHTML = html; if (stick) follow(); });
   try {
   // đầu vào: chỉ dẫn + tài liệu nằm trong lượt đầu tiên còn giữ, rồi lịch sử gần nhất
   const pages = await loadCourseText(c);
@@ -293,16 +297,14 @@ async function send(text, { canned = false } = {}) {
   const input = history.map((t, i) => (i === 0 ? { role: "user", content: GOSSIP(c, docText, `${from}-${to}`, vi) + "\n\nMon message : " + t.content } : t));
   if (vi) input[input.length - 1] = { role: "user", content: input[input.length - 1].content + "\n\n(Réponds en vietnamien, termes techniques en français entre parenthèses.)" };
 
-    const r = await sample(input, {
-      // giữ khối chờ cho tới khi câu trả lời có chữ thật để đọc: không thay nó bằng một thẻ rỗng
-      onText: ({ text: t }) => { answer = t; if (!raf) raf = requestAnimationFrame(() => { raf = 0; const html = md(answer); if (!hasInk(html)) return; const stick = sticking(); aMd.innerHTML = html; if (stick) follow(); }); },
-      signal: chatAbort.signal, cache: false });
-    cancelAnimationFrame(raf); raf = 0;
+    const r = await sample(input, { ...(await answerOpts()), onText: ({ text: t }) => { answer = t; beats++; painter.poke(); }, signal: chatAbort.signal, cache: false });
+    painter.stop();
     answer = r.text;
+    noteAnswer(t0, tInk, beats, r.modelTierApplied || (deep ? "default" : "quick"));
     stick = sticking();
     done = setMd(aMd, answer + (r.truncated ? "\n\n_(Câu trả lời bị cắt ngắn. Thử chọn ít trang hơn.)_" : ""));
   } catch (err) {
-    cancelAnimationFrame(raf); raf = 0;
+    painter.stop();
     if (err?.text) answer = err.text;
     stick = sticking();
     aMd.innerHTML = (answer ? md(answer) : "") + (err?.code === "cancelled" ? `<p class="faint small">Đã dừng.</p>` : `<p class="err">${esc(sampleErr(err))}</p>`);
@@ -330,6 +332,7 @@ function openCourseMenu() {
     <button class="menu-i" data-act="c-cards"><span class="badge-ic" style="${tint("lav")}">${icon("cards")}</span><span><strong>Tạo flashcards</strong><span class="faint small">Từ trang ${f}–${t} đang học</span></span></button>
     <button class="menu-i" data-act="c-range"><span class="badge-ic" style="${tint("sky")}">${icon("pages")}</span><span><strong>Chọn trang học</strong><span class="faint small">Đang chọn trang ${f}–${t} / ${c.pageCount}</span></span></button>
     <button class="menu-i" data-act="c-exam"><span class="badge-ic" style="${tint("rose")}">${icon("target")}</span><span><strong>Nội dung thi</strong><span class="faint small">${esc(c.examContent || "Chưa nhập")}</span></span></button>
+    <button class="menu-i" data-act="c-speed"><span class="badge-ic" style="${tint("butter")}">${icon("bulb")}</span><span><strong>Kiểu trả lời: ${deepMode() ? "Kỹ" : "Nhanh"}</strong><span class="faint small">${deepMode() ? "Nghĩ kỹ rồi mới kể, chờ lâu hơn. Chạm để đổi sang Nhanh" : "Chữ ra gần như ngay. Chạm để đổi sang Kỹ (nghĩ lâu hơn)"}</span></span></button>
     <button class="menu-i" data-act="c-reset"><span class="badge-ic" style="${tint("mint")}">${icon("refresh")}</span><span><strong>Buổi học mới</strong><span class="faint small">Xoá cuộc trò chuyện, giữ flashcards</span></span></button>
     <button class="menu-i danger" data-act="c-delete"><span class="badge-ic">${icon("trash")}</span><span><strong>Xoá tài liệu</strong><span class="faint small">Xoá tài liệu, trò chuyện và thẻ của nó</span></span></button>
   </div>` });

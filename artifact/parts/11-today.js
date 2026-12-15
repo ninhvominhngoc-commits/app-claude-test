@@ -121,3 +121,28 @@ function openQuests() {
   vv.addEventListener("resize", later); vv.addEventListener("scroll", later); window.addEventListener("scroll", later, { passive: true });
   sync();
 })();
+
+// iPhone: sau khi bàn phím cất đi (vừa gửi câu hỏi chẳng hạn), khung nhìn của trang có khi chưa được trình duyệt tính lại ngay: thanh dính lệch chỗ,
+// vùng bàn phím vừa che chưa được vẽ lại, mãi tới lần cuộn kế tiếp mới đúng. Lúc đang chờ câu trả lời thì chẳng có lần cuộn nào, nên tự nhích trang 1px
+// rồi trả về chỗ cũ ở khung hình sau: đủ để trình duyệt tính lại, mắt không thấy gì. Không đụng vào khi tay đang chạm, đang gõ ô khác hay trang đang cuộn.
+if (!finePointer) (() => {
+  let touching = false, timers = [];
+  const isField = (el) => !!el && (el.tagName === "TEXTAREA" || el.isContentEditable || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|file|color|image)$/.test(el.type)));
+  for (const [ev, on] of [["touchstart", true], ["touchend", false], ["touchcancel", false]]) document.addEventListener(ev, () => { touching = on; }, { passive: true, capture: true });
+  const nudge = () => {
+    if (touching || isField(document.activeElement)) return;
+    const y = window.scrollY;
+    requestAnimationFrame(() => {
+      if (touching || window.scrollY !== y) return; // trang đang cuộn (mượt hoặc theo đà): trình duyệt đang tự cập nhật khung nhìn rồi
+      if (document.documentElement.scrollHeight - window.innerHeight < 1) return;
+      const y1 = y >= 1 ? y - 1 : y + 1;
+      window.scrollTo({ top: y1, left: window.scrollX, behavior: "auto" });
+      requestAnimationFrame(() => { if (!touching && Math.abs(window.scrollY - y1) < 1) window.scrollTo({ top: y, left: window.scrollX, behavior: "auto" }); });
+    });
+  };
+  document.addEventListener("focusout", (e) => {
+    if (!isField(e.target)) return;
+    timers.forEach(clearTimeout);
+    timers = [450, 1100].map((ms) => setTimeout(nudge, ms));
+  });
+})();
